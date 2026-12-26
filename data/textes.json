@@ -1,0 +1,23 @@
+{
+	"prologue": [
+		["morvaen", "Doucement. Tu as remonté le temps une fois de trop."],
+		["morvaen", "Je m'appelle Morvaen. Dans une autre histoire, c'est moi qui ai brisé le monde. Dans celle-ci… c'est toi."],
+		["morvaen", "Les Fractures ont noyé le Bois des Lucioles. Au bout du chemin, la Sylvarche garde le premier éclat du temps."],
+		["morvaen", "Si tu tombes, le Sceau d'Écho te ramènera ici. Le bois, lui, ne sera plus le même."]
+	],
+	"retours": [
+		["Te revoilà. Le bois s'est réassemblé pendant ton absence. Rien n'est à sa place."],
+		["Encore un tour de sablier. Tu te souviens de tes erreurs, c'est déjà un pouvoir."],
+		["Je t'ai vu mourir dans douze versions de ce sentier. Dans aucune tu n'as renoncé."],
+		["Chaque Retour élargit la Fracture. Je le sais mieux que personne."],
+		["Garde ton esquive pour les zones violettes. Le bois prévient toujours avant de frapper."],
+		["Quelqu'un marche sur l'autre bord du temps. Il porte ton Sceau, et une capuche bleue."]
+	],
+	"boss": [["sylvarche", "Petit porteur… tu as planté des éclairs dans mes racines. Viens les reprendre."]],
+	"boss_retour": [["sylvarche", "Encore toi. Mes anneaux comptent tes morts."]],
+	"victoire": [
+		["sylvarche", "Mes branches… je sens de nouveau la lumière. Prends l'éclat. Répare ce que tu as défait."],
+		["morvaen", "Un éclat sur dix. Et déjà quelqu'un d'autre l'a senti bouger."],
+		["porteur", "Je viens d'une ligne où Morvaen est le monstre. Ici, le monstre… c'est toi."]
+	]
+}

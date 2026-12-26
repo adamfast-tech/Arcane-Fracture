@@ -1,1 +1,35 @@
-# Arcane-Fracture
+# Arcane Fracture
+
+Roguelike d'action en pixel art, dans une ligne temporelle alternative d'[Arcane Surge](https://github.com/adamfast-tech/Arcane-Surge).
+Ici, Morvaen n'a jamais brisé le temps : c'est toi, le Porteur d'Écho. À chaque mort, le Sceau te ramène à l'entrée
+du bois, et le bois s'est réassemblé autrement.
+
+**État : prototype.** Une classe (Épéiste), une zone (Bois des Lucioles), 5 salles et un boss (la Sylvarche).
+
+## Jouer
+
+| Action | Téléphone (paysage) | Clavier et souris |
+|---|---|---|
+| Se déplacer | Joystick, moitié gauche | ZQSD ou flèches |
+| Combo de 3 coups | Grand bouton (maintenir) | J, Entrée ou clic (maintenir) |
+| Esquive (invincible) | Bouton vent | Espace ou clic droit |
+| Fente | Bouton épée | K ou E |
+| Moulinet (détruit les projectiles) | Bouton spirale | L ou R |
+| Pause | En haut à droite | Échap ou P |
+
+- **Échos** : 20 améliorations en 8 écoles, une au choix après chaque salle. Elles se combinent.
+- **Portails** : Écho, Source (soin), Tumulte (plus d'ennemis, Écho rare), Grand Cerf (gardien, Écho rare et PV).
+- **Retour d'Écho** : une fois par partie, un coup mortel fait reculer le temps de 3 secondes.
+
+## Développer
+
+Godot **4.7.2**, rendu Compatibility. Conception : [`docs/conception.md`](docs/conception.md).
+
+```bash
+godot --headless --path . --import                 # après tout ajout d'image ou de script
+tools/essais.sh godot 0.6 1 2 3 4                  # 4 parties automatiques (adresse 0,6) ; doit finir par « OK essais »
+godot --headless --path . --export-release Web build/web/index.html
+python3 tools/art/creatures.py <dossier>           # refaire les créatures ; decor.py pour le décor et les sols
+```
+
+Accès direct dans le navigateur : `?salle=6` (boss), `?salle=3&genre=elite`, `&echos=echo_jumeau,riposte`, `&graine=7`.

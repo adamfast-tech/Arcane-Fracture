@@ -1,0 +1,22 @@
+{
+	"fil_acier": {"nom": "Fil d'acier", "desc": "+18 % de dégâts.", "icone": "taille_lune", "ecole": "acier", "rang": 0, "max": 3},
+	"danse_lames": {"nom": "Danse des lames", "desc": "+14 % de vitesse d'attaque.", "icone": "danse_lames", "ecole": "acier", "rang": 0, "max": 3},
+	"lame_aceree": {"nom": "Lame acérée", "desc": "+12 % de chances de coup critique.", "icone": "coup_droit", "ecole": "acier", "rang": 0, "max": 3},
+	"coeur_aube": {"nom": "Cœur d'aube", "desc": "+25 PV maximum, et 25 PV rendus.", "icone": "seve_vitale", "ecole": "lumiere", "rang": 0, "max": 3},
+	"garde_haute": {"nom": "Garde haute", "desc": "Un bouclier de 20 PV au début de chaque salle.", "icone": "garde_haute", "ecole": "lumiere", "rang": 0, "max": 2},
+	"pas_du_vent": {"nom": "Pas du vent", "desc": "+1 charge d'esquive.", "icone": "pas_du_vent", "ecole": "vent", "rang": 0, "max": 2},
+	"lame_ardente": {"nom": "Lame ardente", "desc": "Le 3e coup enflamme : 24 dégâts en 3 s.", "icone": "brasier", "ecole": "feu", "rang": 0, "max": 2},
+	"eclat_givre": {"nom": "Éclat de givre", "desc": "L'esquive libère une onde de givre qui ralentit de moitié pendant 2,5 s.", "icone": "eclat_givre", "ecole": "givre", "rang": 0, "max": 2},
+	"saignee": {"nom": "Saignée", "desc": "Les critiques font saigner : 20 dégâts en 4 s.", "icone": "saignee", "ecole": "sang", "rang": 0, "max": 2},
+	"soif": {"nom": "Soif écarlate", "desc": "Chaque ennemi vaincu rend 3 PV.", "icone": "pluie_sang", "ecole": "sang", "rang": 0, "max": 2},
+	"fente_percante": {"nom": "Fente perçante", "desc": "Fente : +1 charge et +40 % de dégâts.", "icone": "fente_percante", "ecole": "acier", "rang": 0, "max": 2},
+	"valse": {"nom": "Valse des lames", "desc": "Moulinet : +35 % de portée, recharge réduite d'un quart.", "icone": "valse", "ecole": "vent", "rang": 0, "max": 2},
+	"tranche_orage": {"nom": "Tranche-orage", "desc": "Un coup sur quatre lance un éclair qui bondit sur 3 ennemis.", "icone": "tranche_tonnerre", "ecole": "foudre", "rang": 1, "max": 2},
+	"cendres_vives": {"nom": "Cendres vives", "desc": "Les ennemis vaincus explosent autour d'eux.", "icone": "terre_brulee", "ecole": "feu", "rang": 1, "max": 2},
+	"lames_orbitales": {"nom": "Lames orbitales", "desc": "Deux lames tournent autour de toi et tranchent.", "icone": "lames_orbitales", "ecole": "acier", "rang": 1, "max": 2},
+	"iaido": {"nom": "Iaidō", "desc": "Après 1,5 s sans frapper, ton premier coup est un critique ×3.", "icone": "iaido", "ecole": "acier", "rang": 1, "max": 1},
+	"riposte": {"nom": "Riposte parfaite", "desc": "Esquiver au dernier moment ralentit le temps ; ton coup suivant est critique.", "icone": "riposte_parfaite", "ecole": "arcane", "rang": 1, "max": 1},
+	"contre_attaque": {"nom": "Contre-attaque", "desc": "Tes coups renvoient les projectiles.", "icone": "contre_attaque", "ecole": "arcane", "rang": 1, "max": 1},
+	"echo_jumeau": {"nom": "Écho jumeau", "desc": "Un double de toi répète chaque 3e coup.", "icone": "compagnie_spectrale", "ecole": "arcane", "rang": 2, "max": 1},
+	"sceau_fele": {"nom": "Sceau fêlé", "desc": "+1 Retour d'Écho : le temps recule au moment de mourir.", "icone": "cercle_runique", "ecole": "arcane", "rang": 2, "max": 1}
+}
