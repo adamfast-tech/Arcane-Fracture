@@ -454,8 +454,9 @@ func _tirs(dt: float) -> void:
 			elif heros.position.distance_to(p) < 6.5 + float(s["r"]) * 0.7:
 				if heros.recoit(float(s["deg"]), p - v):
 					fini = true
-					if i >= tirs.size() or tirs[i] != s:
-						return # un Retour d'Écho vient de vider la salle
+		# Un Retour d'Écho ou la mort du boss a pu vider la liste pendant ce tir.
+		if i >= tirs.size() or not is_same(tirs[i], s):
+			return
 		if fini:
 			fx.eclats(p - Vector2(0, 9), 4, [s["c"], Color.WHITE], 60, 0.25, 0)
 			tirs[i] = tirs[-1]
