@@ -3,6 +3,7 @@ extends Sprite2D
 ## Personnage en planche : une ligne par direction (0 = de face, puis sens horaire), une colonne par image.
 
 static var _meta: Dictionary = {}
+static var _meta_hd: Dictionary = {}
 static var _shader: Shader = null
 var m: Dictionary = {}
 var anim := ""
@@ -21,14 +22,23 @@ static func de(nom: String) -> Planche:
 	if _shader == null:
 		_shader = load("res://shaders/acteur.gdshader")
 	var p := Planche.new()
-	p.m = _meta[nom]
-	p.texture = load("res://assets/images/%s.png" % nom)
-	p.centered = false
-	p.offset = Vector2(-int(p.m["w"]) / 2, -(int(p.m["h"]) - int(p.m["sol"])))
 	p.region_enabled = true
+	p.centered = false
 	p.mat = ShaderMaterial.new()
 	p.mat.shader = _shader
 	p.material = p.mat
+	if Jeu.hd:
+		if _meta_hd.is_empty():
+			_meta_hd = Jeu._json("res://data/personnages_hd.json")
+		if _meta_hd.has(nom):
+			p.m = _meta_hd[nom]
+			p.texture = load("res://assets/images/%s_hd.png" % nom)
+			p.scale = Vector2(0.5, 0.5)
+			p.montre(str((p.m["anims"] as Dictionary).keys()[0]), 0)
+			return p
+	p.m = _meta[nom]
+	p.texture = load("res://assets/images/%s.png" % nom)
+	p.offset = Vector2(-int(p.m["w"]) / 2, -(int(p.m["h"]) - int(p.m["sol"])))
 	p.montre(str((p.m["anims"] as Dictionary).keys()[0]), 0)
 	return p
 
@@ -43,11 +53,20 @@ func nb(a: String) -> int:
 	return int(d[a][1]) if d.has(a) else 0
 
 
+func a_anim(a: String) -> bool:
+	return (m["anims"] as Dictionary).has(a)
+
+
 func montre(a: String, i: int, d: int = -1) -> void:
 	if d >= 0:
 		dir8 = d
 	anim = a
 	img = clampi(i, 0, maxi(0, nb(a) - 1))
+	if m.has("images"): # planche rognée : chaque image a son rectangle et son ancre
+		var e: Array = m["images"][a][img][dir8 % int(m["dirs"])]
+		region_rect = Rect2(e[0], e[1], e[2], e[3])
+		offset = Vector2(e[4], e[5])
+		return
 	var w := int(m["w"])
 	var h := int(m["h"])
 	region_rect = Rect2((int(m["anims"][a][0]) + img) * w, (dir8 % int(m["dirs"])) * h, w, h)

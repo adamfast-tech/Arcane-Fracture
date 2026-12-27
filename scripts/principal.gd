@@ -27,14 +27,18 @@ var _douleur := 0.0
 var _retour := 0.0
 var _pv_avant := 100.0
 var _args: Dictionary = {}
+var _ondes: Array[Dictionary] = [] ## ondes de choc en cours : {p, t, f}
+var _eclair := 0.0
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_lit_args()
+	Jeu.roue = int(_args.get("roue", Jeu.roue))
+	Jeu.hd = str(_args.get("hd", "0")) == "1"
 	vue = SubViewportContainer.new()
 	vue.stretch = true
-	vue.stretch_shrink = ZOOM
+	vue.stretch_shrink = 1 if Jeu.hd else ZOOM
 	vue.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	vue.mouse_filter = MOUSE_FILTER_IGNORE
 	vue.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -47,6 +51,7 @@ func _ready() -> void:
 	sv.handle_input_locally = false
 	sv.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	sv.snap_2d_transforms_to_pixel = Jeu.hd
 	vue.add_child(sv)
 	var f := ColorRect.new()
 	f.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -54,6 +59,7 @@ func _ready() -> void:
 	filtre = ShaderMaterial.new()
 	filtre.shader = load("res://shaders/ecran.gdshader")
 	f.material = filtre
+	filtre.set_shader_parameter("lueur", 0.34 if Jeu.hd else 0.0)
 	add_child(f)
 	ath = Ath.new()
 	ath.vers_ecran = vers_ecran
@@ -110,6 +116,10 @@ func _ready() -> void:
 		add_child(r)
 	if _args.has("salle"):
 		_partie(int(_args["salle"]))
+		if _args.has("demo") and ResourceLoader.exists("res://tools/demo.gd"):
+			var dm: Control = load("res://tools/demo.gd").new()
+			dm.jeu = self
+			add_child(dm)
 	else:
 		_accueil()
 
@@ -129,7 +139,7 @@ func _lit_args() -> void:
 
 
 func vers_ecran(p: Vector2) -> Vector2:
-	return (p - salle.cam.position + Vector2(sv.size) * 0.5) * ZOOM + vue.position
+	return (p - salle.cam.position) * ZOOM * salle.loupe + Vector2(sv.size) * 0.5 * vue.stretch_shrink + vue.position
 
 
 # ---------------------------------------------------------------- écrans
@@ -194,6 +204,15 @@ func _construit_pause() -> void:
 	var s := Style.bouton("Son : oui" if bool(Jeu.profil["son"]) else "Son : non", 26, Color("6a8ad8"))
 	s.pressed.connect(func() -> void: s.text = "Son : oui" if Son.bascule() else "Son : non")
 	v.add_child(s)
+	var g := Style.bouton("", 26, Color("a878e8"))
+	var nom := func() -> void: g.text = "Grimoire : bouton à part" if Jeu.roue == 1 else "Grimoire : double appui"
+	nom.call()
+	g.pressed.connect(func() -> void:
+		Jeu.roue = 3 - Jeu.roue
+		Jeu.profil["roue"] = Jeu.roue
+		Jeu.sauve()
+		nom.call())
+	v.add_child(g)
 	var q := Style.bouton("Abandonner", 26, Color("d8506a"))
 	q.pressed.connect(func() -> void:
 		_pause(false)
@@ -304,6 +323,9 @@ func _salle() -> void:
 	salle.heros_mort.connect(_mort)
 	salle.boss_vaincu.connect(_victoire)
 	salle.message.connect(ath.annonce)
+	salle.onde.connect(_onde)
+	salle.fusion.connect(ath.fusion)
+	_ondes.clear()
 	ath.salle = salle
 	ath.visible = true
 	commandes.salle = salle
@@ -313,6 +335,14 @@ func _salle() -> void:
 	Son.musique("boss" if Jeu.genre == "boss" else "combat")
 	if Jeu.genre == "boss" and en_jeu:
 		_entree_boss()
+
+
+func _onde(p: Vector2, f: float, c: Color) -> void:
+	if _ondes.size() >= 3:
+		_ondes.pop_front()
+	_ondes.append({"p": p, "t": 0.0, "f": f})
+	_eclair = maxf(_eclair, f)
+	filtre.set_shader_parameter("eclair_c", c)
 
 
 func _entree_boss() -> void:
@@ -455,7 +485,7 @@ func _process(dt: float) -> void:
 	tourne.visible = size.y > size.x * 1.05
 	if salle == null:
 		return
-	salle.taille_vue(Vector2(sv.size) - Vector2(DEBORD, DEBORD))
+	salle.taille_vue(Vector2(sv.size) * vue.stretch_shrink / ZOOM - Vector2(DEBORD, DEBORD))
 	if not en_pause and not tourne.visible:
 		salle.tick(dt)
 	vue.position = Vector2(-DEBORD, -DEBORD) + ((salle.cam.position - salle.cam_pos) * ZOOM if salle.secousse <= 0.0 else Vector2.ZERO).clamp(Vector2(-DEBORD, -DEBORD), Vector2(DEBORD, DEBORD))
@@ -467,6 +497,20 @@ func _process(dt: float) -> void:
 	filtre.set_shader_parameter("douleur", _douleur)
 	filtre.set_shader_parameter("retour", _retour)
 	filtre.set_shader_parameter("temps", _t)
+	_eclair = maxf(0.0, _eclair - dt * 3.6)
+	filtre.set_shader_parameter("eclair", _eclair)
+	filtre.set_shader_parameter("ratio", size.x / maxf(1.0, size.y))
+	var os: Array[Vector4] = []
+	for o in _ondes.duplicate():
+		o["t"] = float(o["t"]) + dt / 0.55
+		if float(o["t"]) >= 1.0:
+			_ondes.erase(o)
+			continue
+		var q := vers_ecran(o["p"]) / size
+		os.append(Vector4(q.x, q.y, float(o["t"]), float(o["f"])))
+	while os.size() < 3:
+		os.append(Vector4(0, 0, -1, 0))
+	filtre.set_shader_parameter("ondes", os)
 	if titre.visible:
 		(titre.get_child(1) as Label).modulate = Color.WHITE.lerp(Color(1.25, 1.1, 1.3), 0.5 + 0.5 * sin(_t * 2.2))
 

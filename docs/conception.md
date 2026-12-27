@@ -25,8 +25,27 @@ Salle (2 à 4 vagues) → cristal (1 Écho parmi 3 ou 4) ou source (soin) → 2 
 
 - **Combo** : 10, 11, puis 21 dégâts. Le 3e coup repousse et interrompt. La visée va seule vers l'ennemi le plus proche,
   de préférence dans la direction du joystick.
-- **Esquive** : 0,27 s d'invincibilité, recharge 0,85 s. **Fente** : traverse, 30 dégâts, 4 s. **Moulinet** : 1 s, 8 s.
+- **Esquive** : 0,27 s d'invincibilité, recharge 0,85 s. voir les sorts ci-dessous.
 - **Retour d'Écho** : rejoue à l'envers les 3 dernières secondes et rend les PV de ce moment (45 % au moins).
+
+## Sorts
+
+Quatre runes, deux équipées à la fois. Trois puissances selon la durée d'appui : court (faible), 0,28 s (moyen), 0,8 s (fort).
+
+| Rune | Sort | Faible / moyen / fort | Recharge |
+|---|---|---|---|
+| Foudre | Fente-éclair, traverse | 22 / 32 / 56, puis la foudre retombe sur le sillage | 4 s |
+| Vent | Moulinet, détruit les projectiles | 0,5 / 0,95 / 1,3 s, puis une rafale | 6 s |
+| Feu | Vague ardente, brûle | 17 / 30 / 52 | 3,2 s |
+| Givre | Éclats, ralentissent | 3 / 5 éclats / crête de glace | 3,6 s |
+
+**Fusion** : deux runes différentes lancées à moins d'une seconde (le compte s'arrête pendant une charge ou la roue).
+Feu + vent, Tornade de flammes. Feu + givre, Choc de vapeur. Feu + foudre, Nova de plasma. Givre + vent, Blizzard.
+Foudre + vent, Œil de l'orage. Foudre + givre, Prison de cristal.
+
+**Roue du grimoire**, deux versions à départager (Pause, ou `?roue=1` / `?roue=2`) : (1) un bouton à part équipe une
+rune ; (2) deux appuis rapides, le second tenu, équipent la rune **et** la lancent, donc fusionnent avec le premier appui.
+Dans les deux cas, le temps tombe à 10 % pendant que la roue est ouverte. Code : `gestes.gd` et `sorts.gd`.
 
 ## Créatures
 
@@ -47,6 +66,8 @@ Fleurs-sèves, puis 5 s de vulnérabilité (+50 %) ; (3) les Fractures lumineuse
 - `scripts/principal.gd` : enchaînement des écrans. `scripts/monde/salle.gd` : une salle, tout avance par `tick()`
   (pause, arrêt sur image, ralenti). Pas de moteur physique : cercles et bord en superellipse.
 - Monde rendu à demi-définition dans un SubViewport (vrais pixels), interface en pleine définition.
+- Graphismes fins à l'essai (`?hd=1`) : mêmes sculptures, deux fois plus fines, dégradés et lignes intérieures
+  (`tools/art/hd.py`), monde en pleine définition, lueur dans `ecran.gdshader`. Le jeu et ses distances ne changent pas.
 - Équilibrage dans `data/ennemis.json`, `data/echos.json`, et `COUPS` dans `heros.gd`.
 - **Images** : l'Épéiste et Morvaen sortent du modèle en volume d'Arcane Surge (`tools/art/heros_atlas.gd`, à lancer
   dans ce dépôt-là, avec `W = 60` et `H = 56` dans `hero_model.gd`). Créatures, décor et sols : sculptés en Python

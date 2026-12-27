@@ -1,12 +1,30 @@
 shader_type canvas_item;
-// Par-dessus le monde : vignette, rouge des coups reçus, et temps qui recule.
+// Par-dessus le monde : lueur, ondes de choc, éclair coloré, vignette, rouge des coups reçus, et temps qui recule.
 uniform sampler2D ecran : hint_screen_texture, filter_nearest;
+uniform sampler2D flou : hint_screen_texture, filter_linear_mipmap;
 uniform float douleur = 0.0;
 uniform float retour = 0.0;
 uniform float temps = 0.0;
+uniform float lueur = 0.0;
+uniform float ratio = 1.777;
+uniform vec4 ondes[3]; // centre (0 à 1), âge (0 à 1, négatif : éteinte), force
+uniform vec3 eclair_c : source_color = vec3(1.0);
+uniform float eclair = 0.0;
 
 void fragment() {
 	vec2 uv = SCREEN_UV;
+	float bord = 0.0;
+	for (int i = 0; i < 3; i++) {
+		if (ondes[i].z >= 0.0) {
+			vec2 d = (uv - ondes[i].xy) * vec2(ratio, 1.35);
+			float l = length(d);
+			float r = ondes[i].z * 0.95;
+			float x = (l - r) / 0.085;
+			float k = exp(-x * x) * (1.0 - ondes[i].z) * ondes[i].w;
+			uv -= normalize(d + 0.0001) * vec2(1.0 / ratio, 1.0) * k * 0.034;
+			bord += k;
+		}
+	}
 	vec3 c;
 	if (retour > 0.0) {
 		uv.x += sin(uv.y * 60.0 + temps * 30.0) * 0.004 * retour;
@@ -18,6 +36,12 @@ void fragment() {
 	} else {
 		c = textureLod(ecran, uv, 0.0).rgb;
 	}
+	if (lueur > 0.0) {
+		vec3 g = textureLod(flou, uv, 2.0).rgb * 0.45 + textureLod(flou, uv, 3.0).rgb * 0.35 + textureLod(flou, uv, 4.0).rgb * 0.35;
+		float m = max(g.r, max(g.g, g.b));
+		c += g * smoothstep(0.45, 1.1, m) * lueur;
+	}
+	c += eclair_c * (eclair * 0.30 + bord * 0.18);
 	vec2 q = UV - 0.5;
 	float v = smoothstep(0.32, 0.78, length(q * vec2(1.05, 1.0)));
 	c = mix(c, c * vec3(0.25, 0.25, 0.42), v);

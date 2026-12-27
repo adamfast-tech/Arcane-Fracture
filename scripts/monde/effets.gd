@@ -5,7 +5,7 @@ extends Node2D
 
 var _p: Array[Dictionary] = []
 var police: FontFile
-const MAX := 420
+const MAX := 900
 
 
 func _init(additif: bool = false) -> void:
@@ -85,7 +85,21 @@ func texte(p: Vector2, s: String, c: Color, gros: bool = false) -> void:
 
 ## Image rémanente d'un personnage (esquive, Écho).
 func fantome(sp: Planche, p: Vector2, c: Color, dur: float = 0.28) -> void:
-	_ajoute({"k": "fantome", "p": p, "tex": sp.texture, "reg": sp.region_rect, "off": sp.offset, "c": c, "dur": dur})
+	_ajoute({"k": "fantome", "p": p, "tex": sp.texture, "reg": sp.region_rect, "off": sp.offset, "ech": sp.scale.x, "c": c, "dur": dur})
+
+
+## Braise : point lumineux qui laisse une courte traînée.
+func braise(p: Vector2, v: Vector2, c: Color, dur: float = 0.6) -> void:
+	_ajoute({"k": "braise", "p": p, "v": v, "g": -30.0, "frein": 2.2, "dur": dur * randf_range(0.6, 1.2), "c": c, "s": randi_range(1, 2)})
+
+
+## Éclat en étoile à quatre branches.
+func etoile(p: Vector2, r: float, c: Color, dur: float = 0.18) -> void:
+	_ajoute({"k": "etoile", "p": p, "r": r, "c": c, "dur": dur, "a": randf_range(-0.25, 0.25)})
+
+
+func fumee(p: Vector2, v: Vector2, r: float, dur: float) -> void:
+	_ajoute({"k": "fumee", "p": p, "v": v, "frein": 3.4, "g": -14.0, "r": r, "c": Color("eaf4ff"), "dur": dur})
 
 
 static func arc_plat(o: Node2D, c: Vector2, r0: float, r1: float, a0: float, a1: float, col: Color, pas: int = 14, eff: float = 0.0) -> void:
@@ -100,15 +114,50 @@ static func arc_plat(o: Node2D, c: Vector2, r0: float, r1: float, a0: float, a1:
 		o.draw_primitive(pts, PackedColorArray([col, col, col, col]), PackedVector2Array())
 
 
+## Croissant plein, pointe effilée : la vague de feu.
+static func lune(o: Node2D, c: Vector2, r: float, a: float, ouv: float, ep: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 15:
+		var b := a + lerpf(-ouv, ouv, i / 14.0)
+		pts.append(c + Vector2(cos(b), sin(b) * 0.8) * r)
+	for i in range(13, 0, -1):
+		var u := i / 14.0
+		var b := a + lerpf(-ouv, ouv, u)
+		pts.append(c + Vector2(cos(b), sin(b) * 0.8) * (r - ep * sin(PI * u)))
+	o.draw_colored_polygon(pts, col)
+
+
 func _draw() -> void:
+	if Jeu.hd and material != null:
+		texture_filter = TEXTURE_FILTER_LINEAR
 	for d in _p:
 		var k := float(d["t"]) / float(d["dur"])
-		var p: Vector2 = (d["p"] as Vector2).round()
+		var p: Vector2 = (d["p"] as Vector2).round() if not Jeu.hd else ((d["p"] as Vector2) * 2.0).round() * 0.5
 		var c: Color = d["c"]
 		match str(d["k"]):
 			"px":
 				var s := maxf(1.0, round(float(d["s"]) * (1.0 - k * 0.6)))
 				draw_rect(Rect2(p, Vector2(s, s)), c)
+			"braise":
+				var vb: Vector2 = d["v"]
+				var sb := float(d["s"]) * (1.0 - k * 0.5)
+				c.a *= 1.0 - k * k
+				draw_line(p - vb * 0.035, p, Color(c, c.a * 0.45), maxf(1.0, sb))
+				draw_rect(Rect2(p - Vector2(sb, sb) * 0.5, Vector2(sb, sb)), Color(c.lightened(0.35), c.a))
+			"etoile":
+				var re := float(d["r"]) * (0.45 + 0.55 * sin(minf(1.0, k * 2.4) * PI * 0.5))
+				var le := re * 0.10 * (1.0 - k)
+				for q0 in 4:
+					var ue := Vector2.from_angle(float(d["a"]) + q0 * PI * 0.5)
+					var ne := ue.orthogonal() * le
+					draw_primitive(PackedVector2Array([p - ne, p + ue * re * (1.0 if q0 % 2 == 0 else 0.6), p + ne]), PackedColorArray([Color(c, 1.0 - k), Color(c, 0.0), Color(c, 1.0 - k)]), PackedVector2Array())
+				draw_circle(p, le * 1.6, Color(1, 1, 1, 1.0 - k))
+			"fumee":
+				var rf := float(d["r"]) * (0.7 + 0.9 * k)
+				var af := (1.0 - k) * minf(1.0, k * 12.0)
+				draw_circle(p + Vector2(0, 2), rf, Color(0.52, 0.60, 0.78, 0.30 * af))
+				draw_circle(p, rf * 0.86, Color(0.80, 0.87, 0.98, 0.34 * af))
+				draw_circle(p - Vector2(rf, rf) * 0.22, rf * 0.5, Color(1, 1, 1, 0.42 * af))
 			"anneau":
 				var r := lerpf(float(d["r0"]), float(d["r1"]), 1.0 - pow(1.0 - k, 3.0))
 				var e := float(d["ep"]) * (1.0 - k)
@@ -153,4 +202,5 @@ func _draw() -> void:
 					draw_string(police, o2, st, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, c)
 			"fantome":
 				c.a *= 1.0 - k
-				draw_texture_rect_region(d["tex"], Rect2(p + (d["off"] as Vector2), (d["reg"] as Rect2).size), d["reg"], c)
+				var ech := float(d.get("ech", 1.0))
+				draw_texture_rect_region(d["tex"], Rect2(p + (d["off"] as Vector2) * ech, (d["reg"] as Rect2).size * ech), d["reg"], c)

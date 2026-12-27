@@ -8,6 +8,8 @@ var _pv := 100.0
 var _annonce := ""
 var _ta := 9.0
 var _t := 0.0
+var _fus: Array = ["", Color.WHITE, Color.WHITE] ## dernière fusion : nom et couleurs
+var _tf := 9.0
 const MARGE := 26.0
 
 
@@ -21,8 +23,14 @@ func annonce(t: String) -> void:
 	_ta = 0.0
 
 
+func fusion(nom: String, a: String, b: String) -> void:
+	_fus = [nom, Sorts.RUNES[a]["c"], Sorts.RUNES[b]["c"]]
+	_tf = 0.0
+
+
 func _process(dt: float) -> void:
 	_t += dt
+	_tf += dt
 	_ta += dt
 	_pv = move_toward(_pv, Jeu.pv, dt * maxf(20.0, absf(_pv - Jeu.pv) * 4.0))
 	queue_redraw()
@@ -110,6 +118,25 @@ func _draw() -> void:
 		var n := u.orthogonal()
 		draw_colored_polygon(PackedVector2Array([o + u * 14, o - u * 7 + n * 11, o - u * 7 - n * 11]), Style.ENCRE)
 		draw_colored_polygon(PackedVector2Array([o + u * 9, o - u * 4 + n * 7, o - u * 4 - n * 7]), Color("ff6a7a"))
+	# Rune en attente : la suivante, si elle est différente, fusionnera.
+	var so := salle.sorts
+	if so.derniere != "" and so.der_t < Sorts.FENETRE and salle.heros.etat != "mort":
+		var cr: Color = Sorts.RUNES[so.derniere]["c"]
+		var qr: Vector2 = vers_ecran.call(salle.heros.position - Vector2(0, 46))
+		draw_circle(qr, 14, Color(Style.ENCRE, 0.8))
+		draw_arc(qr, 14, -PI / 2, -PI / 2 + TAU * (1.0 - so.der_t / Sorts.FENETRE), 28, cr, 3.0, true)
+		draw_texture_rect(Icones.tex(str(Sorts.RUNES[so.derniere]["icone"]), 48), Rect2(qr - Vector2(9, 9), Vector2(18, 18)), false, cr.lightened(0.4))
+	# Nom de la fusion.
+	if _tf < 1.9:
+		var kf := minf(1.0, _tf / 0.14)
+		var px := roundi(lerpf(84.0, 48.0, kf))
+		var af := minf(1.0, _tf * 9.0) * minf(1.0, (1.9 - _tf) * 3.0)
+		var pf := Vector2(cx, size.y * 0.24)
+		var larg := (170.0 + 90.0 * kf) * af
+		for s0: float in [-1.0, 1.0]:
+			var cf: Color = _fus[1] if s0 < 0 else _fus[2]
+			draw_polygon(PackedVector2Array([pf + Vector2(0, -44), pf + Vector2(s0 * larg, -15), pf + Vector2(0, 14)]), PackedColorArray([Color(cf, 0.55 * af), Color(cf, 0.0), Color(cf, 0.55 * af)]))
+		_txt(pf, str(_fus[0]), px, Color(Color.WHITE.lerp((_fus[1] as Color).lerp(_fus[2], 0.5), 0.25), af), HORIZONTAL_ALIGNMENT_CENTER, true)
 	# Portails.
 	for p2 in salle.portails:
 		var inf: Array = Salle.PORTAILS[str(p2["genre"])]

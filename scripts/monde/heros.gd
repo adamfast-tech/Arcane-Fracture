@@ -16,7 +16,10 @@ var suite := 0.0 ## temps pour enchaîner le combo
 var inv := 0.0
 var recul_v := Vector2.ZERO
 var esquives := 1.0
-var cd := {"fente": 0.0, "moulinet": 0.0}
+var cd := {"feu": 0.0, "givre": 0.0, "foudre": 0.0, "vent": 0.0}
+var gestes := Gestes.new()
+var _sort: Dictionary = {} ## sort demandé, lancé dès que possible : {r, n, t}
+var _niv := 1 ## puissance du sort en cours
 var charges_fente := 1
 var bouclier := 0.0
 var retour: Dictionary = {} ## Retour d'Écho en cours
@@ -36,6 +39,7 @@ var eclair := 0.0
 
 
 func _ready() -> void:
+	gestes.heros = self
 	sp = Planche.de("heros")
 	add_child(sp)
 	sp.montre("repos", 0, 4)
@@ -52,8 +56,34 @@ func max_fentes() -> int:
 	return 1 + Jeu.n("fente_percante")
 
 
-func cd_moulinet() -> float:
-	return 8.0 * pow(0.75, Jeu.n("valse"))
+func cd_max(r: String) -> float:
+	return float(Sorts.RUNES[r]["cd"]) * (pow(0.75, Jeu.n("valse")) if r == "vent" else 1.0)
+
+
+func pret(r: String) -> bool:
+	return charges_fente > 0 if r == "foudre" else float(cd[r]) <= 0.0
+
+
+## Demande de sort (gestes) : gardée un instant si le héros est occupé.
+func lance(r: String, n: int) -> void:
+	_sort = {"r": r, "n": n, "t": 0.4}
+
+
+func palier_atteint(n: int) -> void:
+	var c: Color = Sorts.RUNES[Jeu.sorts[gestes.tenu]]["c"]
+	Son.joue("rune_glow", -9.0 + n * 3.0, 0.9 + 0.35 * n)
+	salle.fxl.anneau(position, 34.0 + 10.0 * n, 6.0, c, 0.25, 6.0)
+	salle.fxl.halo(position - Vector2(0, 10), 46.0 + 26.0 * n, c, 0.3)
+	salle.fxl.etoile(position - Vector2(0, 12), 26.0 + 24.0 * n, c.lightened(0.5), 0.22)
+	salle.tremble(1.0 + n)
+
+
+func rune_equipee(r: String) -> void:
+	var c: Color = Sorts.RUNES[r]["c"]
+	salle.fxl.anneau(position, 6.0, 52.0, c, 0.35, 8.0)
+	salle.fxl.halo(position - Vector2(0, 10), 80.0, c, 0.4)
+	for i in 14:
+		salle.fxl.braise(position - Vector2(0, 10), Vector2.from_angle(TAU * i / 14.0) * 120.0, c, 0.5)
 
 
 func cadence() -> float:
@@ -96,10 +126,15 @@ func tick(dt: float) -> void:
 	esquives = minf(float(max_esquives()), esquives + dt / 0.85)
 	for k: String in cd:
 		cd[k] = maxf(0.0, float(cd[k]) - dt)
-	if float(cd["fente"]) <= 0.0 and charges_fente < max_fentes():
+	if float(cd["foudre"]) <= 0.0 and charges_fente < max_fentes():
 		charges_fente += 1
 		if charges_fente < max_fentes():
-			cd["fente"] = 4.0
+			cd["foudre"] = cd_max("foudre")
+	if not _sort.is_empty():
+		_sort["t"] = float(_sort["t"]) - dt
+		if float(_sort["t"]) <= 0.0:
+			_sort.clear()
+	_aura(dt)
 	recul_v = recul_v.lerp(Vector2.ZERO, minf(1.0, dt * 9.0))
 	position += recul_v * dt
 	var d := Entrees.dir()
@@ -118,6 +153,11 @@ func tick(dt: float) -> void:
 			_fente(dt)
 		"moulinet":
 			_moulinet(d, dt)
+		"lance":
+			position += d * VITESSE * 0.3 * dt
+			sp.montre("lance" if sp.a_anim("lance") else "taille2", int(t / 0.09) if sp.a_anim("lance") else 2 + int(t / 0.07), Planche.dir_de(sens))
+			if t > 0.2:
+				_libere()
 		"touche":
 			sp.montre("touche", int(t / 0.08))
 			if t > 0.16:
@@ -140,10 +180,16 @@ func _libere() -> void:
 func _libre(d: Vector2, dt: float) -> void:
 	if _actions(d):
 		return
+	var ch := gestes.charge()
+	if d == Vector2.ZERO and ch and sp.a_anim("charge"):
+		_phase += dt
+		sp.montre("charge", int(_phase / 0.11) % 4, Planche.dir_de(sens))
+		return
 	if d != Vector2.ZERO:
+		var vk := 0.55 if ch else 1.0
 		sens = d.normalized()
-		position += d * VITESSE * dt
-		_phase += dt * d.length()
+		position += d * VITESSE * vk * dt
+		_phase += dt * d.length() * (0.7 if ch else 1.0)
 		var av := int(_phase / 0.075) % 8
 		if av != sp.img and av in [2, 6]:
 			salle.fx.eclats(position, 2, [Color("6e5e52"), Color("4a8050")], 26, 0.3, 30)
@@ -169,29 +215,65 @@ func _actions(d: Vector2) -> bool:
 				_onde_givre()
 			return true
 		Son.joue("shot_hit", -22.0, 0.7)
-	if Entrees.prend("fente") and charges_fente > 0:
-		charges_fente -= 1
-		if float(cd["fente"]) <= 0.0:
-			cd["fente"] = 4.0
-		_vise(d, 190.0)
-		etat = "fente"
-		t = 0.0
-		_touches.clear()
-		inv = maxf(inv, 0.3)
-		Son.joue("lame_cast", -5.0, 1.15)
-		return true
-	if Entrees.prend("moulinet") and float(cd["moulinet"]) <= 0.0:
-		cd["moulinet"] = cd_moulinet()
-		etat = "moulinet"
-		t = 0.0
-		_tic = 0.0
-		Son.joue("wave_swoosh", -8.0, 1.3)
-		return true
-	if (Entrees.prend("attaque") or Entrees.attaque_tenue()) and _fin_combo <= 0.0:
+	if not _sort.is_empty():
+		var r := str(_sort["r"])
+		if pret(r):
+			var n := int(_sort["n"])
+			_sort.clear()
+			_incante(r, n, d)
+			return true
+	if not gestes.charge() and not gestes.ouverte and (Entrees.prend("attaque") or Entrees.attaque_tenue()) and _fin_combo <= 0.0:
 		coup = coup % 3 if suite > 0.0 else 0
 		_lance_coup(d)
 		return true
 	return false
+
+
+## Lance une rune avec sa puissance (0 : faible, 1 : moyenne, 2 : forte), puis cherche une fusion.
+func _incante(r: String, n: int, d: Vector2) -> void:
+	_niv = n
+	t = 0.0
+	_tic = 0.0
+	_vise(d, 210.0)
+	if n == 2:
+		salle.tremble(4.0)
+		salle.onde.emit(position, 0.35, Sorts.RUNES[r]["c"])
+	match r:
+		"foudre":
+			charges_fente -= 1
+			if float(cd["foudre"]) <= 0.0:
+				cd["foudre"] = cd_max("foudre")
+			etat = "fente"
+			_touches.clear()
+			inv = maxf(inv, 0.32)
+			Son.joue("lame_cast", -5.0, 1.25 - 0.15 * n)
+		"vent":
+			cd["vent"] = cd_max("vent")
+			etat = "moulinet"
+			Son.joue("wave_swoosh", -8.0, 1.4 - 0.15 * n)
+		_:
+			cd[r] = cd_max(r)
+			etat = "lance"
+			if r == "feu":
+				salle.sorts.vague(position, sens, n)
+			else:
+				salle.sorts.givre(position, sens, n)
+	salle.sorts.rune_lancee(r, n)
+
+
+## Magie qui s'amasse autour du héros pendant la charge.
+func _aura(_dt: float) -> void:
+	if not gestes.charge():
+		return
+	var c: Color = Sorts.RUNES[Jeu.sorts[gestes.tenu]]["c"]
+	var n := gestes.palier()
+	for i in 1 + n:
+		var a := randf() * TAU
+		var q := randf_range(30.0, 46.0 + 12.0 * n)
+		var p := position - Vector2(0, 10) + Vector2(cos(a), sin(a) * 0.8) * q
+		salle.fxl.braise(p, (position - Vector2(0, 10) - p) * 3.2 + Vector2(cos(a), sin(a)).orthogonal() * 40.0, c, 0.34)
+	if n == 2 and randf() < 0.35:
+		salle.fxl.braise(position + Vector2(randf_range(-16, 16), randf_range(-4, 6)), Vector2(0, -130), c.lightened(0.4), 0.45)
 
 
 func _vise(d: Vector2, portee: float) -> void:
@@ -225,7 +307,12 @@ func _attaque(d: Vector2, dt: float) -> void:
 		frappe_faite = true
 		_tranche(position, sens, coup, false)
 		if coup == 2 and Jeu.n("echo_jumeau") > 0:
-			_echo = {"t": 0.32, "p": position, "s": sens, "reg": sp.region_rect}
+			_echo = {"t": 0.32, "p": position, "s": sens, "reg": sp.region_rect, "off": sp.offset}
+	if frappe_faite and not _sort.is_empty() and pret(str(_sort["r"])): # un sort coupe la fin du coup
+		_suite_coup()
+		_libere()
+		_actions(d)
+		return
 	if k > 0.5:
 		if Entrees.prend("esquive"):
 			_suite_coup()
@@ -361,20 +448,24 @@ func frappe(e: Ennemi, deg: float, d: Vector2, recul: float, o: Dictionary = {})
 	salle.fx.texte(p - Vector2(0, 14), str(maxi(1, roundi(deg))), Color("ffd24a") if crit else (o.get("c", Color.WHITE) as Color), crit)
 	if not bool(o.get("doux", false)):
 		salle.fx.eclats(p, 5 if not crit else 10, [Color.WHITE, Color(str(e.d["sang"]))], 130, 0.35, 180, d.angle() if d != Vector2.ZERO else INF, 0.9)
-		salle.fxl.halo(p, 16 if not crit else 28, Color(1.0, 0.85, 0.6), 0.12)
+		salle.fxl.halo(p, 18 if not crit else 34, Color(1.0, 0.85, 0.6), 0.14)
+		salle.fxl.etoile(p, 20 if not crit else 44, Color("fff2d8") if not crit else Color("ffd860"), 0.15 if not crit else 0.24)
+		for i in 3 if not crit else 8:
+			salle.fxl.braise(p, (d if d != Vector2.ZERO else Vector2.UP).rotated(randf_range(-0.8, 0.8)) * randf_range(90, 210), Color("ffd8a0"), 0.35)
 	Son.joue("lame_hit" if o.has("coup") else "hit_%d" % (randi() % 3), -9.0 if not crit else -5.0, 1.0 if not crit else 0.85)
 
 
 func _fente(dt: float) -> void:
-	var dur := 0.2
+	var dur: float = [0.16, 0.21, 0.29][_niv]
 	if t - dt <= 0.0:
 		_echo["fd"] = position
 	position = salle.borne(position + sens * 640.0 * dt, 7.0)
 	sp.montre("fente", 1, Planche.dir_de(sens))
-	_trainee(dt, Color(1.0, 0.75, 0.6, 0.6))
-	var deg := 30.0 * (1.0 + 0.4 * Jeu.n("fente_percante"))
+	_trainee(dt, Color(1.0, 0.86, 0.42, 0.65))
+	var deg: float = ([22.0, 32.0, 56.0][_niv] as float) * (1.0 + 0.4 * Jeu.n("fente_percante"))
+	salle.fxl.braise(position - Vector2(randf_range(-6, 6), randf_range(2, 20)), -sens * 60.0, Color("ffe25a"), 0.35)
 	for e in salle.ennemis.duplicate():
-		if e.pv > 0.0 and not _touches.has(e) and e.position.distance_to(position) < e.r + 17.0:
+		if e.pv > 0.0 and not _touches.has(e) and e.position.distance_to(position) < e.r + ([16.0, 18.0, 25.0][_niv] as float):
 			_touches[e] = true
 			frappe(e, deg, sens, 150.0, {"coup": 3})
 			salle.fige_un_peu(0.05)
@@ -382,7 +473,12 @@ func _fente(dt: float) -> void:
 	if t > dur:
 		var d0: Vector2 = _echo.get("fd", position)
 		_echo.erase("fd")
-		salle.fxl.trait_(d0 - Vector2(0, 10), position - Vector2(0, 10), Color("ffb08a"), 0.25, 6.0)
+		salle.fxl.trait_(d0 - Vector2(0, 10), position - Vector2(0, 10), Color("ffe25a"), 0.25, 6.0 + 3.0 * _niv)
+		if _niv > 0:
+			salle.fxl.foudre([d0 - Vector2(0, 10), position - Vector2(0, 10)], Color("ffe25a"), 0.28)
+		if _niv == 2: # la foudre retombe sur le sillage
+			for i in 5:
+				salle.sorts.colonne(d0.lerp(position, (i + 0.5) / 5.0), 16.0, 28.0, 0.05 * i)
 		_repos_lame = 0.0
 		_libere()
 
@@ -390,18 +486,29 @@ func _fente(dt: float) -> void:
 func _moulinet(d: Vector2, dt: float) -> void:
 	position += d * VITESSE * 0.75 * dt
 	sp.montre("moulinet", 0, int(t / 0.035) % 8)
-	var r := 46.0 * (1.0 + 0.35 * Jeu.n("valse"))
+	var r: float = ([40.0, 46.0, 62.0][_niv] as float) * (1.0 + 0.35 * Jeu.n("valse"))
+	if _niv == 2:
+		salle.sorts._aspire(position, 110.0, 80.0, dt)
 	_tic -= dt
 	if _tic <= 0.0:
 		_tic = 0.13
-		salle.fx.croissant(position - Vector2(0, 9), t * 24.0, 1.0, r, Color("cfeee6"), 0.2, 4.6)
+		salle.fx.croissant(position - Vector2(0, 9), t * 24.0, 1.0, r, Color("a8f4d8"), 0.2, 4.6)
+		for i in 3 + 2 * _niv:
+			var ab := randf() * TAU
+			salle.fxl.braise(position + Vector2(cos(ab), sin(ab) * 0.7) * r * 0.8 - Vector2(0, 9), Vector2(-sin(ab), cos(ab) * 0.7) * 150.0, Color("7af0c0"), 0.35)
 		Son.joue("sw_air", -11.0, 1.1 + t * 0.3)
 		if salle.zone(position, r, 8.5, 55.0, {"moulinet": true}) > 0:
 			salle.tremble(1.5)
 		for s in salle.tirs:
 			if not bool(s["ami"]) and (s["p"] as Vector2).distance_to(position) < r + 6.0:
 				s["t"] = 99.0
-	if t > 0.95:
+	if t > ([0.5, 0.95, 1.3][_niv] as float):
+		if _niv == 2: # dernière rafale
+			salle.fx.anneau(position, 12, r * 1.7, Color("a8f4d8"), 0.4, 12)
+			salle.fxl.halo(position, 110, Color(0.4, 1.0, 0.75), 0.35)
+			salle.zone(position, r * 1.5, 26.0, 260.0, {"moulinet": true})
+			salle.tremble(5.0)
+			Son.joue("lame_boom", -6.0, 1.2)
 		_repos_lame = 0.0
 		_libere()
 
@@ -419,7 +526,7 @@ func _echos_actifs(dt: float) -> void:
 		_echo["t"] = float(_echo["t"]) - dt
 		if float(_echo["t"]) <= 0.0:
 			var p: Vector2 = _echo["p"]
-			salle.fxl._ajoute({"k": "fantome", "p": p, "tex": sp.texture, "reg": _echo["reg"], "off": sp.offset, "c": Color(0.4, 0.75, 1.0, 0.9), "dur": 0.4})
+			salle.fxl._ajoute({"k": "fantome", "p": p, "tex": sp.texture, "reg": _echo["reg"], "off": _echo["off"], "ech": sp.scale.x, "c": Color(0.4, 0.75, 1.0, 0.9), "dur": 0.4})
 			_tranche(p, _echo["s"], 2, true)
 			Son.joue("astral_cast", -12.0, 1.3)
 			_echo.clear()

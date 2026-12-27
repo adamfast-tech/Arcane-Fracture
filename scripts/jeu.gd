@@ -20,8 +20,11 @@ var echos: Dictionary = {}
 var elite_vue := false
 var temps := 0.0
 var tues := 0
+var sorts: Array = ["foudre", "vent"] ## runes équipées sur les deux boutons
+var roue := 1 ## ouverture du grimoire : 1, bouton à part ; 2, deux appuis rapides
+var hd := false ## graphismes deux fois plus fins
 var rng := RandomNumberGenerator.new()
-var profil: Dictionary = {"parties": 0, "victoires": 0, "record": 0.0, "salle_max": 0, "son": true, "musique": true}
+var profil: Dictionary = {"parties": 0, "victoires": 0, "record": 0.0, "salle_max": 0, "son": true, "musique": true, "roue": 1}
 
 
 func _ready() -> void:
@@ -32,6 +35,7 @@ func _ready() -> void:
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(FICHIER))
 		if d is Dictionary:
 			profil.merge(d, true)
+	roue = int(profil["roue"])
 
 
 func _json(chemin: String) -> Dictionary:
@@ -55,6 +59,7 @@ func nouvelle(graine: int = -1) -> void:
 	pv = 100.0
 	pv_max = 100.0
 	sceaux = 1
+	sorts = ["foudre", "vent"]
 	echos = {}
 	elite_vue = false
 	temps = 0.0

@@ -1,6 +1,6 @@
 extends Node
 ## Commandes du joueur, tactiles et clavier réunis. Autoload « Entrees ».
-## Clavier : ZQSD / WASD ou flèches ; J, clic ou Entrée : attaque ; Espace : esquive ; K : Fente ; L : Moulinet.
+## Clavier : ZQSD / WASD ou flèches ; J, clic ou Entrée : attaque ; Espace : esquive ; K et L : sorts ; G : grimoire.
 
 var joystick := Vector2.ZERO ## posé par les commandes tactiles
 var attaque_tactile := false
@@ -8,6 +8,9 @@ var robot := false ## essais automatiques : le script pose directement les valeu
 var robot_dir := Vector2.ZERO
 var robot_attaque := false
 var tactile := false
+var ordres: Array = [] ## gestes des boutons de sort : [bouton (0, 1, ou 2 pour le Grimoire), enfoncé]
+var glisse := Vector2.ZERO ## direction montrée par le doigt (ou les flèches) quand la roue est ouverte
+var _releve: Array = [] ## essais : boutons à relâcher plus tard
 var _tampon: Dictionary = {} ## appuis récents : action -> temps restant
 
 
@@ -18,21 +21,26 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	for k in _tampon.keys():
 		_tampon[k] = float(_tampon[k]) - dt
+	for r: Array in _releve.duplicate():
+		r[1] = float(r[1]) - dt
+		if float(r[1]) <= 0.0:
+			_releve.erase(r)
+			sort(int(r[0]), false)
+	if not robot and joystick == Vector2.ZERO and not tactile:
+		glisse = dir() * 60.0
 
 
 func _input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch:
 		tactile = true
+	elif ev is InputEventKey and not ev.echo and ev.physical_keycode in [KEY_K, KEY_E, KEY_L, KEY_R, KEY_G, KEY_TAB]:
+		sort({KEY_K: 0, KEY_E: 0, KEY_L: 1, KEY_R: 1}.get(ev.physical_keycode, 2), ev.pressed)
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		match ev.physical_keycode:
 			KEY_SPACE, KEY_SHIFT:
 				appuie("esquive")
 			KEY_J, KEY_ENTER:
 				appuie("attaque")
-			KEY_K, KEY_E:
-				appuie("fente")
-			KEY_L, KEY_R:
-				appuie("moulinet")
 	elif ev is InputEventMouseButton and ev.pressed and ev.device != InputEvent.DEVICE_ID_EMULATION:
 		if ev.button_index == MOUSE_BUTTON_LEFT:
 			appuie("attaque")
@@ -42,6 +50,16 @@ func _input(ev: InputEvent) -> void:
 
 func appuie(action: String) -> void:
 	_tampon[action] = 0.22
+
+
+func sort(b: int, bas: bool) -> void:
+	ordres.append([b, bas])
+
+
+## Essais : appui sur un bouton de sort pendant une durée donnée.
+func tape(b: int, dur: float) -> void:
+	sort(b, true)
+	_releve.append([b, dur])
 
 
 ## Vrai une fois si l'action vient d'être demandée (mémoire de 0,22 s).
@@ -54,6 +72,8 @@ func prend(action: String) -> bool:
 
 func vide() -> void:
 	_tampon.clear()
+	ordres.clear()
+	glisse = Vector2.ZERO
 	joystick = Vector2.ZERO
 	attaque_tactile = false
 

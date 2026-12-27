@@ -14,6 +14,7 @@ var _fini := false
 var _bloque := 0.0
 var _lit := 0.0
 var _parties := 1
+var _fus := 0
 var _pos := Vector2.ZERO
 
 
@@ -93,10 +94,16 @@ func _process(dt: float) -> void:
 				_cote = -_cote
 			if v.length() < e.r + 42.0:
 				Entrees.robot_attaque = true
-				if float(h.cd["moulinet"]) <= 0.0 and randf() < 0.02:
-					Entrees.appuie("moulinet")
-			elif v.length() < 130.0 and h.charges_fente > 0 and randf() < 0.03:
-				Entrees.appuie("fente")
+			if h.gestes.ouverte:
+				Entrees.glisse = Vector2.from_angle(randi() % 4 * PI * 0.5) * 60.0
+			elif v.length() < 150.0 and h.gestes.tenu < 0 and Entrees._releve.is_empty():
+				var b := randi() % 2
+				if Jeu.roue == 1 and randf() < 0.004:
+					Entrees.tape(2, 0.3)
+				elif randf() < 0.05 and h.pret(str(Jeu.sorts[b])):
+					Entrees.tape(b, [0.08, 0.08, 0.45, 0.95][randi() % 4])
+				elif Jeu.roue == 2 and float(h.gestes.depuis.min()) < 0.2 and randf() < 0.3:
+					Entrees.tape(h.gestes.depuis.find(h.gestes.depuis.min()), 0.4)
 		# Danger : zones d'alerte et projectiles.
 		if _reflexe <= 0.0:
 			for a in s.alertes:
@@ -140,11 +147,12 @@ func _process(dt: float) -> void:
 
 
 func _note() -> void:
+	_fus = jeu.salle.sorts.fusions if _salle == Jeu.salle else _fus
 	_journal.append("s%d %s %ds pv%d/%d" % [Jeu.salle, Jeu.genre, int(Jeu.temps), int(Jeu.pv), int(Jeu.pv_max)])
 
 
 func _bilan(r: String) -> void:
 	_fini = true
 	_note()
-	print("ESSAI %s graine=%s salle=%d temps=%s tues=%d sceaux=%d | %s | %s" % [r, jeu._args.get("graine", "?"), Jeu.salle, Jeu.chrono(Jeu.temps), Jeu.tues, Jeu.sceaux, " > ".join(_journal), ",".join(Jeu.echos.keys())])
+	print("ESSAI %s fusions=%d graine=%s salle=%d temps=%s tues=%d sceaux=%d | %s | %s" % [r, _fus, jeu._args.get("graine", "?"), Jeu.salle, Jeu.chrono(Jeu.temps), Jeu.tues, Jeu.sceaux, " > ".join(_journal), ",".join(Jeu.echos.keys())])
 	get_tree().quit(1 if r == "BLOQUE" else 0)

@@ -8,6 +8,8 @@ signal portail_pris(genre: String)
 signal heros_mort
 signal boss_vaincu
 signal message(texte: String)
+signal onde(p: Vector2, force: float, c: Color) ## onde de choc à l'écran
+signal fusion(nom: String, a: String, b: String)
 
 const TAILLE := Vector2(880, 600)
 const CENTRE := Vector2(440, 300)
@@ -25,6 +27,12 @@ var fx: Effets
 var fxl: Effets
 var bas: Node2D
 var monde: Node2D
+var sorts: Sorts
+var fond: Sprite2D
+var loupe := 1.0
+var _sombre := 0.0 ## le monde s'assombrit, la magie reste vive
+var _sombre_t := 0.0
+var _brul: Array[Dictionary] = [] ## traces de brûlure
 var lueur: Sprite2D
 var cam: Camera2D
 var lueur_img: Image
@@ -53,26 +61,34 @@ func _ready() -> void:
 	rng = Jeu.rng
 	var boss_ici := Jeu.genre == "boss"
 	var i := 3 if boss_ici else rng.randi() % 3
+	var sfx := "_hd" if Jeu.hd else ""
+	var ech := Vector2(0.5, 0.5) if Jeu.hd else Vector2.ONE
 	var sol := Sprite2D.new()
-	sol.texture = load("res://assets/images/sol_%d.png" % i)
+	fond = sol
+	sol.scale = ech
+	sol.texture = load("res://assets/images/sol_%d%s.png" % [i, sfx])
 	sol.centered = false
 	add_child(sol)
 	if not boss_ici and rng.randf() < 0.5:
 		sol.flip_h = true
 	lueur = Sprite2D.new()
-	lueur.texture = load("res://assets/images/sol_%d_lueur.png" % i)
+	lueur.scale = ech
+	lueur.texture = load("res://assets/images/sol_%d_lueur%s.png" % [i, sfx])
 	lueur.centered = false
 	lueur.flip_h = sol.flip_h
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	lueur.material = add
 	add_child(lueur)
-	lueur_img = lueur.texture.get_image()
+	lueur_img = (load("res://assets/images/sol_%d_lueur.png" % i) as Texture2D).get_image()
 	if lueur_img.is_compressed():
 		lueur_img.decompress()
 	bas = Node2D.new()
 	bas.draw.connect(_dessine_bas)
 	add_child(bas)
+	sorts = Sorts.new()
+	sorts.salle = self
+	add_child(sorts.sol)
 	monde = Node2D.new()
 	monde.y_sort_enabled = true
 	add_child(monde)
@@ -81,8 +97,10 @@ func _ready() -> void:
 	lum.draw.connect(_dessine_lum.bind(lum))
 	lum.name = "Lum"
 	add_child(lum)
+	add_child(sorts.matiere)
 	fxl = Effets.new(true)
 	add_child(fxl)
+	add_child(sorts)
 	fx = Effets.new()
 	fx.police = load("res://assets/polices/Jersey10-Regular.ttf")
 	fx.police.antialiasing = TextServer.FONT_ANTIALIASING_NONE
@@ -106,7 +124,9 @@ func _ready() -> void:
 func _prop(nom: String, p: Vector2, r: float = 0.0, miroir: bool = false) -> Sprite2D:
 	var md: Array = _decor()[nom]
 	var s := Sprite2D.new()
-	s.texture = load("res://assets/images/decor_%s.png" % nom)
+	s.texture = load("res://assets/images/decor_%s%s.png" % [nom, "_hd" if Jeu.hd else ""])
+	if Jeu.hd:
+		s.scale = Vector2(0.5, 0.5)
 	s.centered = false
 	s.offset = Vector2(-int(md[2]), -int(md[3]))
 	if miroir:
@@ -129,7 +149,7 @@ func _prop(nom: String, p: Vector2, r: float = 0.0, miroir: bool = false) -> Spr
 static var _dec: Dictionary = {}
 static func _decor() -> Dictionary:
 	if _dec.is_empty():
-		_dec = Jeu._json("res://data/decor.json")
+		_dec = Jeu._json("res://data/decor%s.json" % ("_hd" if Jeu.hd else ""))
 	return _dec
 
 
@@ -419,7 +439,7 @@ func _epines_tick(dt: float) -> void:
 		var s: Sprite2D = e["sp"]
 		if t0 <= 0.0 and t > 0.0:
 			fx.eclats(s.position, 5, [Color("5e4c43"), Color("8a6a50"), VIOLET], 80, 0.4, 220)
-		s.scale.y = clampf(t / 0.07, 0.0, 1.0) if t < 0.45 else maxf(0.0, 1.0 - (t - 0.45) / 0.15)
+		s.scale.y = (clampf(t / 0.07, 0.0, 1.0) if t < 0.45 else maxf(0.0, 1.0 - (t - 0.45) / 0.15)) * (0.5 if Jeu.hd else 1.0)
 		if t > 0.6:
 			s.queue_free()
 			_epines.remove_at(i)
@@ -521,6 +541,7 @@ func meurt(e: Ennemi) -> void:
 			x.pv = 0.0
 			x.fini()
 		tirs.clear()
+		sorts.vide()
 		alertes.clear()
 		fracture = {}
 		finie = true
@@ -532,6 +553,16 @@ func meurt(e: Ennemi) -> void:
 
 func tremble(k: float) -> void:
 	secousse = maxf(secousse, k)
+
+
+func assombrit(k: float, dur: float) -> void:
+	_sombre = maxf(_sombre, k)
+	_sombre_t = maxf(_sombre_t, dur)
+
+
+func brulure(p: Vector2, r: float) -> void:
+	if _brul.size() < 70:
+		_brul.append({"p": p, "r": r * randf_range(0.8, 1.2), "t": 0.0})
 
 
 func fige_un_peu(t: float) -> void:
@@ -547,6 +578,12 @@ func ralentit(t: float) -> void:
 func tick(reel: float) -> void:
 	temps += reel
 	var dt := minf(reel, 1.0 / 30.0)
+	if not fige and heros.etat != "mort" and heros.retour.is_empty():
+		heros.gestes.tick(reel)
+		if heros.gestes.ouverte:
+			dt *= 0.10
+	elif heros.gestes.ouverte:
+		heros.gestes.ferme()
 	if lent > 0.0:
 		lent -= reel
 		dt *= 0.3
@@ -566,12 +603,15 @@ func tick(reel: float) -> void:
 			_alertes(dt)
 			_fracture(dt)
 			_epines_tick(dt)
+			sorts.tick(dt)
 		heros.tick(dt)
 		_recompense()
 	elif fige:
 		heros.pose_repos(reel)
-	fx.tick(maxf(dt, reel * 0.4))
-	fxl.tick(maxf(dt, reel * 0.4))
+	var de := maxf(dt, reel * 0.4) if not heros.gestes.ouverte else dt
+	fx.tick(de)
+	fxl.tick(de)
+	sorts.redessine()
 	_ambiance(reel)
 	bas.queue_redraw()
 	get_node("Lum").queue_redraw()
@@ -627,6 +667,21 @@ func _ambiance(dt: float) -> void:
 		var d := float(fracture["dur"])
 		k = 2.6 if t > d else 0.7 + 1.1 * absf(sin(t * 11.0)) * (t / d)
 	lueur.modulate = Color(k, k, k, minf(1.0, k + 0.1))
+	_sombre_t -= dt
+	var g := heros.gestes
+	var vise_s := maxf(0.42 if g.ouverte else 0.0, 0.18 * g.palier() if g.charge() else 0.0)
+	if _sombre_t <= 0.0 or vise_s > _sombre:
+		_sombre = move_toward(_sombre, vise_s, dt * 3.2)
+	var o := 1.0 - 0.62 * _sombre
+	fond.modulate = Color(o, o, minf(1.0, o * 1.18))
+	monde.modulate = Color(1, 1, 1).lerp(Color(0.62, 0.62, 0.78), _sombre)
+	var ib := 0
+	while ib < _brul.size():
+		_brul[ib]["t"] = float(_brul[ib]["t"]) + dt
+		if float(_brul[ib]["t"]) > 2.6:
+			_brul.remove_at(ib)
+			continue
+		ib += 1
 	for l in _lucioles:
 		l["f"] = float(l["f"]) + dt * float(l["v"])
 		l["p"] = (l["p"] as Vector2) + Vector2(cos(float(l["f"]) * 1.3), sin(float(l["f"]) * 0.9)) * dt * 14.0
@@ -639,7 +694,8 @@ func _ambiance(dt: float) -> void:
 	cam_pos = Vector2(clampf(cam_pos.x, m.x, TAILLE.x - m.x) if m.x * 2 < TAILLE.x else CENTRE.x, clampf(cam_pos.y, m.y, TAILLE.y - m.y))
 	secousse = maxf(0.0, secousse - dt * 16.0)
 	var c := cam_pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * secousse
-	cam.position = c.round()
+	cam.position = c.round() if not Jeu.hd else (c * 2.0).round() * 0.5
+	cam.zoom = Vector2.ONE * loupe * (2.0 if Jeu.hd else 1.0)
 
 
 func taille_vue(v: Vector2) -> void:
@@ -655,6 +711,12 @@ func _ombre(p: Vector2, r: float, a: float = 0.36) -> void:
 
 
 func _dessine_bas() -> void:
+	for b0 in _brul:
+		var kb := 1.0 - float(b0["t"]) / 2.6
+		bas.draw_set_transform((b0["p"] as Vector2).round(), 0.0, Vector2(1.0, 0.55))
+		bas.draw_circle(Vector2.ZERO, float(b0["r"]), Color(0.06, 0.03, 0.05, 0.42 * kb))
+		bas.draw_circle(Vector2.ZERO, float(b0["r"]) * 0.6 * kb, Color(1.0, 0.42, 0.12, 0.5 * kb * kb))
+		bas.draw_set_transform(Vector2.ZERO)
 	for d in alertes:
 		var k := clampf(float(d["t"]) / float(d["dur"]), 0.0, 1.0)
 		var c: Color = d.get("c", Color("ff4d8d"))
