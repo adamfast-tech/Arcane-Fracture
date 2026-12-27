@@ -69,7 +69,7 @@ Fleurs-sèves, puis 5 s de vulnérabilité (+50 %) ; (3) les Fractures lumineuse
 - Monde rendu dans un SubViewport à part, interface par-dessus.
 - Graphismes fins (les anciens restent avec `?hd=0`) : mêmes sculptures, deux fois plus fines, dégradés et lignes intérieures
   (`tools/art/hd.py`), monde en pleine définition, lueur dans `ecran.gdshader`. Le jeu et ses distances ne changent pas.
-- Éclairage réaliste, à l'essai (coupé de base, `?lumiere=1`) : relief des images (`…_n.png`), huit lampes au plus (sorts,
+- Éclairage réaliste, en option dans les Paramètres (coupé de base ; `?lumiere=1` l'impose, `?ips=1` affiche les images par seconde) : relief des images (`…_n.png`), huit lampes au plus (sorts,
   tirs, champignons, runes), ombres portées, flaques avec reflets, brume et rayons (`scripts/monde/eclairage.gd`, `shaders/`).
   `?coupe=brume+sol+acteurs+reflets+ombres` coupe des morceaux pour mesurer leur coût. Bruit et flaques : `tools/art/ambiance.py`.
 - Équilibrage dans `data/ennemis.json`, `data/echos.json`, et `COUPS` dans `heros.gd`.

@@ -30,13 +30,15 @@ var _pv_avant := 100.0
 var _args: Dictionary = {}
 var _ondes: Array[Dictionary] = [] ## ondes de choc en cours : {p, t, f}
 var _eclair := 0.0
+var ips: Label ## images par seconde, avec ?ips=1
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_lit_args()
 	Jeu.roue = int(_args.get("roue", Jeu.roue))
-	Jeu.lumiere = str(_args.get("lumiere", "0")) == "1"
+	if _args.has("lumiere"):
+		Jeu.lumiere_voulue = str(_args["lumiere"]) == "1"
 	Jeu.coupe = str(_args.get("coupe", ""))
 	Jeu.hd = str(_args.get("hd", "1")) == "1"
 	vue = SubViewportContainer.new()
@@ -63,7 +65,6 @@ func _ready() -> void:
 	filtre.shader = load("res://shaders/ecran.gdshader")
 	f.material = filtre
 	filtre.set_shader_parameter("lueur", 0.34 if Jeu.hd else 0.0)
-	filtre.set_shader_parameter("cinema", 1.0 if Jeu.lumiere else 0.0)
 	add_child(f)
 	ath = Ath.new()
 	ath.vers_ecran = vers_ecran
@@ -103,6 +104,10 @@ func _ready() -> void:
 	voile.shader = load("res://shaders/voile.gdshader")
 	vo.material = voile
 	add_child(vo)
+	if _args.has("ips"):
+		ips = Style.label("", 26, Style.OR)
+		ips.position = Vector2(26, 64)
+		add_child(ips)
 	tourne = Style.label("Tourne ton téléphone", 64, Style.OR, true)
 	tourne.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	tourne.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -324,6 +329,8 @@ func _salle() -> void:
 	if salle != null:
 		sv.remove_child(salle)
 		salle.queue_free()
+	Jeu.lumiere = Jeu.lumiere_voulue and Jeu.hd
+	filtre.set_shader_parameter("cinema", 1.0 if Jeu.lumiere else 0.0)
 	salle = Salle.new()
 	sv.add_child(salle)
 	salle.cristal_touche.connect(_cristal)
@@ -491,6 +498,8 @@ func _ouvre() -> void:
 func _process(dt: float) -> void:
 	_t += dt
 	tourne.visible = size.y > size.x * 1.05
+	if ips != null:
+		ips.text = "%d i/s" % Engine.get_frames_per_second()
 	if salle == null:
 		return
 	salle.taille_vue(Vector2(sv.size) * vue.stretch_shrink / ZOOM - Vector2(DEBORD, DEBORD))

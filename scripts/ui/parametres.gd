@@ -1,6 +1,6 @@
 class_name Parametres
 extends Control
-## Réglages du joueur, ouverts depuis l'accueil ou la Pause, et gardés dans le profil : roue du grimoire et son.
+## Réglages du joueur, ouverts depuis l'accueil ou la Pause, et gardés dans le profil : roue du grimoire, éclairage et son.
 
 const ROUES := {
 	2: ["Double appui", "Deux appuis rapides sur un sort,\nle second tenu : la roue s'ouvre.\nRelâcher équipe la rune et la lance."],
@@ -8,6 +8,7 @@ const ROUES := {
 }
 var _cartes: Dictionary = {} ## roue -> bouton
 var _son: Button
+var _lum: Button
 
 
 func _ready() -> void:
@@ -42,10 +43,17 @@ func _ready() -> void:
 		Son.bascule()
 		_montre())
 	bas.add_child(_son)
+	_lum = Style.bouton("", 26, Color("6a8ad8"))
+	_lum.name = "Lumiere"
+	_lum.pressed.connect(func() -> void:
+		Jeu.regle_lumiere(not Jeu.lumiere_voulue)
+		_montre())
+	bas.add_child(_lum)
 	var q := Style.bouton("Retour")
 	q.name = "Retour"
 	q.pressed.connect(ferme)
 	bas.add_child(q)
+	v.add_child(_centre(Style.label("L'éclairage réaliste demande plus au téléphone. Il change à la salle suivante.", 19, Style.DOUX)))
 
 
 func _centre(l: Label) -> Label:
@@ -75,6 +83,7 @@ func _carte(r: int) -> Button:
 
 func _montre() -> void:
 	_son.text = "Son : oui" if bool(Jeu.profil["son"]) else "Son : non"
+	_lum.text = "Éclairage réaliste : oui" if Jeu.lumiere_voulue else "Éclairage réaliste : non"
 	for r: int in _cartes:
 		var b: Button = _cartes[r]
 		var on := Jeu.roue == r
