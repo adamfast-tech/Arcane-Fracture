@@ -1,5 +1,5 @@
 extends Control
-## Enchaîne les écrans : titre, prologue, salles, choix d'Écho, portails, fin. Le monde est rendu à demi-définition
+## Enchaîne les écrans : titre, prologue, salles, choix d'Écho, portails, fin. Le monde est rendu
 ## dans un SubViewport (vrais pixels), l'interface en pleine définition par-dessus.
 
 const ZOOM := 2
@@ -18,6 +18,7 @@ var titre: Control
 var pause: Control
 var b_pause: Button
 var fin_ecran: Control
+var parametres: Parametres
 var tourne: Label
 var en_jeu := false
 var en_pause := false
@@ -35,7 +36,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_lit_args()
 	Jeu.roue = int(_args.get("roue", Jeu.roue))
-	Jeu.hd = str(_args.get("hd", "0")) == "1"
+	Jeu.hd = str(_args.get("hd", "1")) == "1"
 	vue = SubViewportContainer.new()
 	vue.stretch = true
 	vue.stretch_shrink = 1 if Jeu.hd else ZOOM
@@ -90,6 +91,8 @@ func _ready() -> void:
 	fin_ecran.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	fin_ecran.visible = false
 	add_child(fin_ecran)
+	parametres = Parametres.new()
+	add_child(parametres)
 	var vo := ColorRect.new()
 	vo.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	vo.mouse_filter = MOUSE_FILTER_IGNORE
@@ -170,6 +173,16 @@ func _construit_titre() -> void:
 	j.offset_bottom = -58
 	j.pressed.connect(_joue)
 	titre.add_child(j)
+	var g := Style.bouton("Paramètres", 22, Color("6a8ad8"))
+	g.name = "Parametres"
+	g.custom_minimum_size = Vector2(150, 46)
+	g.set_anchors_preset(PRESET_BOTTOM_RIGHT)
+	g.offset_left = -176
+	g.offset_right = -26
+	g.offset_top = -72
+	g.offset_bottom = -26
+	g.pressed.connect(func() -> void: parametres.ouvre())
+	titre.add_child(g)
 	var s := Style.label("", 20, Style.DOUX)
 	s.name = "Bilan"
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -201,18 +214,9 @@ func _construit_pause() -> void:
 	var r := Style.bouton("Reprendre")
 	r.pressed.connect(_pause.bind(false))
 	v.add_child(r)
-	var s := Style.bouton("Son : oui" if bool(Jeu.profil["son"]) else "Son : non", 26, Color("6a8ad8"))
-	s.pressed.connect(func() -> void: s.text = "Son : oui" if Son.bascule() else "Son : non")
+	var s := Style.bouton("Paramètres", 26, Color("6a8ad8"))
+	s.pressed.connect(func() -> void: parametres.ouvre())
 	v.add_child(s)
-	var g := Style.bouton("", 26, Color("a878e8"))
-	var nom := func() -> void: g.text = "Grimoire : bouton à part" if Jeu.roue == 1 else "Grimoire : double appui"
-	nom.call()
-	g.pressed.connect(func() -> void:
-		Jeu.roue = 3 - Jeu.roue
-		Jeu.profil["roue"] = Jeu.roue
-		Jeu.sauve()
-		nom.call())
-	v.add_child(g)
 	var q := Style.bouton("Abandonner", 26, Color("d8506a"))
 	q.pressed.connect(func() -> void:
 		_pause(false)
@@ -225,6 +229,7 @@ func _pause(on: bool) -> void:
 		return
 	en_pause = on
 	pause.visible = on
+	parametres.ferme()
 	commandes.lache()
 
 
@@ -517,7 +522,10 @@ func _process(dt: float) -> void:
 
 func _unhandled_key_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo:
-		if ev.physical_keycode in [KEY_ESCAPE, KEY_P]:
+		if parametres.visible:
+			if ev.physical_keycode == KEY_ESCAPE:
+				parametres.ferme()
+		elif ev.physical_keycode in [KEY_ESCAPE, KEY_P]:
 			_pause(not en_pause)
 		elif titre.visible and ev.physical_keycode in [KEY_ENTER, KEY_SPACE]:
 			_joue()

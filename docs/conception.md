@@ -43,7 +43,8 @@ Quatre runes, deux équipées à la fois. Trois puissances selon la durée d'app
 Feu + vent, Tornade de flammes. Feu + givre, Choc de vapeur. Feu + foudre, Nova de plasma. Givre + vent, Blizzard.
 Foudre + vent, Œil de l'orage. Foudre + givre, Prison de cristal.
 
-**Roue du grimoire**, deux versions à départager (Pause, ou `?roue=1` / `?roue=2`) : (1) un bouton à part équipe une
+**Roue du grimoire**, au choix du joueur dans les Paramètres (accueil ou Pause), gardé dans son profil ; `?roue=1` ou `?roue=2` force
+une version pour les essais. De base, la 2 : (1) un bouton à part équipe une
 rune ; (2) deux appuis rapides, le second tenu, équipent la rune **et** la lancent, donc fusionnent avec le premier appui.
 Dans les deux cas, le temps tombe à 10 % pendant que la roue est ouverte. Code : `gestes.gd` et `sorts.gd`.
 
@@ -65,8 +66,8 @@ Fleurs-sèves, puis 5 s de vulnérabilité (+50 %) ; (3) les Fractures lumineuse
 
 - `scripts/principal.gd` : enchaînement des écrans. `scripts/monde/salle.gd` : une salle, tout avance par `tick()`
   (pause, arrêt sur image, ralenti). Pas de moteur physique : cercles et bord en superellipse.
-- Monde rendu à demi-définition dans un SubViewport (vrais pixels), interface en pleine définition.
-- Graphismes fins à l'essai (`?hd=1`) : mêmes sculptures, deux fois plus fines, dégradés et lignes intérieures
+- Monde rendu dans un SubViewport à part, interface par-dessus.
+- Graphismes fins (les anciens restent avec `?hd=0`) : mêmes sculptures, deux fois plus fines, dégradés et lignes intérieures
   (`tools/art/hd.py`), monde en pleine définition, lueur dans `ecran.gdshader`. Le jeu et ses distances ne changent pas.
 - Équilibrage dans `data/ennemis.json`, `data/echos.json`, et `COUPS` dans `heros.gd`.
 - **Images** : l'Épéiste et Morvaen sortent du modèle en volume d'Arcane Surge (`tools/art/heros_atlas.gd`, à lancer

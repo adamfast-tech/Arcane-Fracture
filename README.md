@@ -14,8 +14,8 @@ du bois, et le bois s'est réassemblé autrement.
 | Combo de 3 coups | Grand bouton (maintenir) | J, Entrée ou clic (maintenir) |
 | Esquive (invincible) | Bouton vent | Espace ou clic droit |
 | Sorts 1 et 2 : court = faible, tenu = moyen puis fort | Deux boutons de rune | K et L (ou E et R) |
-| Roue du grimoire, version 1 | Bouton Grimoire tenu, glisser, relâcher | G + direction |
-| Roue du grimoire, version 2 | Deux appuis rapides sur un sort, le second tenu | Pareil sur K ou L |
+| Roue, « Double appui » (de base) | Deux appuis rapides sur un sort, le second tenu, glisser, relâcher | Pareil sur K ou L |
+| Roue, « Bouton grimoire » (Paramètres) | Bouton Grimoire tenu, glisser, relâcher | G + direction |
 | Pause | En haut à droite | Échap ou P |
 
 - **Échos** : 20 améliorations en 8 écoles, une au choix après chaque salle. Elles se combinent.
@@ -32,7 +32,7 @@ tools/essais.sh godot 0.6 1 2 3 4                  # 4 parties automatiques (adr
 godot --headless --path . --export-release Web build/web/index.html
 python3 tools/art/creatures.py <dossier>           # refaire les créatures ; decor.py pour le décor et les sols
 python3 tools/art/hd_heros.py <dossier>            # images fines ; hd_creatures.py et hd_decor.py pour le reste
-<godot> --path . -- --salle=3 --demo=roue1 --hd=1  # films de comparaison : roue1, roue2, persos
+<godot> --path . -- --salle=3 --demo=roue1 --roue=1  # films de comparaison : roue1, roue2, persos
 ```
 
 Accès direct dans le navigateur : `?salle=6` (boss), `?salle=3&genre=elite`, `&echos=echo_jumeau,riposte`, `&graine=7`.
