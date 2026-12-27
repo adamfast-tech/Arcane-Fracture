@@ -1,5 +1,5 @@
-"""Compose et joue les musiques : combat (et sa version calme, même tempo, pour enchaîner sans couture), boss, titre.
-Tout est original. Usage : python3 musique.py <dossier> [combat boss titre]"""
+"""Compose et joue les musiques : trois combats (combat, electro, taiko), chacun avec sa version calme de même tempo pour
+enchaîner sans couture, boss, titre. Tout est original. Usage : python3 musique.py <dossier> [combat electro taiko boss titre]"""
 import subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -167,8 +167,8 @@ def combat(dst):
     so = scie(boucle(ost, tot), bpm, tot, (700, 5200), .09, .007); sl = scie(boucle(lead, tot), bpm, tot, (1500, 4200), 1.2, .008, tenu=True)
     cordes = salle(x[3] * 1.2 + x[4] + x[5] * .6, 1.3, .3)
     tam = ecrase(frappes(bk, bpm, tot, grosse_caisse()) * .8 + frappes(bc, bpm, tot, caisse_claire()) * .6 + salle(x[14] * 1.4 + x[10] * 1.3, .5, .2, 8000), .25, 4)
-    finit([(gu, .75), (x[2], .35), (sb, .55), (cordes, .5), (salle(filtre(so, 300), 1., .2), .30), (salle(x[6] + x[7] * .9, 1.8, .35), .85), (salle(filtre(sl, 350), 1.6, .3), .38), (salle(x[8], 2.2, .5), .5), (salle(x[9], 1.8, .35), .42), (tam, 1.05), (salle(x[11], 1.5, .2, 12000), .22), (salle(x[12], 1.6, .35), .5), (salle(x[13], 1.6, .4), .22), (monte(bpm, tot, (32, 80, 112, 144), 6), .16)], bpm, tot, f'{dst}/combat.ogg', -13.5)
-    finit([(salle(x[16], 2.4, .5), .8), (salle(x[17], 2.6, .6), .55), (salle(x[15], 2.4, .45), .75), (salle(x[18], 2.4, .5), .4), (salle(filtre(x[12], None, 900), 2.2, .5), .28), (salle(x[3], 2., .5), .13)], bpm, tot, f'{dst}/calme.ogg', -20, 2)
+    finit([(gu, .75), (x[2], .35), (sb, .55), (cordes, .5), (salle(filtre(so, 300), 1., .2), .30), (salle(x[6] + x[7] * .9, 1.8, .35), .85), (salle(filtre(sl, 350), 1.6, .3), .38), (salle(x[8], 2.2, .5), .5), (salle(x[9], 1.8, .35), .42), (tam, 1.05), (salle(x[11], 1.5, .2, 12000), .22), (salle(x[12], 1.6, .35), .5), (salle(x[13], 1.6, .4), .22), (monte(bpm, tot, (32, 80, 112, 144), 6), .16)], bpm, tot, f'{dst}/combat_1.ogg', -13.5)
+    finit([(salle(x[16], 2.4, .5), .8), (salle(x[17], 2.6, .6), .55), (salle(x[15], 2.4, .45), .75), (salle(x[18], 2.4, .5), .4), (salle(filtre(x[12], None, 900), 2.2, .5), .28), (salle(x[3], 2., .5), .13)], bpm, tot, f'{dst}/calme_1.ogg', -20, 2)
 
 
 
@@ -286,6 +286,16 @@ def electro(dst):
     ar = retard(filtre(scie(B(arp), bpm, tot, (900, 6500), .07, .006), 350), 60 / bpm * .75); ld = retard(filtre(scie(B(lead), bpm, tot, (2200, 5200), 2, .009, tenu=True), 300), 60 / bpm * 1.5, .3, 3)
     tam = ecrase(frappes(B(k), bpm, tot, grosse_caisse()) * .95 + frappes(B(c), bpm, tot, caisse_dnb()) * .8 + frappes(B(fa), bpm, tot, caisse_dnb()) * .5 + frappes(B(ch), bpm, tot, charley(.018)) * .16, .3, 4)
     finit([(reese * pompe, .85), (sub * pompe, .55), (tam, 1.15), (salle(ar, 1.2, .25) * pompe, .36), (salle(ld + x[2] / np.abs(x[2]).max() * .8, 1.8, .3), .62), (salle(x[0] + x[4], 2.2, .4) * pompe, .35), (salle(x[1], 2.6, .5), .42), (salle(x[3], 2, .3, 12000), .2), (monte(bpm, tot, (32, 80, 112, 144), 8), .2)], bpm, tot, f'{dst}/combat_2.ogg', -13.5)
+    # version calme, écrite après pour ne rien changer au combat : nappes, piano grave en écho, violoncelle sur le même thème
+    pia, npc, chc, vcl, gro = (Piste() for _ in range(5))
+    for m, (r, q) in enumerate(ACC_E * 2 + [(34, MAJ), (36, MAJ), (38, MIN), (45, MAJ)] + ACC_E * 2):
+        t = 4 * m; a = accord(r, q, 55); npc(t, 3.98, a, .6); gro(t, 3.9, r, .8)
+        if m % 2 == 0 or m >= 16: chc(t, 3.95, [a[0], a[2]], .5)
+        for x, h, v in ((0, a[0] - 12, .6), (1.5, a[1], .42), (2.5, a[2], .46), (3.5, a[1], .36)) if m % 2 == 0 else ((0, a[2] - 12, .54), (1, a[0], .4), (2.5, a[1], .44)): pia(t + x, 2.4, h, v, .015)
+    vcl.suite(32, THEME_E, .75, -12, 1.03); vcl.suite(80, THEME_E, .8, -12, 1.03)
+    x = tout([(pia, 0, 0, 58), (npc, 89, 0, 64), (npc, 48, 0, 64), (chc, 52, 0, 64), (vcl, 42, 0, 68)], bpm, tot)
+    g = filtre(sature(scie(B(gro), bpm, tot, (110, 260), 9, .006, .7, True), 1.3), 32, 420)
+    finit([(salle(retard(x[0], 60 / bpm * 1.5, .4, 4), 2.4, .4), .7), (salle(x[1], 2.6, .5), .75), (salle(x[2], 2.4, .5), .4), (salle(x[3], 2.8, .6), .45), (salle(x[4], 2.6, .5), .7), (g, .4)], bpm, tot, f'{dst}/calme_2.ogg', -20, 2)
 
 
 THEME_T = [(74, 3), (75, .5), (74, .5), (69, 3), (70, 1), (67, 2), (69, 1), (70, 1), (74, 4), (79, 2.5), (81, .5), (79, 1), (75, 2), (74, 2), (70, 1.5), (69, .5), (67, 1), (70, 1), (69, 4)]
@@ -333,6 +343,19 @@ def taiko(dst):
     tam = frappes(B(gt), bpm, tot, gros_taiko()) + frappes(B(mt), bpm, tot, gros_taiko(118, .4)) * .5 * np.array([1, .6]) + frappes(B(pt), bpm, tot, gros_taiko(215, .16)) * .3 * np.array([.6, 1])
     tam = ecrase(salle(tam + x[9] / np.abs(x[9]).max() * .5, 1.5, .28, 3500), .3, 3); gu = sature(filtre(x[11] / np.abs(x[11]).max(), 90, 3800), 2.2)
     finit([(tam, 1.3), (salle(x[0], 1., .22), .72), (salle(x[1], 1.8, .35), .36), (salle(x[2], 2.6, .5), .85), (salle(x[3] + x[4], 1.4, .3), .55), (salle(x[5], 1.4, .25), .3), (salle(x[6] + x[7] * .7, 2.8, .55), .5), (salle(x[8], 2.4, .3, 12000), .2), (salle(x[10], 1.2, .35, 9000), .22), (gu, .34), (monte(bpm, tot, (32, 80, 128), 6), .13)], bpm, tot, f'{dst}/combat_3.ogg', -13.5)
+    # version calme, écrite après pour ne rien changer au combat : koto, flûte seule, tambour au loin
+    kc, fc, cc, bc, tl, lu = (Piste() for _ in range(6))
+    for m in range(mes):
+        t = 4 * m; b = (38, 38, 38, 39)[m % 4] if m < 8 or m >= 28 else (38, 39, 43, 33)[m - 16] if 16 <= m < 20 else (38, 38, 39, 38, 43, 43, 39, 33)[(m - 8) % 8 if m < 16 else m - 20]
+        bc(t, 3.95, b if b < 40 else b - 12, .7); cc(t, 3.95, [b + 12, b + 19], .5)
+        if m % 2 == 0: tl(t, 1, 36, .8); tl(t + .75, 1, 36, .5)
+        d = {38: (62, 67, 69, 74), 39: (63, 67, 70, 75), 43: (62, 67, 70, 74), 33: (61, 64, 69, 73)}[b]
+        for x, h, v in ((0, d[0] - 12, .7), (.5, d[0], .5), (1.5, d[1], .55), (2, d[2], .6), (3, d[3], .5)) if m % 2 == 0 else ((0, d[2], .6), (1.5, d[1], .5), (2.5, d[0], .55)): kc(t + x, 2.2, h, v, .015)
+        if m % 4 == 3: lu(t + 2, .5, 62, .5); lu(t + 2.5, .5, 63, .45); lu(t + 3, .9, 57, .5)
+    fc.suite(32, THEME_T, .75, 0, 1.03); fc.suite(80, THEME_T, .8, 0, 1.03)
+    x = tout([(kc, 107, 0, 72), (fc, 77, 0, 60), (cc, 53, 0, 64), (cc, 48, 0, 64), (bc, 43, 0, 64), (lu, 106, 0, 48)], bpm, tot)
+    loin = filtre(salle(frappes(B(tl), bpm, tot, gros_taiko()), 2.8, .7), None, 700)
+    finit([(salle(x[0], 2.2, .4), .75), (salle(x[1], 2.8, .55), .85), (salle(x[2], 2.8, .6), .45), (salle(x[3], 2.6, .5), .45), (salle(x[4], 1.8, .3), .45), (loin, .4), (salle(x[5], 2., .45), .16)], bpm, tot, f'{dst}/calme_3.ogg', -20, 2)
 
 
 def titre(dst):
@@ -353,5 +376,5 @@ def titre(dst):
 
 
 if __name__ == '__main__':
-    for n in sys.argv[2:] or ('combat', 'boss', 'titre'):
+    for n in sys.argv[2:] or ('combat', 'electro', 'taiko', 'boss', 'titre'):
         globals()[n](sys.argv[1])

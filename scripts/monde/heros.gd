@@ -455,11 +455,11 @@ func frappe(e: Ennemi, deg: float, d: Vector2, recul: float, o: Dictionary = {})
 		for i in 3 if not crit else 8:
 			salle.fxl.braise(p, (d if d != Vector2.ZERO else Vector2.UP).rotated(randf_range(-0.8, 0.8)) * randf_range(90, 210), Color("ffd8a0"), 0.35)
 	if crit:
-		Son.varie("coup_crit", 3, -1.5)
+		Son.coup("coup_crit", -1.5)
 	elif int(o.get("coup", 0)) >= 2:
-		Son.varie("coup_lourd", 3, -2.5)
+		Son.coup("coup_lourd", -2.5)
 	elif o.has("coup"):
-		Son.varie("coup", 6, -4.5)
+		Son.coup("coup", -4.5)
 	else:
 		Son.varie("choc", 3, -8.0)
 

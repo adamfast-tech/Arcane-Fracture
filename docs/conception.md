@@ -77,8 +77,14 @@ Fleurs-sèves, puis 5 s de vulnérabilité (+50 %) ; (3) les Fractures lumineuse
   dans ce dépôt-là, avec `W = 60` et `H = 56` dans `hero_model.gd`). Créatures, décor et sols : sculptés en Python
   (`tools/art/vox.py`). Portraits, icônes et une partie des sons : repris d'Arcane Surge.
 - Musiques originales écrites par code (`tools/son/musique.py`), jouées avec la banque FluidR3 GM (Frank Wen, licence MIT) : titre,
-  combat, calme (même morceau sans batterie ni guitares, dès que la salle est vidée), boss. Lames, impacts, morts et esquives :
-  `tools/son/effets.py`, du bruit et des chocs, jamais de note tenue.
+  boss, et trois combats (`combat_1` guitares, `combat_2` électronique, `combat_3` tambours), chacun avec sa version calme
+  (`calme_N`, même tempo) dès que la salle est vidée. Playlist de base : le morceau change à l'entrée d'une salle s'il a duré
+  au moins 40 s, dans le désordre, sans répétition.
+- Lames, impacts, morts et esquives : `tools/son/effets.py`, du bruit et des chocs, jamais de note tenue. Contact de l'épée : quatre
+  familles (`c1_` tranchant, de base ; `c2_` lourd ; `c3_` arcade ; `c4_` acier), 12 variantes chacune, jamais deux fois la même
+  de suite, force et hauteur un peu au hasard.
+- Paramètres : volumes général, musique et effets ; « Options avancées » : contact de l'épée et musique de combat, avec essai
+  immédiat. `?contact=1` à `4`, `?morceau=0` à `3` et `?sansmusique=1` pour les essais.
 
 ## Suite prévue
 

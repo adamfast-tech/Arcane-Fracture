@@ -41,7 +41,9 @@ func _ready() -> void:
 		Jeu.lumiere_voulue = str(_args["lumiere"]) == "1"
 	Jeu.coupe = str(_args.get("coupe", ""))
 	if _args.has("contact"):
-		Son.contact = "c%s_" % _args["contact"]
+		Jeu.profil["contact"] = clampi(int(_args["contact"]), 1, 4)
+	if _args.has("morceau"):
+		Jeu.profil["morceau"] = clampi(int(_args["morceau"]), 0, 3)
 	if _args.has("sansmusique"):
 		Jeu.profil["vol_musique"] = 0.0
 	Jeu.hd = str(_args.get("hd", "1")) == "1"
@@ -351,7 +353,10 @@ func _salle() -> void:
 	commandes.lache()
 	commandes.actif = true
 	b_pause.visible = true
-	Son.musique("boss" if Jeu.genre == "boss" else "combat")
+	if en_jeu and Jeu.genre == "boss":
+		Son.musique("boss")
+	elif en_jeu:
+		Son.combat()
 	if Jeu.genre == "boss" and en_jeu:
 		_entree_boss()
 
@@ -542,7 +547,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		if parametres.visible:
 			if ev.physical_keycode == KEY_ESCAPE:
-				parametres.ferme()
+				parametres.retour()
 		elif ev.physical_keycode in [KEY_ESCAPE, KEY_P]:
 			_pause(not en_pause)
 		elif titre.visible and ev.physical_keycode in [KEY_ENTER, KEY_SPACE]:

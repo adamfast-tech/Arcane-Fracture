@@ -99,7 +99,7 @@ if __name__ == '__main__':
     if len(sys.argv) > 2:  # à l'écoute : contacts seulement, une famille par préfixe
         for c in CONTACTS: contacts(c, f'c{c}_')
         sys.exit()
-    contacts('2')
+    for c in CONTACTS: contacts(c, f'c{c}_')
     for i in range(3):  # choc d'un sort ou d'une lame qui tourne
         j = [1., 1.14, .88][i]
         fini(mele((0, .6, grain(.02, 700, 4000, .004)), (.001, .6, choc(.13, 480 * j, 145 * j, .016, .03)), (.002, 1, grain(.13, 330, 1700 * j, .032))), f'choc_{i}', 2.2)

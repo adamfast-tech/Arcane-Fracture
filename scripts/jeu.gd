@@ -27,7 +27,7 @@ var lumiere := false ## éclairage réaliste dans la salle en cours : lampes, om
 var coupe := "" ## mesure : morceaux de l'éclairage à couper (?coupe=brume+sol+acteurs+reflets+ombres)
 var hd := true ## graphismes deux fois plus fins
 var rng := RandomNumberGenerator.new()
-var profil: Dictionary = {"parties": 0, "victoires": 0, "record": 0.0, "salle_max": 0, "vol": 1.0, "vol_musique": 0.8, "vol_sons": 1.0, "roue": 2, "eclairage": true}
+var profil: Dictionary = {"parties": 0, "victoires": 0, "record": 0.0, "salle_max": 0, "vol": 1.0, "vol_musique": 0.8, "vol_sons": 1.0, "contact": 1, "morceau": 0, "roue": 2, "eclairage": true}
 
 
 func _ready() -> void:
@@ -44,6 +44,8 @@ func _ready() -> void:
 			profil.erase("musique")
 			profil.erase("lumiere") # ancien réglage, enregistré « non » sans que le joueur l'ait choisi
 	roue = clampi(int(profil["roue"]), 1, 2)
+	profil["contact"] = clampi(int(profil["contact"]), 1, 4)
+	profil["morceau"] = clampi(int(profil["morceau"]), 0, 3)
 	lumiere_voulue = bool(profil["eclairage"])
 
 
@@ -55,6 +57,12 @@ func _json(chemin: String) -> Dictionary:
 func regle_roue(r: int) -> void:
 	roue = r
 	profil["roue"] = r
+	sauve()
+
+
+## Options du son : « contact » (1 à 4) ou « morceau » (0, playlist ; 1 à 3).
+func regle_son(cle: String, n: int) -> void:
+	profil[cle] = n
 	sauve()
 
 
