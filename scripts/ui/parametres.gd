@@ -85,7 +85,7 @@ func _volume(cle: String) -> Control:
 		Son.volume(cle, x, fini)
 		p.text = "%d %%" % roundi(x * 100.0)
 		if fini and cle != "vol_musique":
-			Son.varie("coup", 4, -5.0))
+			Son.varie("coup", 6, -5.0))
 	return h
 
 

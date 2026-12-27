@@ -221,6 +221,120 @@ def boss(dst):
     finit([(gu, .75), (x[2], .35), (sb, .5), (salle(x[3] * 1.2 + x[4] + x[5] * .6, 1.3, .3), .5), (salle(filtre(so, 300), 1., .2), .28), (salle(x[6] + x[7] * .9, 1.8, .35), .85), (salle(filtre(sl, 350), 1.6, .3), .36), (salle(x[8], 2.4, .5), .72), (salle(x[9], 1.8, .35), .5), (tam, 1.05), (salle(x[11], 1.5, .2, 12000), .22), (salle(x[12], 1.6, .35), .55), (salle(x[13], 2.6, .5), .42), (salle(x[15], 1.8, .35), .3), (monte(bpm, tot, (32, 96, 128, 160), 6), .16)], bpm, tot, f'{dst}/boss.ogg', -13.5)
 
 
+
+def caisse_dnb():
+    """Caisse claire sèche et large."""
+    u = np.arange(int(.22 * SR)) / SR
+    return sature(.8 * np.sin(2 * np.pi * np.cumsum(205 + 260 * np.exp(-u / .008)) / SR) * np.exp(-u / .045) + filtre(R.normal(size=len(u)), 1400, 12000) * np.exp(-u / .055), 3)
+
+
+def charley(dur):
+    u = np.arange(int(dur * 4 * SR)) / SR; return filtre(R.normal(size=len(u)), 7500, 15000, 4) * np.exp(-u / dur)
+
+
+def retard(x, sec, part=.45, tours=4):
+    """Écho, une fois à gauche, une fois à droite."""
+    o = x.copy(); n = int(sec * SR)
+    for k in range(1, tours + 1):
+        y = np.zeros_like(x); y[k * n:] = x[:-k * n]; o += y * part ** k * (np.array([1, .35]) if k % 2 else np.array([.35, 1]))
+    return o
+
+
+THEME_E = [(74, .75), (77, .75), (81, 1), (79, .5), (77, .5), (76, .5), (77, 1.5), (74, 1.5), (72, 1), (74, .75), (77, .75), (82, 1), (81, .5), (79, .5), (77, .5), (79, 1.5), (76, 1.5), (74, 1),
+           (81, .75), (82, .75), (86, 1), (84, .5), (81, .5), (79, .5), (81, 2), (77, 1), (74, 1), (82, 1.5), (79, 1.5), (74, 1), (81, 1), (79, .5), (76, .5), (73, 2)]
+ACC_E = [(38, MIN), (38, MIN), (34, MAJ), (36, MAJ), (38, MIN), (38, MIN), (43, MIN), (45, MAJ)]
+
+
+def electro(dst):
+    """Combat, deuxième proposition : électronique, nerveuse et sombre."""
+    bpm, mes = 174, 36; tot = mes * 4
+    k, c, fa, ch, bas, sou, arp, lead, nap, cho, imp = (Piste() for _ in range(11))
+    def base(t0, n, plein, theme):
+        for m in range(n):
+            t = t0 + 4 * m; r, q = ACC_E[m % 8]; a = accord(r, q, 57)
+            for x in ((0, 2.5) if not plein else (0, 1.75, 2.5)) + ((3.75,) if m % 4 == 3 else ()): k(t + x, .2, 36, .95, .001)
+            for x in (1, 3): c(t + x, .2, 38, .95, .001)
+            for x in (1.75, 2.25, 3.5): fa(t + x, .1, 38, .3, .002)
+            if m % 4 == 3:
+                for i in range(4): c(t + 3 + i / 4, .1, 38, .5 + .13 * i, .001)
+            for i in range(16 if plein else 8): ch(t + i * (.25 if plein else .5), .1, 42, .8 if i % 4 == 2 else .45)
+            # basse : longues notes qui grondent, coupées par des réponses rapides
+            for x, d, h in ((0, 1.4, 0), (1.5, .45, 0), (2, .9, 12 if m % 2 else 0), (3, .22, 0), (3.25, .22, 3 if q == MIN else 4), (3.5, .45, -2)): bas(t + x, d, r + h, .9, .001)
+            sou(t, 3.8, r - 0, .8)
+            n6 = a + [a[0] + 12, a[1] + 12]
+            for i in range(16): arp(t + i / 4, .2, n6[(0, 2, 3, 1, 4, 2, 3, 0, 2, 4, 3, 1, 2, 0, 4, 3)[i]] + 12, .8 if i % 3 == 0 else .5, .001)
+            nap(t, 3.95, a, .6)
+            if theme: cho(t, 3.95, a + [a[0] + 12], .7)
+            if m % 4 == 0: imp(t, 3, 49, .9)
+    base(0, 8, False, False); base(32, 8, False, True); lead.suite(32, THEME_E, .85)
+    for m, (r, q) in enumerate(((34, MAJ), (36, MAJ), (38, MIN), (45, MAJ))):  # le sol se dérobe
+        t = 64 + 4 * m; a = accord(r, q, 57); nap(t, 3.95, a + [a[0] + 12], .85); cho(t, 3.95, a, .9); sou(t, 3.8, r, .9); k(t, .2, 36, .95)
+        for i in range(16): arp(t + i / 4, .2, (a + [a[0] + 12])[i % 4] + 12, .55 + .02 * i)
+        if m >= 2:
+            for i in range(8 if m == 2 else 16): c(t + i * (.5 if m == 2 else .25), .1, 38, .3 + .04 * i)
+    base(80, 8, True, True); lead.suite(80, THEME_E, .95); lead.suite(80, THEME_E, .7, 12); base(112, 8, True, False)
+    x = tout([(nap, 50, 0, 64), (cho, 52, 0, 64), (lead, 81, 0, 64), (imp, 16, 1, 64), (nap, 48, 0, 64), (fa, 25, 1, 64)], bpm, tot)
+    B = lambda p: boucle(p, tot); n = len(x[0]); u = np.arange(n) / SR
+    g1 = scie(B(bas), bpm, tot, (500, 500), 9, .013, tenu=True); g2 = scie(B(bas), bpm, tot, (2600, 2600), 9, .017, tenu=True)
+    w = (.5 + .5 * np.sin(2 * np.pi * u * bpm / 60 * .75))[:, None] ** 1.5  # filtre qui respire, trois fois toutes les deux noires
+    reese = sature((g1 * (1 - .5 * w) + g2 * w * .8) / np.abs(g1).max(), 3.2); reese = filtre(reese, 110, 5500)
+    sub = sature(scie(B(sou), bpm, tot, (90, 90), 9, .001, .9, True), 1.5); sub = filtre(sub, 30, 120)
+    pompe = np.ones(n)
+    for t, _, _, v in B(k):
+        i = int(t * 60 / bpm * SR); L = int(.16 * SR); pompe[i:i + L] = np.minimum(pompe[i:i + L], np.linspace(.25, 1, L)[:max(0, n - i)])
+    pompe = pompe[:, None]
+    ar = retard(filtre(scie(B(arp), bpm, tot, (900, 6500), .07, .006), 350), 60 / bpm * .75); ld = retard(filtre(scie(B(lead), bpm, tot, (2200, 5200), 2, .009, tenu=True), 300), 60 / bpm * 1.5, .3, 3)
+    tam = ecrase(frappes(B(k), bpm, tot, grosse_caisse()) * .95 + frappes(B(c), bpm, tot, caisse_dnb()) * .8 + frappes(B(fa), bpm, tot, caisse_dnb()) * .5 + frappes(B(ch), bpm, tot, charley(.018)) * .16, .3, 4)
+    finit([(reese * pompe, .85), (sub * pompe, .55), (tam, 1.15), (salle(ar, 1.2, .25) * pompe, .36), (salle(ld + x[2] / np.abs(x[2]).max() * .8, 1.8, .3), .62), (salle(x[0] + x[4], 2.2, .4) * pompe, .35), (salle(x[1], 2.6, .5), .42), (salle(x[3], 2, .3, 12000), .2), (monte(bpm, tot, (32, 80, 112, 144), 8), .2)], bpm, tot, f'{dst}/combat_2.ogg', -13.5)
+
+
+THEME_T = [(74, 3), (75, .5), (74, .5), (69, 3), (70, 1), (67, 2), (69, 1), (70, 1), (74, 4), (79, 2.5), (81, .5), (79, 1), (75, 2), (74, 2), (70, 1.5), (69, .5), (67, 1), (70, 1), (69, 4)]
+
+
+def gros_taiko(f=62, dur=.9):
+    """Grand tambour : la peau qui claque, puis le corps qui gronde."""
+    u = np.arange(int(dur * SR)) / SR; g = f + f * 2.2 * np.exp(-u / .022)
+    return sature(np.sin(2 * np.pi * np.cumsum(g) / SR) * np.exp(-u / (dur * .28)) + .45 * np.sin(2 * np.pi * np.cumsum(g * 1.59) / SR) * np.exp(-u / .09) + .7 * filtre(R.normal(size=len(u)), 250, 2600) * np.exp(-u / .018), 1.8)
+
+
+def taiko(dst):
+    """Combat, troisième proposition : tambours de guerre, shamisen, flûte shakuhachi."""
+    bpm, mes = 152, 32; tot = mes * 4
+    gt, mt, pt, boi, sha, kot, flu, cel, cb, cho, cym, gui = (Piste() for _ in range(12))
+    DON = (0, .75, 1.5, 2, 2.75, 3.5); KA = (.5, 1, 1.25, 2.5, 3, 3.25)
+    RIF = [(62, .5), (62, .25), (63, .25), (62, .5), (67, .5), (62, .25), (63, .25), (62, .5), (69, .5), (67, .25), (63, .25)]; RIF2 = [(62, .5), (62, .25), (63, .25), (62, .5), (70, .5), (69, .25), (67, .25), (63, .5), (62, 1)]
+    def pas(t0, n, plein, theme):
+        for m in range(n):
+            t = t0 + 4 * m; b = (38, 38, 39, 38, 43, 43, 39, 33)[m % 8] if theme else (38, 38, 38, 39)[m % 4]
+            for x in DON: gt(t + x, .5, 36, 1 if x in (0, 2) else .75, .004)
+            for x in KA: mt(t + x, .3, 41, .8 if x in (1, 3) else .55, .005)
+            for i in range(16):
+                if plein or i % 2: pt(t + i / 4, .1, 45, .62 if i % 4 == 2 else .36, .004)
+            for x in (1, 3): boi(t + x, .2, 76, .7)
+            sha.suite(t, RIF if m % 2 == 0 else RIF2, .95 if not theme else .7, 0 if b != 43 else 5, .8)
+            if plein: sha.suite(t, RIF if m % 2 == 0 else RIF2, .7, -12 if b != 43 else -7, .8)
+            for i in range(8): cel(t + i / 2, .35, [b, b + 12] if i % 4 == 0 else b + (0, 0, 12, 0, 1, 0, 12, 7)[i], .92 if i % 4 == 0 else .68)
+            cb(t, 3.9, b - 12 if b > 40 else b, .8)
+            if plein:
+                gui(t, 1.4, [b, b + 7], .9, .002); gui(t + 1.5, .45, b, .8, .002); gui(t + 2, 1.9, [b, b + 7], .9, .002)
+            if theme: cho(t, 3.9, [b + 12, b + 19, b + 24], .75 if plein else .55); kot(t, 1, [b + 24, b + 31], .7); kot(t + 1.5, .5, b + 36, .55); kot(t + 2.5, .5, b + 31, .55)
+            if m % 4 == 0: cym(t, 3, 49, .8)
+            if m % 4 == 3:
+                for i in range(8): gt(t + 2 + i / 4, .2, 36, .5 + .06 * i)
+    pas(0, 8, False, False); pas(32, 8, False, True); flu.suite(32, THEME_T, .9, 0, 1.0)
+    for m, b in enumerate((38, 39, 43, 33)):  # le duel : presque rien, puis tout revient
+        t = 64 + 4 * m; gt(t, .5, 36, 1); gt(t + .75, .5, 36, .7); boi(t + 2, .2, 76, .8); cho(t, 3.9, [b + 12, b + 19, b + 24], .85); cb(t, 3.9, b, .8)
+        for i, h in enumerate((0, 1, 5, 7, 8, 7, 5, 1)): kot(t + i / 2, 1, 62 + h + (12 if m % 2 else 0), .5 + .05 * i)
+        if m == 3:
+            for i in range(16): gt(t + i / 4, .2, 36, .3 + .045 * i); mt(t + i / 4, .2, 41, .3 + .04 * i)
+    pas(80, 8, True, True); flu.suite(80, THEME_T, .95); flu.suite(80, THEME_T, .8, 12); pas(112, 4, True, False)
+    x = tout([(sha, 106, 0, 50), (kot, 107, 0, 82), (flu, 77, 0, 64), (cel, 48, 0, 54), (cel, 42, 0, 70), (cb, 43, 0, 64), (cho, 53, 0, 64), (cho, 52, 0, 64), (cym, 48, 1, 64), (gt, 116, 0, 64), (boi, 0, 1, 74), (gui, 30, 0, 64)], bpm, tot)
+    B = lambda p: boucle(p, tot)
+    tam = frappes(B(gt), bpm, tot, gros_taiko()) + frappes(B(mt), bpm, tot, gros_taiko(118, .4)) * .5 * np.array([1, .6]) + frappes(B(pt), bpm, tot, gros_taiko(215, .16)) * .3 * np.array([.6, 1])
+    tam = ecrase(salle(tam + x[9] / np.abs(x[9]).max() * .5, 1.5, .28, 3500), .3, 3); gu = sature(filtre(x[11] / np.abs(x[11]).max(), 90, 3800), 2.2)
+    finit([(tam, 1.3), (salle(x[0], 1., .22), .72), (salle(x[1], 1.8, .35), .36), (salle(x[2], 2.6, .5), .85), (salle(x[3] + x[4], 1.4, .3), .55), (salle(x[5], 1.4, .25), .3), (salle(x[6] + x[7] * .7, 2.8, .55), .5), (salle(x[8], 2.4, .3, 12000), .2), (salle(x[10], 1.2, .35, 9000), .22), (gu, .34), (monte(bpm, tot, (32, 80, 128), 6), .13)], bpm, tot, f'{dst}/combat_3.ogg', -13.5)
+
+
 def titre(dst):
     bpm, mes = 76, 16; tot = mes * 4
     pia, nap, cho, vcl, tai, bou, vio = (Piste() for _ in range(7))

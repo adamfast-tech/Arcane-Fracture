@@ -1,5 +1,5 @@
 extends Control
-## Films de comparaison : -- --salle=3 --demo=roue1|roue2|persos|lumiere [--hd=1] [--lumiere=0]. De vrais doigts sont simulés (événements
+## Films de comparaison : -- --salle=3 --demo=roue1|roue2|persos|lumiere|coups|combat [--hd=1] [--lumiere=0]. De vrais doigts sont simulés (événements
 ## tactiles), avec leur trace et une légende à l'écran.
 
 var jeu: Node ## Principal
@@ -116,6 +116,31 @@ func _plan_roue2() -> void:
 	_doigt(11.62, "sort1", 0.9, Vector2(72, 0), 0.4)
 	_dit(12.5, "Vent + givre : fusion")
 	_fin = 16.5
+
+
+## Contacts : l'épée seule, sans musique ni sorts.
+func _plan_coups() -> void:
+	var s: Salle = jeu.salle
+	_titre = str(jeu._args.get("titre", "")).replace("_", " ")
+	jeu.commandes.visible = false
+	jeu.ath.visible = false
+	jeu.b_pause.visible = false
+	s.loupe = 1.6
+	for i in 4:
+		_bande(0.1 + i * 1.9, ["champignon", "dryade", "champignon"], Vector2(-20, 0))
+	_doigt(0.9, "attaque", 7.0)
+	_fin = 8.4
+
+
+## Long combat joué par le robot (--robot=0.85), pour écouter une musique.
+func _plan_combat() -> void:
+	var s: Salle = jeu.salle
+	s.finie = false
+	for i in 14:
+		s.vagues.append([["champignon", "lapin", "champignon", "feu_follet"], ["dryade", "champignon", "pixie", "lapin"], ["lapin", "lapin", "champignon", "dryade", "champignon"]][i % 3])
+	Jeu.pv_max = 500.0
+	Jeu.pv = 500.0
+	_fin = 46.0
 
 
 ## Avant / après de l'éclairage : mêmes gestes, avec et sans --lumiere=0.

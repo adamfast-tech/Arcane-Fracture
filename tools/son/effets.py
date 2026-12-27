@@ -45,14 +45,61 @@ def souffle(dur, f0, f1, pic, larg=.55):
     return o * np.where(t < pic, (t / pic) ** 1.6, np.exp(-(t - pic) / (dur - pic) * 5))
 
 
+def metal(dur, n, bas, haut, chute):
+    """Acier étouffé : beaucoup de fréquences au hasard, éteintes aussitôt, donc aucune note."""
+    t = T(dur); o = np.zeros(len(t))
+    for f in np.exp(R.uniform(np.log(bas), np.log(haut), n)): o += np.sin(2 * np.pi * f * t + R.uniform(0, 6.3)) * np.exp(-t / (chute * R.uniform(.5, 1.3))) * R.uniform(.3, 1)
+    return o * np.minimum(1, t / .0004)
+
+
+def rugueux(x, pas, niveaux):
+    """Son de borne d'arcade : moins de points, moins de niveaux."""
+    x = x / np.abs(x).max(); return np.round(np.repeat(x[::pas], pas)[:len(x)] * niveaux) / niveaux
+
+
+def salle(x, part, dur=.22):
+    n = int(SR * dur); h = filtre(R.normal(size=n), 300, 4500) * np.exp(-np.arange(n) / SR / (dur / 5)); o = np.concatenate([x / np.abs(x).max(), np.zeros(n)]); r = np.convolve(o, h)[:len(o)]; return o + part * r / np.abs(r).max()
+
+
+def tranchant(g):
+    """1. La lame coupe : sifflement très court, chair ouverte. g : 0 léger, 1 lourd, 2 critique."""
+    j = R.uniform(.88, 1.14); L = 1 + .55 * g; q = R.uniform(.7, 1.3)
+    return mele((0, .55, grain(.05 * L, 3200 * j, 11000, .012 * L, .004)), (.004, 1., grain(.12 * L, 1300 * j, 6500 * j, .021 * L, .002)), (.009 * q, .95, grain(.16 * L, 320, 1500 * j, .036 * L)), (.008, .45 + .15 * g, choc(.14 * L, 520 * j, 125 - 25 * g, .016, .032 * L)), (.02, .6, craque(.13 * L, int(10 + 14 * g), 600, 3400, .035 * L)))
+
+
+def lourd(g):
+    """2. Le coup sourd : le poids d'abord."""
+    j = R.uniform(.9, 1.12); L = 1 + .8 * g; q = R.uniform(.7, 1.3)
+    return mele((0, .7, grain(.014, 1500, 8000, .0025)), (.001, .8, grain(.09 * L, 700 * j, 3800 * j, .018 * L)), (.002, .85 + .1 * g, choc(.16 * L, 600 * j, 128 - 26 * g, .016, .036 * L)), (.003 * q, 1.1, grain(.15 * L, 260, 1200 * j, .04 * L)), (.012, .4, craque(.13 * L, int(9 + 12 * g), 350, 2400, .035 * L)))
+
+
+def arcade(g):
+    """3. Jeu de combat : claque nette, son écrasé, queue courte."""
+    j = R.uniform(.9, 1.14); L = 1 + .7 * g; t = T(.15 * L); f = 150 + (1150 * j - 150) * np.exp(-t / (.014 * L)); c = np.tanh(4 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-t / (.032 * L))
+    x = mele((0, 1., grain(.01, 2000, 12000, .0018)), (.0005, .75, filtre(c, 160, 5000)), (.001, 1.1, rugueux(grain(.14 * L, 600 * j, 5200 * j, .03 * L), 5, 9)), (.004, .6, grain(.13 * L, 260, 1100, .035 * L)))
+    return salle(sature(x / np.abs(x).max(), 3), .3 + .1 * g)
+
+
+def acier(g):
+    """4. Acier contre écorce dure : choc métallique étouffé, sans résonance."""
+    j = R.uniform(.88, 1.14); L = 1 + .6 * g
+    return mele((0, .8, grain(.012, 2500, 12000, .002)), (.0005, .85, metal(.12 * L, 46, 700 * j, 7500 * j, .017 * L)), (.002, 1., grain(.12 * L, 420, 2600 * j, .026 * L)), (.002, .6, choc(.13 * L, 560 * j, 130 - 20 * g, .015, .03 * L)), (.014, .75, craque(.15 * L, int(12 + 14 * g), 900, 4800, .03 * L)))
+
+
+CONTACTS = {'1': tranchant, '2': lourd, '3': arcade, '4': acier}
+
+
+def contacts(cle, prefixe=''):
+    """Une famille de contacts : 6 légers, 3 lourds (troisième coup), 3 critiques, tous différents."""
+    for nom, n, g, k in (('coup', 6, 0, 2.4), ('coup_lourd', 3, 1, 2.8), ('coup_crit', 3, 2, 3.2)):
+        for i in range(n): fini(CONTACTS[cle](g), f'{prefixe}{nom}_{i}', k)
+
+
 if __name__ == '__main__':
-    for i in range(4):  # coup d'épée : claquement, tranche, corps, chair
-        j = R.uniform(.9, 1.12)
-        fini(mele((0, .8, grain(.012, 1800, 9000, .0022)), (.001, 1., grain(.09, 800 * j, 4800 * j, .02)), (.002, .6, choc(.13, 620 * j, 135, .015, .03)), (.003, 1., grain(.13, 330, 1500 * j, .034)), (.012, .5, craque(.13, 14, 500, 3200, .03))), f'coup_{i}', 2.6)
-    for i in range(2):  # troisième coup : plus lourd, plus long
-        j = R.uniform(.92, 1.06)
-        fini(mele((0, .8, grain(.016, 1500, 8500, .003)), (.001, 1., grain(.15, 650 * j, 4200, .034)), (.002, .7, choc(.28, 560 * j, 82, .022, .06)), (.003, 1.1, grain(.22, 280, 1300, .055)), (.018, .65, craque(.22, 26, 350, 2600, .05))), f'coup_lourd_{i}', 3.0)
-    fini(mele((0, 1, grain(.02, 1500, 10000, .004)), (.001, 1.1, grain(.22, 600, 4800, .05)), (.002, .8, choc(.42, 700, 62, .026, .09)), (.003, 1.2, grain(.32, 260, 1300, .08)), (.015, .9, craque(.32, 44, 300, 3000, .08)), (.03, .35, souffle(.3, 3800, 700, .03))), 'coup_crit', 3.4)
+    if len(sys.argv) > 2:  # à l'écoute : contacts seulement, une famille par préfixe
+        for c in CONTACTS: contacts(c, f'c{c}_')
+        sys.exit()
+    contacts('2')
     for i in range(3):  # choc d'un sort ou d'une lame qui tourne
         j = [1., 1.14, .88][i]
         fini(mele((0, .6, grain(.02, 700, 4000, .004)), (.001, .6, choc(.13, 480 * j, 145 * j, .016, .03)), (.002, 1, grain(.13, 330, 1700 * j, .032))), f'choc_{i}', 2.2)

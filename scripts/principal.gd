@@ -40,6 +40,10 @@ func _ready() -> void:
 	if _args.has("lumiere"):
 		Jeu.lumiere_voulue = str(_args["lumiere"]) == "1"
 	Jeu.coupe = str(_args.get("coupe", ""))
+	if _args.has("contact"):
+		Son.contact = "c%s_" % _args["contact"]
+	if _args.has("sansmusique"):
+		Jeu.profil["vol_musique"] = 0.0
 	Jeu.hd = str(_args.get("hd", "1")) == "1"
 	vue = SubViewportContainer.new()
 	vue.stretch = true

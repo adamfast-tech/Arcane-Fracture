@@ -5,6 +5,7 @@ const VOIX := 16
 const NIVEAU := {"titre": -7.0, "combat": -8.5, "calme": -5.5, "boss": -8.0} ## niveau de chaque musique, en dB
 const MARGE := -3.0 ## place laissée pour que plusieurs effets à la fois ne saturent pas
 const JUMELLES := ["combat", "calme"] ## même morceau joué deux façons : on passe de l'une à l'autre sans couture
+var contact := "" ## essais : préfixe d'une autre famille de contacts (?contact=1 à 4)
 var _voix: Array[AudioStreamPlayer] = []
 var _i := 0
 var _flux: Dictionary = {}
@@ -47,7 +48,8 @@ func joue(nom: String, db: float = -6.0, ton: float = 1.0, jeu: float = 0.06) ->
 	p.play()
 
 
-## Joue une variante d'une famille (coup_0, coup_1…), jamais deux fois la même de suite.
+## Joue une variante d'une famille (coup_0, coup_1…), jamais deux fois la même de suite, avec un peu de hasard dans la force
+## et la hauteur : deux coups ne sonnent jamais pareil.
 func varie(famille: String, n: int, db: float = -6.0, ton: float = 1.0, jeu: float = 0.07) -> void:
 	var t := Time.get_ticks_msec()
 	if t - int(_dernier.get(famille, -999)) < 45:
@@ -55,7 +57,7 @@ func varie(famille: String, n: int, db: float = -6.0, ton: float = 1.0, jeu: flo
 	_dernier[famille] = t
 	var i := (int(_tirage.get(famille, 0)) + randi_range(1, maxi(1, n - 1))) % n
 	_tirage[famille] = i
-	joue("%s_%d" % [famille, i], db, ton, jeu)
+	joue("%s%s_%d" % [contact if famille.begins_with("coup") else "", famille, i], db + randf_range(-1.5, 1.0), ton, jeu)
 
 
 ## Passe à une musique. Les jumelles démarrent ensemble et tournent en même temps : seul leur volume change.
