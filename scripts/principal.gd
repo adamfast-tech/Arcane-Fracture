@@ -505,6 +505,8 @@ func _process(dt: float) -> void:
 	salle.taille_vue(Vector2(sv.size) * vue.stretch_shrink / ZOOM - Vector2(DEBORD, DEBORD))
 	if not en_pause and not tourne.visible:
 		salle.tick(dt)
+	if en_jeu and salle.finie and Jeu.genre != "boss":
+		Son.musique("calme")
 	vue.position = Vector2(-DEBORD, -DEBORD) + ((salle.cam.position - salle.cam_pos) * ZOOM if salle.secousse <= 0.0 else Vector2.ZERO).clamp(Vector2(-DEBORD, -DEBORD), Vector2(DEBORD, DEBORD))
 	if Jeu.pv < _pv_avant:
 		_douleur = 1.0

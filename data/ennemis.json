@@ -1,10 +1,10 @@
 {
-	"champignon": {"nom": "Champignon sauteur", "pv": 30, "deg": 10, "vit": 46, "r": 9, "cout": 2, "portee": 62, "arme": 0.5, "frappe": 0.34, "elan": 200, "repos": 0.8, "sang": "c9a2d8", "cri": "die_0"},
-	"lapin": {"nom": "Lapin-épine", "pv": 20, "deg": 8, "vit": 82, "r": 8, "cout": 2, "portee": 78, "arme": 0.38, "frappe": 0.36, "elan": 270, "repos": 0.9, "sang": "7fb35a", "cri": "roar_small"},
-	"feu_follet": {"nom": "Feu-follet", "pv": 34, "deg": 9, "vit": 40, "r": 9, "cout": 3, "portee": 170, "ecart": 120, "arme": 0.7, "frappe": 0.3, "repos": 1.5, "vole": true, "sang": "ffc94d", "cri": "die_1"},
-	"pixie": {"nom": "Pixie sombre", "pv": 26, "deg": 8, "vit": 70, "r": 8, "cout": 3, "portee": 150, "ecart": 105, "arme": 0.5, "frappe": 0.5, "repos": 1.2, "vole": true, "sang": "c79aff", "cri": "die_1"},
-	"dryade": {"nom": "Dryade flétrie", "pv": 58, "deg": 12, "vit": 34, "r": 10, "cout": 4, "portee": 210, "ecart": 140, "arme": 0.8, "frappe": 0.4, "repos": 1.9, "sang": "a8c07a", "cri": "die_2"},
+	"champignon": {"nom": "Champignon sauteur", "pv": 30, "deg": 10, "vit": 46, "r": 9, "cout": 2, "portee": 62, "arme": 0.5, "frappe": 0.34, "elan": 200, "repos": 0.8, "sang": "c9a2d8", "cri": "mort_0"},
+	"lapin": {"nom": "Lapin-épine", "pv": 20, "deg": 8, "vit": 82, "r": 8, "cout": 2, "portee": 78, "arme": 0.38, "frappe": 0.36, "elan": 270, "repos": 0.9, "sang": "7fb35a", "cri": "mort_1"},
+	"feu_follet": {"nom": "Feu-follet", "pv": 34, "deg": 9, "vit": 40, "r": 9, "cout": 3, "portee": 170, "ecart": 120, "arme": 0.7, "frappe": 0.3, "repos": 1.5, "vole": true, "sang": "ffc94d", "cri": "mort_1"},
+	"pixie": {"nom": "Pixie sombre", "pv": 26, "deg": 8, "vit": 70, "r": 8, "cout": 3, "portee": 150, "ecart": 105, "arme": 0.5, "frappe": 0.5, "repos": 1.2, "vole": true, "sang": "c79aff", "cri": "mort_1"},
+	"dryade": {"nom": "Dryade flétrie", "pv": 58, "deg": 12, "vit": 34, "r": 10, "cout": 4, "portee": 210, "ecart": 140, "arme": 0.8, "frappe": 0.4, "repos": 1.9, "sang": "a8c07a", "cri": "mort_2"},
 	"cerf": {"nom": "Grand Cerf corrompu", "pv": 520, "deg": 18, "vit": 58, "r": 17, "cout": 99, "portee": 190, "arme": 0.85, "frappe": 0.8, "elan": 340, "repos": 1.0, "lourd": true, "sang": "8a6350", "cri": "roar_stag"},
-	"fleur": {"nom": "Fleur-sève", "pv": 70, "deg": 0, "vit": 0, "r": 10, "cout": 0, "lourd": true, "sang": "ff9ad0", "cri": "die_2"},
+	"fleur": {"nom": "Fleur-sève", "pv": 70, "deg": 0, "vit": 0, "r": 10, "cout": 0, "lourd": true, "sang": "ff9ad0", "cri": "mort_2"},
 	"sylvarche": {"nom": "La Sylvarche", "pv": 1900, "deg": 16, "vit": 0, "r": 32, "cout": 99, "lourd": true, "sang": "ff8af0", "cri": "tree_fall"}
 }

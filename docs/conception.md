@@ -75,7 +75,10 @@ Fleurs-sèves, puis 5 s de vulnérabilité (+50 %) ; (3) les Fractures lumineuse
 - Équilibrage dans `data/ennemis.json`, `data/echos.json`, et `COUPS` dans `heros.gd`.
 - **Images** : l'Épéiste et Morvaen sortent du modèle en volume d'Arcane Surge (`tools/art/heros_atlas.gd`, à lancer
   dans ce dépôt-là, avec `W = 60` et `H = 56` dans `hero_model.gd`). Créatures, décor et sols : sculptés en Python
-  (`tools/art/vox.py`). Portraits, icônes, sons et musiques : repris d'Arcane Surge.
+  (`tools/art/vox.py`). Portraits, icônes et une partie des sons : repris d'Arcane Surge.
+- Musiques originales écrites par code (`tools/son/musique.py`), jouées avec la banque FluidR3 GM (Frank Wen, licence MIT) : titre,
+  combat, calme (même morceau sans batterie ni guitares, dès que la salle est vidée), boss. Lames, impacts, morts et esquives :
+  `tools/son/effets.py`, du bruit et des chocs, jamais de note tenue.
 
 ## Suite prévue
 

@@ -1,0 +1,243 @@
+"""Compose et joue les musiques : combat (et sa version calme, même tempo, pour enchaîner sans couture), boss, titre.
+Tout est original. Usage : python3 musique.py <dossier> [combat boss titre]"""
+import subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np
+from base import SR, ecrase, ecrit, filtre, joue, salle, sature
+
+R = np.random.default_rng(3)
+
+
+class Piste:
+    def __init__(self):
+        self.n = []
+
+    def __call__(self, t, d, h, v=.8, flou=.006):
+        for x in (h if isinstance(h, (list, tuple)) else [h]):
+            self.n.append((max(0, t + R.normal() * flou), d, x, float(np.clip(v + R.normal() * .03, .05, 1))))
+
+    def suite(self, t, notes, v=.8, tr=0, tenu=.95):
+        """notes : (hauteur ou None, durée)."""
+        for h, d in notes:
+            if h is not None: self(t, d * tenu, h + tr, v)
+            t += d
+
+
+def boucle(p, total):
+    """Deux tours : on gardera le second, qui commence avec les résonances du premier."""
+    return [(t + k * total, d, h, v) for k in range(2) for t, d, h, v in p.n]
+
+
+def scie(notes, bpm, total, coupe=(300, 2600), chute=.16, ecart=.006, sub=.0, tenu=False):
+    """Synthé : trois scies désaccordées dans un filtre qui se referme à chaque note."""
+    n = int(2 * total * 60 / bpm * SR) + SR; o = np.zeros((n, 2)); cache = {}
+    for t, d, h, v in notes:
+        cle = (h, round(d, 2)); L = int((d * 60 / bpm + .05) * SR)
+        if cle not in cache:
+            u = np.arange(L) / SR; f = 440 * 2 ** ((h - 69) / 12); s = [2 * ((f * (1 + e) * u + q) % 1) - 1 for e, q in ((-ecart, .1), (0, .5), (ecart, .8))]
+            x = np.stack([s[0] + .7 * s[1], s[2] + .7 * s[1]], -1) / 2 + sub * np.sin(np.pi * f * u)[:, None]
+            env = np.exp(-u / chute) if not tenu else np.ones(L); env *= np.minimum(1, u / .003) * np.clip((L - np.arange(L)) / (.03 * SR), 0, 1)
+            clair, sombre = filtre(x, None, coupe[1]), filtre(x, None, coupe[0]); k = np.exp(-u / (chute * .5))[:, None]
+            cache[cle] = (clair * k + sombre * (1 - k)) * env[:, None]
+        i = int(t * 60 / bpm * SR); x = cache[cle]; o[i:i + len(x)] += x[:max(0, n - i)] * v
+    return o
+
+
+def frappes(notes, bpm, total, son):
+    n = int(2 * total * 60 / bpm * SR) + SR; o = np.zeros(n)
+    for t, _, _, v in notes:
+        i = int(t * 60 / bpm * SR); o[i:i + len(son)] += son[:max(0, n - i)] * v
+    return np.stack([o, o], -1)
+
+
+def grosse_caisse():
+    u = np.arange(int(.28 * SR)) / SR; f = 52 + 190 * np.exp(-u / .018)
+    return sature(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-u / .085) + .5 * filtre(R.normal(size=len(u)), 1500, 7000) * np.exp(-u / .004), 2)
+
+
+def caisse_claire():
+    u = np.arange(int(.3 * SR)) / SR
+    return sature(.7 * np.sin(2 * np.pi * np.cumsum(185 + 160 * np.exp(-u / .012)) / SR) * np.exp(-u / .06) + .9 * filtre(R.normal(size=len(u)), 900, 9500) * np.exp(-u / .075), 2.2)
+
+
+def monte(bpm, total, fins, duree):
+    """Souffle qui monte jusqu'aux temps indiqués."""
+    n = int(2 * total * 60 / bpm * SR) + SR; o = np.zeros((n, 2)); L = int(duree * 60 / bpm * SR); u = np.arange(L) / L
+    for f in fins:
+        for k in range(2):
+            i = int((f + k * total) * 60 / bpm * SR) - L; x = R.normal(size=(L, 2)); o[i:i + L] += (filtre(x, 500, 2500) * (1 - u[:, None]) + filtre(x, 2500, 11000) * u[:, None]) * (u ** 3)[:, None]
+    return o
+
+
+def finit(pistes, bpm, total, chemin, lufs, q=3):
+    """Mélange, ne garde que le second tour, compresse, met au niveau voulu."""
+    a = int(round(total * 60 / bpm * SR)); m = np.zeros((2 * a, 2))
+    for x, g in pistes:
+        x = x[:2 * a]; r = np.sqrt((x[a:] ** 2).mean()) + 1e-9; m[:len(x)] += x / r * g
+    m = filtre(m, 32, None); m /= np.abs(m).max(); m = ecrase(m, .24, 1.8, .005, .15); m = sature(m / np.abs(m).max(), 1.4)
+    f = int(.05 * SR); w = np.linspace(0, 1, f)[:, None]; m[-f:] = m[-f:] * (1 - w) + m[a - f:a] * w; m = m[a:]  # couture : la fin rejoint ce qui précède le début
+    ecrit(m, chemin + '.brut.ogg', 9)
+    e = subprocess.run(['ffmpeg', '-hide_banner', '-i', chemin + '.brut.ogg', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    v = float(e.split('I:')[-1].split('LUFS')[0]); subprocess.run(['rm', chemin + '.brut.ogg'])
+    g = min(10 ** ((lufs - v) / 20), .97 / np.abs(m).max()); ecrit(m * g, chemin, q); print(chemin.split('/')[-1], f'{len(m)/SR:.1f} s, {v + 20*np.log10(g):.1f} LUFS')
+
+
+def tout(l, bpm, tot):
+    """Joue les pistes échantillonnées en parallèle, toutes à la même longueur."""
+    n = int(2 * tot * 60 / bpm * SR) + SR
+    def une(a):
+        p, prog, tam, pan = a; x = joue(boucle(p, tot), bpm, prog, tam, pan)[:n]; return np.pad(x, ((0, n - len(x)), (0, 0)))
+    with ThreadPoolExecutor(4) as ex:
+        return list(ex.map(une, l))
+
+
+MIN, MAJ = (0, 3, 7), (0, 4, 7)
+THEME = [(74, 1.5), (77, .5), (82, 1), (81, 1), (79, 1.5), (81, .5), (79, 1), (76, 1), (77, 3), (76, .5), (74, .5), (81, 2.5), (79, .5), (77, .5), (76, .5),
+         (74, 1.5), (77, .5), (82, 1), (84, 1), (84, 1.5), (82, .5), (81, 1), (79, 1), (81, 2), (77, 1), (84, 1), (85, 3), (81, .5), (76, .5)]
+ACC_THEME = [(46, MAJ), (48, MAJ), (50, MIN), (50, MIN), (46, MAJ), (48, MAJ), (41, MAJ), (45, MAJ)]
+RIFF = [0, 0, None, 0, 0, None, 3, None, 0, 0, None, 0, 6, 5, 3, 1]
+
+
+def accord(r, q, bas=57):
+    """Notes de l'accord, rangées au-dessus de « bas »."""
+    return sorted(((r + i - bas) % 12) + bas for i in q)
+
+
+def batterie(k, c, ch, cr, t, genre, v=1.):
+    """Une mesure. k grosse caisse, c caisse claire, ch charleston et toms, cr cymbales."""
+    G = {'riff': (0, .75, 1.5, 2, 2.75, 3.5), 'double': [i / 4 for i in range(16) if i % 4 != 2], 'droit': (0, 1.5, 2, 2.5), 'demi': (0, 2.75)}[genre]
+    for x in G: k(t + x, .2, 36, (.95 if x in (0, 2) else .78) * v, .002)
+    for x in ((1, 3) if genre != 'demi' else (2,)): c(t + x, .2, 38, .95 * v, .002)
+    if genre in ('riff', 'double'): c(t + 2.25, .1, 38, .22 * v)
+    for i in range(8): ch(t + i / 2, .2, 42 if genre != 'double' else 51, (.72 if i % 2 == 0 else .45) * v)
+
+
+def roulement(c, ch, t, v=.9):
+    """Un temps et demi de toms qui descendent."""
+    for i, h in enumerate((50, 50, 47, 47, 45, 43)): ch(t + i / 4, .2, h, v * (.75 + .05 * i))
+
+
+def combat(dst):
+    bpm, mes = 164, 36; tot = mes * 4
+    gui, bas, ost, lead, cho, cui, k, c, ch, cr, tai, nap, vcl, har = (Piste() for _ in range(14))
+    A = [50] * 4 + [50, 50, 51, 50]; E = [50, 50, 51, 50, 55, 55, 58, 57]
+    def riff(t0, rac, fort):
+        for m, r in enumerate(rac):
+            t = t0 + 4 * m
+            for i, x in enumerate(RIFF):
+                if x is None: continue
+                acc = i in (0, 6, 12); h = r - 12 + x
+                gui(t + i / 4, .22 if not acc else .4, [h, h + 7] if acc else h, .98 if acc else .74, .003); bas(t + i / 4, .22, h - 12, .9 if acc else .7, .002)
+            cr(t, 2, 49, .8) if m % 4 == 0 else None
+            batterie(k, c, ch, cr, t, 'riff' if not fort else 'double')
+            if m % 4 == 3: roulement(c, ch, t + 2.5)
+            for i in range(16): ost(t + i / 4, .2, r + 24 + (0, 7, 12, 7, 15, 12, 7, 12)[i % 8] + (r in (51, 57, 58) and i % 8 == 4) - (12 if r > 53 else 0), .85 if i % 16 in (0, 3, 6, 8, 11, 14) else .5)
+            for x in (0, .75, 1.5, 2.5): tai(t + x, .5, 41 if x else 36, .85 if x == 0 else .6)
+            nap(t, 3.9, accord(r, MIN if r not in (51, 57, 58) else MAJ, 53), .55)
+    def theme(t0, plein):
+        for m, (r, q) in enumerate(ACC_THEME):
+            t = t0 + 4 * m; a = accord(r, q, 57); g = r if r >= 45 else r
+            for x, d in ((0, 1.4), (1.5, .45), (2, .9), (3, .45), (3.5, .45)): gui(t + x, d, [g - 12 if g > 47 else g, (g - 12 if g > 47 else g) + 7, g if g > 47 else g + 12], .92 if x in (0, 2) else .78, .003)
+            for i in range(8): bas(t + i / 2, .42, r - 12 - (12 if r > 47 else 0), .85 if i % 4 == 0 else .7, .002)
+            for i in range(16): ost(t + i / 4, .2, (a + [a[0] + 12, a[1] + 12])[(0, 2, 3, 2, 4, 3, 2, 3)[i % 8]] + (12 if plein else 0), .8 if i % 4 == 0 else .48)
+            batterie(k, c, ch, cr, t, 'double' if plein else 'droit'); nap(t, 3.9, a, .6)
+            if m % (2 if plein else 4) == 0: cr(t, 2, 57 if m % 4 else 49, .85)
+            if m % 4 == 3: roulement(c, ch, t + 2.5)
+            cho(t, 3.9, a + ([a[0] + 12] if plein else []), .8 if plein else .5); tai(t, .5, 36, .8); tai(t + 2.5, .5, 41, .6)
+            if plein: cui(t, 1.4, [r, r + 12], .9); cui(t + 2, .9, [r, r + 7, r + 12], .85)
+            for i, h in enumerate((0, 1, 2, 3, 2, 1)): har(t + i * .5, 1.5, (a + [a[0] + 12])[h] + 12, .5)
+        n = THEME if not plein else THEME[:-3] + [(85, 2), (88, 2)]
+        lead.suite(t0, n, .92)
+        if plein: lead.suite(t0, n, .8, 12)
+        vcl.suite(t0, n, .85, -12, 1.02)
+    riff(0, A, False); theme(32, False)
+    for m, (r, q) in enumerate(((43, MIN), (50, MIN), (51, MAJ), (45, MAJ))):  # respiration : chœur et tambours
+        t = 64 + 4 * m; a = accord(r, q, 57); cho(t, 3.9, a + [a[0] + 12], .9); nap(t, 3.9, a, .7); cui(t, 3.6, [r, r + 12], .8); gui(t, 3.8, [r - (12 if r > 47 else 0), r - (12 if r > 47 else 0) + 7], .85, .002); bas(t, 3.8, r - 12 - (12 if r > 47 else 0), .85)
+        for x in (0, .75, 1.5, 2.25, 3, 3.5): tai(t + x, .5, 36 if x in (0, 1.5, 3) else 43, .95 if x in (0, 1.5, 3) else .7)
+        k(t, .2, 36, .95); k(t + 1.5, .2, 36, .85); c(t + 2, .2, 38, .9); cr(t, 3, 49, .75)
+        if m == 3:
+            for i in range(16): c(t + i / 4, .1, 38, .25 + .045 * i)
+        for i, h in enumerate((0, 1, 2, 3)): har(t + i, 1.5, (a + [a[0] + 12])[h] + 12, .5)
+        vcl(t, 3.9, a[2] - 12, .7)
+    theme(80, True); riff(112, E, True)
+    l = [(gui, 30, 0, 14), (gui, 29, 0, 114), (bas, 34, 0, 64), (ost, 45, 0, 40), (ost, 40, 0, 88), (ost, 48, 0, 64), (lead, 48, 0, 64), (lead, 61, 0, 74), (cho, 52, 0, 64), (cui, 57, 0, 50), (ch, 16, 1, 64), (cr, 16, 1, 64), (tai, 116, 0, 64), (nap, 48, 0, 64), (c, 16, 1, 64), (vcl, 42, 0, 60), (nap, 49, 0, 64), (cho, 53, 0, 64), (har, 46, 0, 80)]
+    x = tout([(p, pr, bool(t), pa) for p, pr, t, pa in l], bpm, tot)
+    gu = sature(filtre(x[0] / np.abs(x[0]).max() + .8 * x[1] / np.abs(x[1]).max(), 95, 5200), 2.5)
+    bk, bc = boucle(k, tot), boucle(c, tot); sb = sature(scie(boucle(bas, tot), bpm, tot, (260, 1500), .3, .004, .5), 2)
+    so = scie(boucle(ost, tot), bpm, tot, (700, 5200), .09, .007); sl = scie(boucle(lead, tot), bpm, tot, (1500, 4200), 1.2, .008, tenu=True)
+    cordes = salle(x[3] * 1.2 + x[4] + x[5] * .6, 1.3, .3)
+    tam = ecrase(frappes(bk, bpm, tot, grosse_caisse()) * .8 + frappes(bc, bpm, tot, caisse_claire()) * .6 + salle(x[14] * 1.4 + x[10] * 1.3, .5, .2, 8000), .25, 4)
+    finit([(gu, .75), (x[2], .35), (sb, .55), (cordes, .5), (salle(filtre(so, 300), 1., .2), .30), (salle(x[6] + x[7] * .9, 1.8, .35), .85), (salle(filtre(sl, 350), 1.6, .3), .38), (salle(x[8], 2.2, .5), .5), (salle(x[9], 1.8, .35), .42), (tam, 1.05), (salle(x[11], 1.5, .2, 12000), .22), (salle(x[12], 1.6, .35), .5), (salle(x[13], 1.6, .4), .22), (monte(bpm, tot, (32, 80, 112, 144), 6), .16)], bpm, tot, f'{dst}/combat.ogg', -13.5)
+    finit([(salle(x[16], 2.4, .5), .8), (salle(x[17], 2.6, .6), .55), (salle(x[15], 2.4, .45), .75), (salle(x[18], 2.4, .5), .4), (salle(filtre(x[12], None, 900), 2.2, .5), .28), (salle(x[3], 2., .5), .13)], bpm, tot, f'{dst}/calme.ogg', -20, 2)
+
+
+
+THEME_B = [(72, 1), (75, .5), (79, 1.5), (78, .5), (79, .5), (80, 2), (79, 1), (75, 1), (77, 1.5), (79, .5), (77, 1), (74, 1), (75, 3), (74, .5), (72, .5),
+           (77, 1), (80, .5), (84, 1.5), (82, .5), (80, .5), (79, 2), (75, 1), (72, 1), (80, 1.5), (77, .5), (73, 1), (77, 1), (74, 2), (79, 1), (83, 1)]
+ACC_B = [(48, MIN), (44, MAJ), (46, MAJ), (51, MAJ), (53, MIN), (48, MIN), (49, MAJ), (43, MAJ)]
+
+
+def boss(dst):
+    bpm, mes = 176, 40; tot = mes * 4
+    gui, bas, ost, lead, cho, cui, k, c, ch, cr, tai, org, tim = (Piste() for _ in range(13))
+    grave = lambda r: r - 12 if r > 46 else r
+    def riff(t0, rac):
+        for m, r in enumerate(rac):
+            t = t0 + 4 * m; g = grave(r); a = accord(r, MAJ if r in (49, 44, 43) else MIN, 58)
+            for i in range(16):
+                acc = i in (0, 3, 6, 10, 12)
+                gui(t + i / 4, .4 if acc else .2, [g, g + 7, g + 12] if acc else g, .98 if acc else .68, .002); bas(t + i / 4, .22, g - 12, .9 if acc else .65, .002)
+                ost(t + i / 4, .2, a[0] + 12 + (0, 1, 0, -1, 3, 1, 0, -1)[i % 8] * (1 if m % 2 else 1), .85 if acc else .45)
+                k(t + i / 4, .1, 36, .95 if acc else .55, .001)
+            for x in (0, .75, 1.5, 2.5): cho(t + x, .55, a + [a[0] + 12], .95); cui(t + x, .5, [g, g + 12, g + 19], .9); org(t + x, .6, [g - 12, g] + a, .8)
+            c(t + 1, .2, 38, .95); c(t + 3, .2, 38, .95); cr(t, 2, 49 if m % 2 else 57, .85)
+            for x in (0, 1.5, 2.5, 3.5): tai(t + x, .5, 36, .85)
+            if m % 4 == 3: roulement(c, ch, t + 2.5, 1)
+    def theme(t0, plein):
+        for m, (r, q) in enumerate(ACC_B):
+            t = t0 + 4 * m; a = accord(r, q, 58); g = grave(r)
+            for i in range(8): gui(t + i / 2, .42, [g, g + 7], .9 if i % 4 == 0 else .72, .002); bas(t + i / 2, .42, g - 12, .85, .002)
+            for i in range(16): ost(t + i / 4, .2, (a + [a[0] + 12, a[1] + 12])[(0, 1, 2, 3, 4, 3, 2, 1)[i % 8]] + (12 if plein else 0), .8 if i % 4 == 0 else .5)
+            batterie(k, c, ch, cr, t, 'double' if plein else 'riff'); cho(t, 3.9, a + [a[0] + 12], .85 if plein else .55); org(t, 3.9, [g - 12, g] + (a if plein else []), .7)
+            tai(t, .5, 36, .9); tai(t + 2.5, .5, 41, .7); tim(t, 1, g, .8)
+            if m % 2 == 0: cr(t, 2, 49, .85)
+            if m % 4 == 3: roulement(c, ch, t + 2.5, 1)
+        lead.suite(t0, THEME_B, .95)
+        if plein: lead.suite(t0, THEME_B, .85, 12)
+        cui.suite(t0, THEME_B, .9, -12)
+    riff(0, [48, 48, 49, 48, 48, 48, 44, 43]); theme(32, False)
+    for m, (r, q, b) in enumerate(((48, MIN, 48), (43, MAJ, 47), (46, MAJ, 46), (41, MAJ, 45), (44, MAJ, 44), (41, MIN, 41), (43, MAJ, 43), (43, MAJ, 43))):  # la basse descend, l'orgue s'ouvre
+        t = 64 + 4 * m; a = accord(r, q, 58); org(t, 3.95, [b - 12, b] + a + [a[0] + 12], .85); cho(t, 3.95, a + [a[0] + 12], .7 + .03 * m); gui(t, 3.8, [grave(b)], .85, .002); bas(t, 3.8, grave(b) - 12, .85); tim(t, 1, grave(b), .9)
+        for i in range(8): ost(t + i / 2, .4, (a + [a[0] + 12])[(0, 1, 2, 3, 2, 3, 2, 1)[i]] + 12, .55 + .03 * m)
+        for x in ((0, 1.5, 2.5) if m < 6 else (0, .5, 1, 1.5, 2, 2.5, 3, 3.5)): tai(t + x, .5, 36 if x in (0, 1.5) else 41, .85)
+        k(t, .2, 36, .95); c(t + 2, .2, 38, .9); cr(t, 3, 49, .7)
+        if m == 7:
+            for i in range(16): c(t + i / 4, .1, 38, .25 + .045 * i)
+    theme(96, True); riff(128, [48, 48, 49, 48, 53, 53, 44, 43])
+    x = tout([(gui, 30, 0, 14), (gui, 29, 0, 114), (bas, 34, 0, 64), (ost, 45, 0, 40), (ost, 40, 0, 88), (ost, 48, 0, 64), (lead, 48, 0, 64), (lead, 61, 0, 74), (cho, 52, 0, 64), (cui, 57, 0, 50), (ch, 16, 1, 64), (cr, 16, 1, 64), (tai, 116, 0, 64), (org, 19, 0, 64), (c, 16, 1, 64), (tim, 47, 0, 64)], bpm, tot)
+    gu = sature(filtre(x[0] / np.abs(x[0]).max() + .8 * x[1] / np.abs(x[1]).max(), 90, 5000), 2.8)
+    sb = sature(scie(boucle(bas, tot), bpm, tot, (240, 1400), .3, .004, .5), 2); so = scie(boucle(ost, tot), bpm, tot, (700, 5000), .09, .007); sl = scie(boucle(lead, tot), bpm, tot, (1500, 4000), 1.2, .008, tenu=True)
+    tam = ecrase(frappes(boucle(k, tot), bpm, tot, grosse_caisse()) * .75 + frappes(boucle(c, tot), bpm, tot, caisse_claire()) * .6 + salle(x[14] * 1.4 + x[10] * 1.3, .5, .2, 8000), .25, 4)
+    finit([(gu, .75), (x[2], .35), (sb, .5), (salle(x[3] * 1.2 + x[4] + x[5] * .6, 1.3, .3), .5), (salle(filtre(so, 300), 1., .2), .28), (salle(x[6] + x[7] * .9, 1.8, .35), .85), (salle(filtre(sl, 350), 1.6, .3), .36), (salle(x[8], 2.4, .5), .72), (salle(x[9], 1.8, .35), .5), (tam, 1.05), (salle(x[11], 1.5, .2, 12000), .22), (salle(x[12], 1.6, .35), .55), (salle(x[13], 2.6, .5), .42), (salle(x[15], 1.8, .35), .3), (monte(bpm, tot, (32, 96, 128, 160), 6), .16)], bpm, tot, f'{dst}/boss.ogg', -13.5)
+
+
+def titre(dst):
+    bpm, mes = 76, 16; tot = mes * 4
+    pia, nap, cho, vcl, tai, bou, vio = (Piste() for _ in range(7))
+    for m, (r, q) in enumerate([(50, MIN), (50, MIN), (46, MAJ), (46, MAJ), (43, MIN), (50, MIN), (51, MAJ), (45, MAJ)] + ACC_THEME):
+        t = 4 * m; a = accord(r, q, 57); g = r - 12 if r > 47 else r
+        nap(t, 4.2, [g, g + 7] + a, .5 if m < 8 else .65); bou(t, 4.1, [g - 12, g], .75)
+        if m >= 4: cho(t, 4.1, a, .5 if m < 8 else .7)
+        for i in range(8): pia(t + i / 2, 1.6, ([g + 12, a[1], a[2], a[0] + 12, a[2], a[0] + 12, a[2], a[1]])[i], .5 if i else .68, .012)
+        tai(t, 2, 36, .8 if m % 2 == 0 else .45)
+        if m % 4 == 3: tai(t + 2.5, .5, 41, .45); tai(t + 3, .5, 41, .55); tai(t + 3.5, .5, 36, .65)
+    vcl.suite(0, [(None, 8), (62, 3), (65, 1), (64, 2), (60, 2), (58, 3), (57, 1), (62, 4), (63, 2), (67, 2), (64, 3), (61, 1)], .75, 0, 1.02)
+    vcl.suite(32, THEME, .85, -12, 1.02); vio.suite(48, THEME[15:], .6, 0, 1.02)
+    x = tout([(pia, 0, 0, 64), (nap, 49, 0, 64), (cho, 53, 0, 64), (vcl, 42, 0, 58), (tai, 116, 0, 64), (bou, 43, 0, 64), (vio, 48, 0, 76)], bpm, tot)
+    d = np.stack([filtre(sature(scie(boucle(bou, tot), bpm, tot, (160, 420), 3, .005, .4, True), 1.5)[:, i], 40, 700) for i in (0, 1)], -1)
+    finit([(salle(x[0], 3., .5), .6), (salle(x[1], 2.8, .5), .7), (salle(x[2], 3., .6), .65), (salle(x[3], 2.6, .45), .85), (salle(x[4], 3., .6), .35), (salle(x[5], 2., .3), .35), (d, .22), (salle(x[6], 2.8, .5), .45), (monte(bpm, tot, (32, 64), 4), .1)], bpm, tot, f'{dst}/titre.ogg', -17, 2)
+
+
+if __name__ == '__main__':
+    for n in sys.argv[2:] or ('combat', 'boss', 'titre'):
+        globals()[n](sys.argv[1])

@@ -27,7 +27,7 @@ var lumiere := false ## éclairage réaliste dans la salle en cours : lampes, om
 var coupe := "" ## mesure : morceaux de l'éclairage à couper (?coupe=brume+sol+acteurs+reflets+ombres)
 var hd := true ## graphismes deux fois plus fins
 var rng := RandomNumberGenerator.new()
-var profil: Dictionary = {"parties": 0, "victoires": 0, "record": 0.0, "salle_max": 0, "son": true, "musique": true, "roue": 2, "eclairage": true}
+var profil: Dictionary = {"parties": 0, "victoires": 0, "record": 0.0, "salle_max": 0, "vol": 1.0, "vol_musique": 0.8, "vol_sons": 1.0, "roue": 2, "eclairage": true}
 
 
 func _ready() -> void:
@@ -38,6 +38,10 @@ func _ready() -> void:
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(FICHIER))
 		if d is Dictionary:
 			profil.merge(d, true)
+			if not bool(profil.get("son", true)): # ancien bouton « Son : non »
+				profil["vol"] = 0.0
+			profil.erase("son")
+			profil.erase("musique")
 			profil.erase("lumiere") # ancien réglage, enregistré « non » sans que le joueur l'ait choisi
 	roue = clampi(int(profil["roue"]), 1, 2)
 	lumiere_voulue = bool(profil["eclairage"])

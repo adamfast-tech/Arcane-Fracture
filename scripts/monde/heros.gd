@@ -211,7 +211,7 @@ func _actions(d: Vector2) -> bool:
 			if d != Vector2.ZERO:
 				sens = d.normalized()
 			inv = maxf(inv, 0.27)
-			Son.joue("sw_air", -9.0, 1.25)
+			Son.joue("esquive", -7.0)
 			salle.fx.eclats(position, 7, [Color("9af0d0"), Color.WHITE], 80, 0.3, 0, sens.angle() + PI, 0.7)
 			if Jeu.n("eclat_givre") > 0:
 				_onde_givre()
@@ -291,7 +291,7 @@ func _lance_coup(d: Vector2) -> void:
 	etat = "attaque"
 	t = 0.0
 	frappe_faite = false
-	Son.joue("shot_epeiste", -9.0 if coup < 2 else -6.0, [1.05, 1.18, 0.82][coup])
+	Son.joue("lame_%d" % coup, -9.0 if coup < 2 else -6.0)
 
 
 func _attaque(d: Vector2, dt: float) -> void:
@@ -454,7 +454,14 @@ func frappe(e: Ennemi, deg: float, d: Vector2, recul: float, o: Dictionary = {})
 		salle.fxl.etoile(p, 20 if not crit else 44, Color("fff2d8") if not crit else Color("ffd860"), 0.15 if not crit else 0.24)
 		for i in 3 if not crit else 8:
 			salle.fxl.braise(p, (d if d != Vector2.ZERO else Vector2.UP).rotated(randf_range(-0.8, 0.8)) * randf_range(90, 210), Color("ffd8a0"), 0.35)
-	Son.joue("lame_hit" if o.has("coup") else "hit_%d" % (randi() % 3), -9.0 if not crit else -5.0, 1.0 if not crit else 0.85)
+	if crit:
+		Son.joue("coup_crit", -1.5)
+	elif int(o.get("coup", 0)) >= 2:
+		Son.varie("coup_lourd", 2, -2.5)
+	elif o.has("coup"):
+		Son.varie("coup", 4, -4.5)
+	else:
+		Son.varie("choc", 3, -8.0)
 
 
 func _fente(dt: float) -> void:
@@ -574,7 +581,7 @@ func recoit(deg: float, de: Vector2) -> bool:
 			salle.ralentit(0.55)
 			salle.fxl.halo(position - Vector2(0, 10), 60, Color(0.6, 0.4, 1.0), 0.4)
 			salle.fx.texte(position - Vector2(0, 34), "PARFAIT", Color("c79aff"))
-			Son.joue("rune_glow", -4.0, 1.4)
+			Son.joue("parfait", -2.0)
 		return false
 	eclair = 1.0
 	salle.tremble(5.0)
@@ -588,7 +595,7 @@ func recoit(deg: float, de: Vector2) -> bool:
 		if deg <= 0.0:
 			return true
 	Jeu.pv -= deg
-	Son.joue("barrier_low", -5.0, 1.3)
+	Son.joue("blesse", -3.0)
 	salle.fx.texte(position - Vector2(0, 32), "-%d" % roundi(deg), Color("ff5a6e"), true)
 	salle.fx.eclats(position - Vector2(0, 12), 10, [Color("ff5a6e"), Color("a02a34")], 120, 0.4, 200)
 	recul_v = (position - de).normalized() * 170.0
