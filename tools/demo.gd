@@ -1,5 +1,5 @@
 extends Control
-## Films de comparaison : -- --salle=3 --demo=roue1|roue2|persos|lumiere [--hd=1] [--lumiere=1]. De vrais doigts sont simulés (événements
+## Films de comparaison : -- --salle=3 --demo=roue1|roue2|persos|lumiere [--hd=1] [--lumiere=0]. De vrais doigts sont simulés (événements
 ## tactiles), avec leur trace et une légende à l'écran.
 
 var jeu: Node ## Principal
@@ -118,7 +118,7 @@ func _plan_roue2() -> void:
 	_fin = 16.5
 
 
-## Avant / après de l'éclairage : mêmes gestes, avec et sans --lumiere=1.
+## Avant / après de l'éclairage : mêmes gestes, avec et sans --lumiere=0.
 func _plan_lumiere() -> void:
 	var s: Salle = jeu.salle
 	Jeu.sorts = ["feu", "vent"]

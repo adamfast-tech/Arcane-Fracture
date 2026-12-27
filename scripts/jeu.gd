@@ -22,12 +22,12 @@ var temps := 0.0
 var tues := 0
 var sorts: Array = ["foudre", "vent"] ## runes équipées sur les deux boutons
 var roue := 2 ## ouverture du grimoire : 1, bouton à part ; 2, deux appuis rapides
-var lumiere_voulue := false ## choix du joueur, appliqué à la salle suivante
+var lumiere_voulue := true ## choix du joueur, appliqué à la salle suivante
 var lumiere := false ## éclairage réaliste dans la salle en cours : lampes, ombres portées, flaques, brume (avec hd)
 var coupe := "" ## mesure : morceaux de l'éclairage à couper (?coupe=brume+sol+acteurs+reflets+ombres)
 var hd := true ## graphismes deux fois plus fins
 var rng := RandomNumberGenerator.new()
-var profil: Dictionary = {"parties": 0, "victoires": 0, "record": 0.0, "salle_max": 0, "son": true, "musique": true, "roue": 2, "lumiere": false}
+var profil: Dictionary = {"parties": 0, "victoires": 0, "record": 0.0, "salle_max": 0, "son": true, "musique": true, "roue": 2, "eclairage": true}
 
 
 func _ready() -> void:
@@ -38,8 +38,9 @@ func _ready() -> void:
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(FICHIER))
 		if d is Dictionary:
 			profil.merge(d, true)
+			profil.erase("lumiere") # ancien réglage, enregistré « non » sans que le joueur l'ait choisi
 	roue = clampi(int(profil["roue"]), 1, 2)
-	lumiere_voulue = bool(profil["lumiere"])
+	lumiere_voulue = bool(profil["eclairage"])
 
 
 func _json(chemin: String) -> Dictionary:
@@ -55,7 +56,7 @@ func regle_roue(r: int) -> void:
 
 func regle_lumiere(oui: bool) -> void:
 	lumiere_voulue = oui
-	profil["lumiere"] = oui
+	profil["eclairage"] = oui
 	sauve()
 
 
