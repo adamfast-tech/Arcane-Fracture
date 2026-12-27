@@ -3,6 +3,7 @@ import json, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
+import fractures
 from vox import Modele, hexa, OUTLINE
 
 EC, EF, ECL = '5a3f33', '41292a', '7a5a42'
@@ -187,7 +188,8 @@ W, H = 880, 600
 RX, RY = 292, 178  # demi-axes du terrain praticable
 
 
-def sol(i):
+def nu(i):
+    """Le sol sans ses Fractures (fractures.py les creuse ensuite)."""
     rg = np.random.default_rng(100 + i)
     boss = i == 3
     yy, xx = np.mgrid[0:H, 0:W]
@@ -232,47 +234,17 @@ def sol(i):
         if d[y, x] < .97 and not m[y, x]:
             c = [['c8fff8', '46c8d8'], ['ffd0f8', 'c85ce0'], ['fff0b0', 'e0a840']][rg.integers(0, 3)]
             pose(['.0.', '010', '.0.'] if rg.random() < .5 else ['0.', '10'], x, y, [c[0], c[1]])
-    # Fractures : lignes brisées qui rayonnent, gravées dans le sol ; leur lumière est une image à part.
-    glow = np.zeros((H, W)); creux = np.zeros((H, W), bool)
-    def fissure(x, y, a, l, e):
-        while l > 0 and e > .4:
-            p = int(rg.integers(7, 16)); a2 = a + rg.uniform(-.75, .75)
-            for s in np.arange(0, p, .5):
-                X, Y = x + np.cos(a2) * s, y + np.sin(a2) * s * .72
-                r = int(np.ceil(e))
-                for v_ in range(-r, r + 1):
-                    for u in range(-r - 1, r + 2):
-                        ix, iy = int(X + u), int(Y + v_)
-                        if 0 <= ix < W and 0 <= iy < H:
-                            if u * u + v_ * v_ <= e * e: glow[iy, ix] = 1
-                            if u * u + v_ * v_ <= (e + 1.2) ** 2: creux[iy, ix] = True
-            x, y = x + np.cos(a2) * p, y + np.sin(a2) * p * .72
-            l -= p; e *= .95; a += rg.uniform(-.2, .2)
-            if rg.random() < .22 and l > 30:
-                fissure(x, y, a2 + rg.choice([-1, 1]) * rg.uniform(.6, 1.2), l * .5, e * .7)
-    if boss:
-        for k in range(8):
-            t0 = k / 8 * 6.283 + .3
-            fissure(W / 2 + 40 * np.cos(t0), H / 2 - 95 + 26 * np.sin(t0), t0, 200, 2.0)
-    else:
-        for k in range(4):
-            t0 = rg.uniform(0, 6.283)
-            fissure(W / 2 + RX * .95 * np.cos(t0), H / 2 + RY * .95 * np.sin(t0), t0 + np.pi + rg.uniform(-.5, .5), 230, 1.9)
-    img[creux] = img[creux] * .42
-    img[glow > 0] = hexa('6a2a9a')
-    flou = glow.copy()
-    for _ in range(3):
-        for r in range(1, 5):
-            flou = (flou + np.roll(flou, r, 0) + np.roll(flou, -r, 0) + np.roll(flou, r, 1) + np.roll(flou, -r, 1)) / 5 if r < 4 else flou
-    al = np.clip(glow * 1.0 + np.round(np.clip(flou * 3.2, 0, .5) * 6) / 6 * .8, 0, 1)
-    lum = np.zeros((H, W, 4), np.uint8)
-    lum[..., :3] = np.where(glow[..., None] > 0, hexa('f0a8ff'), hexa('9a4cf0')); lum[..., 3] = (al * 255).astype(np.uint8)
     # Lisière : la forêt s'enfonce dans le noir.
     k = np.clip((d - 1.02) / .42, 0, 1)
     k = np.round((k + trame * .12) * 7) / 7
     img = img * (1 - k[..., None] * .86) + hexa('0c1420') * (k[..., None] * .86)
-    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).quantize(96, dither=0).save(f'{sys.argv[1]}/sol_{i}.png')
-    Image.fromarray(lum).save(f'{sys.argv[1]}/sol_{i}_lueur.png')
+    return np.array(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).quantize(96, dither=0).convert('RGB'))
+
+
+def sol(i):
+    img, lum, _ = fractures.peint(nu(i), fractures.trace(i, i == 3), 1, i)
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).quantize(128, dither=0).save(f'{sys.argv[1]}/sol_{i}.png')
+    Image.fromarray(lum.astype(np.uint8)).save(f'{sys.argv[1]}/sol_{i}_lueur.png')
     return i
 
 

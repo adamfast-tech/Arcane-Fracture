@@ -1,5 +1,5 @@
 extends Control
-## Films de comparaison : -- --salle=3 --demo=roue1|roue2|persos|lumiere|coups|combat [--hd=1] [--lumiere=0]. De vrais doigts sont simulés (événements
+## Films de comparaison : -- --salle=3 --demo=roue1|roue2|persos|lumiere|coups|combat|fractures [--hd=1] [--lumiere=0]. De vrais doigts sont simulés (événements
 ## tactiles), avec leur trace et une légende à l'écran.
 
 var jeu: Node ## Principal
@@ -141,6 +141,17 @@ func _plan_combat() -> void:
 	Jeu.pv_max = 500.0
 	Jeu.pv = 500.0
 	_fin = 46.0
+
+
+## Embrasement des Fractures dans la salle du boss (--salle=6).
+func _plan_fractures() -> void:
+	jeu.commandes.visible = false
+	for i in 9:
+		_a(0.6 + i * 0.3, func() -> void:
+			if jeu.dialogue.visible:
+				jeu.dialogue._avance())
+	_a(3.6, func() -> void: jeu.salle.embrase(1.3))
+	_fin = 6.4
 
 
 ## Avant / après de l'éclairage : mêmes gestes, avec et sans --lumiere=0.

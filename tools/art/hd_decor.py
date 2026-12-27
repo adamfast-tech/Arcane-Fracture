@@ -4,7 +4,7 @@ import colorsys, json, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
-import creatures, decor, vox
+import creatures, decor, fractures, vox
 from hd import Scene, atlas, range_image
 
 E = 2.0
@@ -144,9 +144,7 @@ def sylv(arg):
 
 def sol_hd(i):
     """Même tracé que le sol actuel, redessiné deux fois plus fin : contours lissés, brins d'herbe, pierres ombrées."""
-    d0 = SOLS
-    im = np.array(Image.open(f'{d0}/sol_{i}.png').convert('RGB')).astype(float)
-    lu = np.array(Image.open(f'{d0}/sol_{i}_lueur.png')).astype(float)
+    im = decor.nu(i).astype(float)
     def double(a):  # Scale2x : double la taille en gardant des bords nets
         p = np.pad(a, ((1, 1), (1, 1), (0, 0)), 'edge'); c = p[1:-1, 1:-1]; n, s_, o, e = p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]
         eq = lambda u, v: (u == v).all(-1, keepdims=True); out = np.repeat(np.repeat(a, 2, 0), 2, 1)
@@ -154,20 +152,19 @@ def sol_hd(i):
         out[::2, ::2] = np.where(g & eq(o, n), o, c); out[::2, 1::2] = np.where(g & eq(n, e), e, c)
         out[1::2, ::2] = np.where(g & eq(o, s_), o, c); out[1::2, 1::2] = np.where(g & eq(s_, e), e, c)
         return out
-    a = double(im); l = double(lu); H, W = a.shape[:2]; rg = np.random.default_rng(300 + i)
+    a = double(im); H, W = a.shape[:2]; rg = np.random.default_rng(300 + i)
     vert = (a[..., 1] > a[..., 0] * 1.12) & (a[..., 1] > 62); terre = (a[..., 0] >= a[..., 1]) & (a[..., 0] > 52) & (a[..., 0] < 130)
-    libre = l[..., 3] < 60
     b = a.copy()
     def coul(y, x, k, t):
         b[y, x] = np.clip(a[y, x] * k + t, 0, 255)
-    ys, xs = np.nonzero(vert & libre)
+    ys, xs = np.nonzero(vert)
     for j in rg.choice(len(ys), 15000, replace=False):  # brins : pied sombre, pointe claire, courbés
         y, x = ys[j], xs[j]; n = int(rg.integers(3, 7)); c = int(rg.integers(-1, 2)); k = rg.uniform(.9, 1.25)
         for q in range(n):
             yy, xx = y - q, x + (c if q > n // 2 else 0)
-            if 0 <= yy < H and 0 <= xx < W and libre[yy, xx]:
+            if 0 <= yy < H and 0 <= xx < W:
                 coul(yy, xx, (.62 if q == 0 else .86 + .34 * q / n) * k, np.array([4, 8, 0]) * (q / n))
-    ys, xs = np.nonzero(terre & libre)
+    ys, xs = np.nonzero(terre)
     for j in rg.choice(len(ys), 5200, replace=False):  # grains et craquelures de la terre
         y, x = ys[j], xs[j]
         if rg.random() < .3 and 2 < y < H - 4 and 2 < x < W - 6:
@@ -189,12 +186,11 @@ def sol_hd(i):
         for q in range(int(rg.integers(1, 5))):
             if yb[j] + q < H:
                 b[yb[j] + q, xb[j]] = a[max(0, yb[j] - 2), xb[j]] * (1.12 - .1 * q)
-    Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).quantize(200, dither=0).save(f'{sys.argv[1]}/sol_{i}_hd.png', optimize=True)
-    Image.fromarray(l.astype(np.uint8)).quantize(64).save(f'{sys.argv[1]}/sol_{i}_lueur_hd.png', optimize=True)
+    b, l, _ = fractures.peint(b, fractures.trace(i, i == 3), 2, i)
+    Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).quantize(256, dither=0).save(f'{sys.argv[1]}/sol_{i}_hd.png', optimize=True)
+    Image.fromarray(l.astype(np.uint8)).quantize(256).save(f'{sys.argv[1]}/sol_{i}_lueur_hd.png', optimize=True)
     return i
 
-
-SOLS = __file__.rsplit('/', 3)[0] + '/assets/images' if '/' in __file__ else '../../assets/images'
 
 if __name__ == '__main__':
     dst = sys.argv[1]
