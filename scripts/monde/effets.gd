@@ -188,7 +188,7 @@ func _draw() -> void:
 					draw_polyline(d["l"], Color(c, 0.6), 4.0)
 					draw_polyline(d["l"], Color.WHITE, 1.0)
 			"halo":
-				c.a *= 1.0 - k
+				c.a *= (1.0 - k) * (0.55 if Jeu.lumiere else 1.0)
 				var r3 := float(d["r"]) * (0.7 + 0.5 * k)
 				draw_texture_rect(preload("res://assets/images/halo.png"), Rect2(p - Vector2(r3, r3), Vector2(r3, r3) * 2.0), false, c)
 			"texte":

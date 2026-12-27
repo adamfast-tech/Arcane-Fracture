@@ -6,6 +6,7 @@ uniform float douleur = 0.0;
 uniform float retour = 0.0;
 uniform float temps = 0.0;
 uniform float lueur = 0.0;
+uniform float cinema = 0.0; // étalonnage : ombres froides, lumières chaudes, hautes lumières adoucies
 uniform float ratio = 1.777;
 uniform vec4 ondes[3]; // centre (0 à 1), âge (0 à 1, négatif : éteinte), force
 uniform vec3 eclair_c : source_color = vec3(1.0);
@@ -42,6 +43,15 @@ void fragment() {
 		c += g * smoothstep(0.45, 1.1, m) * lueur;
 	}
 	c += eclair_c * (eclair * 0.30 + bord * 0.18);
+	if (cinema > 0.0) {
+		vec3 x = c * 1.42;
+		vec3 f = x / (1.0 + max(x - 0.55, vec3(0.0)) * 0.72); // les hautes lumières s'écrasent au lieu de brûler
+		f = mix(f, f * f * (3.0 - 2.0 * f), 0.55);
+		float l = dot(f, vec3(0.3, 0.6, 0.1));
+		f = mix(vec3(l), f, 1.16);
+		f += mix(vec3(-0.006, 0.004, 0.018), vec3(0.035, 0.012, -0.03), smoothstep(0.05, 0.75, l));
+		c = mix(c, f, cinema);
+	}
 	vec2 q = UV - 0.5;
 	float v = smoothstep(0.32, 0.78, length(q * vec2(1.05, 1.0)));
 	c = mix(c, c * vec3(0.25, 0.25, 0.42), v);

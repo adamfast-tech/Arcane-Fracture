@@ -3,7 +3,7 @@ import json, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
-from hd import Scene, Rep, coude, hx, atlas, rot
+from hd import range_image, Scene, Rep, coude, hx, atlas, rot
 
 MATS = {
     'peau': (hx('9c5a58 cf8a76 f0b896 fcd6b4 fff0dc'), {}),
@@ -272,6 +272,6 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(4) as ex:
         im = dict(ex.map(une, [(n, i, k, p) for n, l in A.items() for i, p in enumerate(l) for k in range(8)], chunksize=8))
     pl, pos = atlas({c: (v, W // 2, H - SOL) for c, v in im.items()})
-    pl.save(f'{dst}/heros_hd.png', optimize=True)
+    range_image(pl, f'{dst}/heros_hd.png')
     json.dump({'dirs': 8, 'anims': {n: [0, len(l)] for n, l in A.items()}, 'images': {n: [[pos[(n, i, k)] for k in range(8)] for i in range(len(l))] for n, l in A.items()}}, open(f'{dst}/heros_hd.json', 'w'), separators=(',', ':'))
     print(pl.size)

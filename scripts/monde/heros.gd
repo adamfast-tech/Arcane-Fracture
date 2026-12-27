@@ -41,6 +41,8 @@ var eclair := 0.0
 func _ready() -> void:
 	gestes.heros = self
 	sp = Planche.de("heros")
+	if salle.ecl != null:
+		salle.ecl.acteur(sp, "heros")
 	add_child(sp)
 	sp.montre("repos", 0, 4)
 	esquives = float(max_esquives())

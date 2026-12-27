@@ -36,6 +36,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_lit_args()
 	Jeu.roue = int(_args.get("roue", Jeu.roue))
+	Jeu.lumiere = str(_args.get("lumiere", "0")) == "1"
+	Jeu.coupe = str(_args.get("coupe", ""))
 	Jeu.hd = str(_args.get("hd", "1")) == "1"
 	vue = SubViewportContainer.new()
 	vue.stretch = true
@@ -61,6 +63,7 @@ func _ready() -> void:
 	filtre.shader = load("res://shaders/ecran.gdshader")
 	f.material = filtre
 	filtre.set_shader_parameter("lueur", 0.34 if Jeu.hd else 0.0)
+	filtre.set_shader_parameter("cinema", 1.0 if Jeu.lumiere else 0.0)
 	add_child(f)
 	ath = Ath.new()
 	ath.vers_ecran = vers_ecran

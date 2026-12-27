@@ -28,6 +28,7 @@ var fxl: Effets
 var bas: Node2D
 var monde: Node2D
 var sorts: Sorts
+var ecl: Eclairage = null
 var fond: Sprite2D
 var loupe := 1.0
 var _sombre := 0.0 ## le monde s'assombrit, la magie reste vive
@@ -83,6 +84,10 @@ func _ready() -> void:
 	lueur_img = (load("res://assets/images/sol_%d_lueur.png" % i) as Texture2D).get_image()
 	if lueur_img.is_compressed():
 		lueur_img.decompress()
+	if Jeu.lumiere:
+		ecl = Eclairage.new(self, i, sol.flip_h)
+		for n: Node2D in [ecl.reflets, ecl.fixes, ecl.ombres]:
+			add_child(n)
 	bas = Node2D.new()
 	bas.draw.connect(_dessine_bas)
 	add_child(bas)
@@ -92,6 +97,8 @@ func _ready() -> void:
 	monde = Node2D.new()
 	monde.y_sort_enabled = true
 	add_child(monde)
+	if ecl != null:
+		add_child(ecl.brume)
 	var lum := Node2D.new()
 	lum.material = add
 	lum.draw.connect(_dessine_lum.bind(lum))
@@ -134,6 +141,8 @@ func _prop(nom: String, p: Vector2, r: float = 0.0, miroir: bool = false) -> Spr
 		s.offset.x = -(int(md[0]) - int(md[2]))
 	s.position = p.round()
 	monde.add_child(s)
+	if ecl != null:
+		ecl.decor(s, nom)
 	if r > 0.0:
 		obstacles.append({"p": p, "r": r})
 	match nom:
@@ -673,8 +682,9 @@ func _ambiance(dt: float) -> void:
 	if _sombre_t <= 0.0 or vise_s > _sombre:
 		_sombre = move_toward(_sombre, vise_s, dt * 3.2)
 	var o := 1.0 - 0.62 * _sombre
-	fond.modulate = Color(o, o, minf(1.0, o * 1.18))
-	monde.modulate = Color(1, 1, 1).lerp(Color(0.62, 0.62, 0.78), _sombre)
+	if ecl == null:
+		fond.modulate = Color(o, o, minf(1.0, o * 1.18))
+		monde.modulate = Color(1, 1, 1).lerp(Color(0.62, 0.62, 0.78), _sombre)
 	var ib := 0
 	while ib < _brul.size():
 		_brul[ib]["t"] = float(_brul[ib]["t"]) + dt
@@ -696,6 +706,8 @@ func _ambiance(dt: float) -> void:
 	var c := cam_pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * secousse
 	cam.position = c.round() if not Jeu.hd else (c * 2.0).round() * 0.5
 	cam.zoom = Vector2.ONE * loupe * (2.0 if Jeu.hd else 1.0)
+	if ecl != null:
+		ecl.tick()
 
 
 func taille_vue(v: Vector2) -> void:
@@ -764,7 +776,7 @@ func _dessine_lum(lum: Node2D) -> void:
 	for h in _halos:
 		var r := float(h["r"]) * (1.0 + 0.06 * sin(temps * 2.0 + (h["p"] as Vector2).x))
 		lum.draw_texture_rect(tex, Rect2((h["p"] as Vector2) - Vector2(r, r), Vector2(r, r) * 2.0), false, h["c"])
-	lum.draw_texture_rect(tex, Rect2(heros.position - Vector2(70, 80), Vector2(140, 140)), false, Color(0.34, 0.26, 0.2, 0.42))
+	lum.draw_texture_rect(tex, Rect2(heros.position - Vector2(70, 80), Vector2(140, 140)), false, Color(0.34, 0.26, 0.2, 0.42 if ecl == null else 0.12))
 	for l in _lucioles:
 		var a := 0.5 + 0.5 * sin(float(l["f"]) * 3.0)
 		var c: Color = l["c"]

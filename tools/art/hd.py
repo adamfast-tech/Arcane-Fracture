@@ -10,6 +10,7 @@ from PIL import Image
 SS = 3  # finesse du calcul avant réduction
 LUM = np.array([-0.5, 0.66, 0.56]); LUM = LUM / np.linalg.norm(LUM)
 NOIR = np.array([16, 10, 26], float)
+METAUX = {'acier', 'lame', 'or', 'cristal', 'verre'}
 
 
 def hx(s):
@@ -224,7 +225,19 @@ class Scene:
             ct += pi[a:a + h, b:b + w]; nb2 += p1[a:a + h, b:b + w]
         c = (nb2 > 0) & ~plein
         img[c, :3] = (ct[c] / nb2[c][:, None]) * 0.32 + NOIR * 0.75; img[c, 3] = 255
-        return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+        out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+        out.info['relief'] = self._relief(n, ma, plein, c, ph, w, h)
+        return out
+
+    def _relief(self, n, ma, plein, contour, ph, w, h):
+        """Image de relief : direction de la surface (droite, haut, vers nous) ; alpha : 255 mat, 170 métal ou verre, 85 lumineux."""
+        nat = np.array([85 if o.get('lum') else (170 if (m in METAUX or o.get('met')) else 255) for m, (_, o) in ((k, self.mats[k]) for k in self.noms)])
+        v = np.stack([n[..., 0], n[..., 1] * np.cos(ph) + n[..., 2] * np.sin(ph), n[..., 2] * np.cos(ph) - n[..., 1] * np.sin(ph)], -1)
+        v = np.where(plein[..., None], v, (0, .35, .94)); v /= np.maximum(1e-6, np.linalg.norm(v, axis=-1, keepdims=True))
+        o = np.zeros((h, w, 4), np.uint8)
+        o[..., :3] = np.round((np.round(v * 9) / 9 * .5 + .5) * 255)  # peu de directions différentes : fichier léger
+        o[..., 3] = np.where(plein, nat[np.maximum(ma, 0)], np.where(contour, 255, 0)); o[o[..., 3] == 0] = 0
+        return Image.fromarray(o)
 
     def _tamponne(self, img, M, ox, oy, z, w, h):
         for p, nrm, motif, pal, marge in self.tampons:
@@ -260,12 +273,17 @@ def coude(a, b, l1, l2, vers):
     return a + u * x + n * np.sqrt(max(0, l1 * l1 - x * x)), b
 
 
+def range_image(im, chemin):
+    """Écrit l'image et, à côté, son relief (…_n.png)."""
+    im.info['relief'].save(chemin.replace('.png', '_n.png'), optimize=True); im.info.pop('relief'); im.save(chemin, optimize=True)
+
+
 def atlas(images, larg=2048):
     """Range les images rognées dans une planche. images : clé -> (image, x de l'ancre, y de l'ancre)."""
-    r = []
+    r = []; reliefs = {}
     for cle, (im, ax, ay) in images.items():
         b = im.getbbox() or (0, 0, 1, 1)
-        r.append((b[3] - b[1], cle, im.crop(b), ax - b[0], ay - b[1]))
+        r.append((b[3] - b[1], cle, im.crop(b), ax - b[0], ay - b[1])); reliefs[cle] = im.info['relief'].crop(b)
     r.sort(key=lambda e: (-e[0], str(e[1])))
     x = y = hl = 0; pos = {}; pl = []
     for ht, cle, im, ax, ay in r:
@@ -276,4 +294,8 @@ def atlas(images, larg=2048):
     out = Image.new('RGBA', (larg, y + hl + 1))
     for im, x, y in pl:
         out.paste(im, (x, y))
+    rel = Image.new('RGBA', out.size)
+    for cle, im in reliefs.items():
+        rel.paste(im, tuple(pos[cle][:2]))
+    out.info['relief'] = rel
     return out, pos

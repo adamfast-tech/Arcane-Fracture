@@ -22,6 +22,8 @@ var temps := 0.0
 var tues := 0
 var sorts: Array = ["foudre", "vent"] ## runes équipées sur les deux boutons
 var roue := 2 ## ouverture du grimoire : 1, bouton à part ; 2, deux appuis rapides
+var lumiere := false ## éclairage réaliste : lampes, ombres portées, flaques, brume (avec hd)
+var coupe := "" ## mesure : morceaux de l'éclairage à couper (?coupe=brume+sol+acteurs+reflets+ombres)
 var hd := true ## graphismes deux fois plus fins
 var rng := RandomNumberGenerator.new()
 var profil: Dictionary = {"parties": 0, "victoires": 0, "record": 0.0, "salle_max": 0, "son": true, "musique": true, "roue": 2}

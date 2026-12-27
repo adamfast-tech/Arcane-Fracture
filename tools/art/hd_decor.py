@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
 import creatures, decor, vox
-from hd import Scene, atlas
+from hd import Scene, atlas, range_image
 
 E = 2.0
 
@@ -127,7 +127,7 @@ def rend(n):
     if n.startswith('lumignon'):  # chapeaux : le dessous s'ouvre
         s.p = [(q[0], q[1] + (0, q[3][1] * .25, 0), q[2], q[3] * (1, .74, 1), q[4], q[5]) if q[0] == 'e' and q[3][0] > 9 else q for q in s.p]
     im = s.rendu(w, h, 0, sol=16); b = im.getbbox()
-    im.crop(b).save(f'{sys.argv[1]}/decor_{n}_hd.png', optimize=True)
+    r = im.info['relief'].crop(b); im = im.crop(b); im.info['relief'] = r; range_image(im, f'{sys.argv[1]}/decor_{n}_hd.png')
     return n, [b[2] - b[0], b[3] - b[1], w // 2 - b[0], h - 16 - b[1]]
 
 
@@ -206,7 +206,7 @@ if __name__ == '__main__':
         [x.result() for x in so]
     k = next(iter(im.values())); sl = int(16 * E) + 6
     pl, pos = atlas({c: (v, v.width // 2, v.height - sl) for c, v in im.items()}, 2048)
-    pl.save(f'{dst}/sylvarche_hd.png', optimize=True)
+    range_image(pl, f'{dst}/sylvarche_hd.png')
     json.dump({'dirs': 1, 'anims': {an: [0, len(l)] for an, l in A.items()}, 'images': {an: [[pos[(an, i, 0)]] for i in range(len(l))] for an, l in A.items()}}, open(f'{dst}/sylvarche_hd.json', 'w'), separators=(',', ':'))
     json.dump(meta, open(f'{dst}/decor_hd.json', 'w'))
     print(pl.size, len(meta))

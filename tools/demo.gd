@@ -1,5 +1,5 @@
 extends Control
-## Films de comparaison : -- --salle=3 --demo=roue1|roue2|persos [--hd=1]. De vrais doigts sont simulés (événements
+## Films de comparaison : -- --salle=3 --demo=roue1|roue2|persos|lumiere [--hd=1] [--lumiere=1]. De vrais doigts sont simulés (événements
 ## tactiles), avec leur trace et une légende à l'écran.
 
 var jeu: Node ## Principal
@@ -118,9 +118,32 @@ func _plan_roue2() -> void:
 	_fin = 16.5
 
 
+## Avant / après de l'éclairage : mêmes gestes, avec et sans --lumiere=1.
+func _plan_lumiere() -> void:
+	var s: Salle = jeu.salle
+	Jeu.sorts = ["feu", "vent"]
+	jeu.commandes.visible = false
+	jeu.ath.visible = false
+	jeu.b_pause.visible = false
+	s.loupe = 1.3
+	_joy(0.3, Vector2(1.0, 0.25), 1.0)
+	_joy(1.7, Vector2(-0.9, 0.5), 1.0)
+	_a(2.6, func() -> void:
+		for x: Array in [["dryade", Vector2(-84, -26)], ["champignon", Vector2(-56, 34)], ["champignon", Vector2(62, 30)], ["feu_follet", Vector2(92, -20)], ["pixie", Vector2(30, -58)]]:
+			s.invoque(x[0], s.borne(s.heros.position + (x[1] as Vector2), 10.0), 0.3))
+	_doigt(4.0, "attaque", 1.6)
+	_doigt(6.0, "sort0", 0.09)
+	_doigt(6.35, "sort1", 0.09)
+	_a(9.3, func() -> void: Jeu.sorts = ["givre", "foudre"])
+	_bande(9.4, ["champignon", "dryade", "lapin", "champignon", "champignon"])
+	_doigt(10.9, "sort0", 0.09)
+	_doigt(11.25, "sort1", 0.09)
+	_fin = 14.4
+
+
 func _plan_persos() -> void:
 	var s: Salle = jeu.salle
-	_titre = "4. Graphismes améliorés" if Jeu.hd else "3. Graphismes actuels"
+	_titre = "" if jeu._args.has("muet") else ("4. Graphismes améliorés" if Jeu.hd else "3. Graphismes actuels")
 	s.fige = true
 	jeu.commandes.visible = false
 	jeu.ath.visible = false
@@ -200,7 +223,7 @@ func _defile() -> void:
 
 
 func _draw() -> void:
-	for id: int in _doigts if str(jeu._args["demo"]) != "persos" else {}:
+	for id: int in _doigts if str(jeu._args["demo"]).begins_with("roue") else {}:
 		var d: Dictionary = _doigts[id]
 		var t := float(d["t"])
 		if bool(d["bas"]):

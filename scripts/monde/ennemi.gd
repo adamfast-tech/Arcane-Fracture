@@ -36,6 +36,8 @@ func _ready() -> void:
 	r = float(d["r"])
 	vit_max = float(d["vit"])
 	sp = Planche.de(genre)
+	if salle.ecl != null:
+		salle.ecl.acteur(sp, genre)
 	add_child(sp)
 	_biais = 1.0 if randf() < 0.5 else -1.0
 	_pause = randf_range(0.2, 0.9)

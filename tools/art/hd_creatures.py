@@ -3,7 +3,7 @@ import json, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
-from hd import Scene, Rep, coude, hx, atlas, rot
+from hd import range_image, Scene, Rep, coude, hx, atlas, rot
 
 S = lambda a: float(np.sin(a))
 C = lambda a: float(np.cos(a))
@@ -341,7 +341,7 @@ if __name__ == '__main__':
         for nom, (f, A, w, h, sol, d) in TOUS.items():
             im = dict(ex.map(une, [(nom, an, i, k) for an in A for i in range(len(A[an])) for k in range(d)], chunksize=4))
             pl, pos = atlas({c: (v, w // 2, h - sol) for c, v in im.items()}, 1024 if nom != 'cerf' else 2048)
-            pl.save(f'{dst}/{nom}_hd.png', optimize=True)
+            range_image(pl, f'{dst}/{nom}_hd.png')
             meta[nom] = {'dirs': d, 'anims': {an: [0, len(l)] for an, l in A.items()}, 'images': {an: [[pos[(an, i, k)] for k in range(d)] for i in range(len(l))] for an, l in A.items()}}
             print(nom, pl.size)
     json.dump(meta, open(f'{dst}/creatures_hd.json', 'w'), separators=(',', ':'))
