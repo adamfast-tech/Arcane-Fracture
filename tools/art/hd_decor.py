@@ -186,7 +186,7 @@ def sol_hd(i):
         for q in range(int(rg.integers(1, 5))):
             if yb[j] + q < H:
                 b[yb[j] + q, xb[j]] = a[max(0, yb[j] - 2), xb[j]] * (1.12 - .1 * q)
-    b, l, _ = fractures.peint(b, fractures.trace(i, i == 3), 2, i)
+    b, l, _, _ = fractures.creuse(b, i, i == 3)
     Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).quantize(256, dither=0).save(f'{sys.argv[1]}/sol_{i}_hd.png', optimize=True)
     Image.fromarray(l.astype(np.uint8)).quantize(256).save(f'{sys.argv[1]}/sol_{i}_lueur_hd.png', optimize=True)
     return i

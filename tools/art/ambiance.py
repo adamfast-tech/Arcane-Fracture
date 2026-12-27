@@ -1,8 +1,7 @@
 """Bruit répétable, relief (rouge, vert) et flaques (bleu) des sols, pour l'éclairage réaliste. Usage : python3 ambiance.py <dossier des images>"""
 import sys
 import numpy as np
-from PIL import Image, ImageDraw
-import fractures
+from PIL import Image
 
 D = sys.argv[1]
 
@@ -32,10 +31,7 @@ if __name__ == '__main__':
         v = b[yy, x % 1024] * .75 + terre * .42 - np.clip(d - .95, 0, 1) * 3
         s = np.sort(v.ravel())[int(H * W * .984)]
         m = np.clip((flou(v, 1) - s) / .075 + .5, 0, 1)
-        creux = Image.new('L', (W, H)); trait = ImageDraw.Draw(creux)
-        for q in fractures.trace(i, i == 3)[0]:
-            trait.polygon([tuple(p) for p in q], fill=255)
-        m = m * np.clip(1 - flou(np.array(creux) / 255., 2) * 3, 0, 1)  # pas de flaque au-dessus du vide
+        vide = np.array(Image.open(f'{D}/sol_{i}_lueur.png'))[..., 3] > 217; m = m * np.clip(1 - flou(vide.astype(float), 4) * 7, 0, 1)  # pas de flaque sur les plaques brisées
         g = np.array(Image.open(f'{D}/sol_{i}_hd.png').convert('RGB')) @ (.35, .5, .15) / 255
         pente = [np.clip((np.roll(g, -1, ax) - np.roll(g, 1, ax)) * 3.4, -1, 1) for ax in (1, 0)]
         pente = [q.reshape(H, 2, W, 2).mean((1, 3)) for q in pente]

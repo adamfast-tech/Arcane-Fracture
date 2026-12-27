@@ -242,8 +242,8 @@ def nu(i):
 
 
 def sol(i):
-    img, lum, _ = fractures.peint(nu(i), fractures.trace(i, i == 3), 1, i)
-    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).quantize(128, dither=0).save(f'{sys.argv[1]}/sol_{i}.png')
+    img, lum, _, _ = (v[..., ::2, ::2] if len(v) == 2 else v[::2, ::2] for v in fractures.creuse(np.repeat(np.repeat(nu(i), 2, 0), 2, 1), i, i == 3))
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).quantize(160, dither=0).save(f'{sys.argv[1]}/sol_{i}.png')
     Image.fromarray(lum.astype(np.uint8)).save(f'{sys.argv[1]}/sol_{i}_lueur.png')
     return i
 

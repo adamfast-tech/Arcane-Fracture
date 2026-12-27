@@ -54,6 +54,7 @@ var fracture := {} ## embrasement des fractures : {t, dur}
 var _vue := Vector2(480, 270)
 var _halos: Array[Dictionary] = []
 var _lucioles: Array[Dictionary] = []
+var _braise := 0.0
 var _epines: Array[Dictionary] = []
 var rng: RandomNumberGenerator
 
@@ -79,7 +80,10 @@ func _ready() -> void:
 	lueur.flip_h = sol.flip_h
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	lueur.material = add
+	var coule := ShaderMaterial.new()
+	coule.shader = load("res://shaders/fracture.gdshader")
+	coule.set_shader_parameter("bruit", load("res://assets/images/bruit.png"))
+	lueur.material = coule
 	add_child(lueur)
 	lueur_img = (load("res://assets/images/sol_%d_lueur.png" % i) as Texture2D).get_image()
 	if lueur_img.is_compressed():
@@ -155,6 +159,19 @@ func _prop(nom: String, p: Vector2, r: float = 0.0, miroir: bool = false) -> Spr
 	return s
 
 
+## Braises violettes qui montent des Fractures, plus nombreuses quand elles s'embrasent.
+func _fume(dt: float) -> void:
+	_braise -= dt * (1.0 if fracture.is_empty() else 6.0)
+	if _braise > 0.0:
+		return
+	_braise = 0.16
+	for essai in 12:
+		var p := cam.position + Vector2(randf_range(-240, 240), randf_range(-135, 135))
+		if _dans_faille(p):
+			fxl.eclats(p, 1, [Color("c79aff"), Color("8a44e8"), Color("f0d8ff")], 14, 1.5, -34, -PI / 2, 0.5)
+			return
+
+
 static var _dec: Dictionary = {}
 static func _decor() -> Dictionary:
 	if _dec.is_empty():
@@ -164,6 +181,21 @@ static func _decor() -> Dictionary:
 
 static func bord(p: Vector2) -> float:
 	return pow(pow(absf(p.x - CENTRE.x) / RX, 3.4) + pow(absf(p.y - CENTRE.y) / RY, 3.4), 1.0 / 3.4)
+
+
+## Vrai si un obstacle posé là tomberait dans une Fracture.
+func _pres_faille(p: Vector2) -> bool:
+	for v: Vector2 in [Vector2.ZERO, Vector2(12, 0), Vector2(-12, 0), Vector2(0, 7), Vector2(0, -10)]:
+		if _dans_faille(p + v):
+			return true
+	return false
+
+
+func _dans_faille(p: Vector2) -> bool:
+	var q := Vector2i(p)
+	if fond.flip_h:
+		q.x = int(TAILLE.x) - 1 - q.x
+	return Rect2i(0, 0, 880, 600).has_point(q) and lueur_img.get_pixelv(q).a > 0.85
 
 
 func _plante(boss_ici: bool) -> void:
@@ -201,7 +233,7 @@ func _plante(boss_ici: bool) -> void:
 		var p := CENTRE + Vector2(rng.randf_range(-RX, RX), rng.randf_range(-RY, RY)) * 0.9
 		if bord(p) > 0.88 or (boss_ici and absf(p.x - CENTRE.x) < 170.0):
 			continue
-		var ok := true
+		var ok := not _pres_faille(p)
 		for q in reserve:
 			if (q - p).length() < 58.0:
 				ok = false
@@ -524,8 +556,7 @@ func _fracture(dt: float) -> void:
 
 func _sur_fracture(p: Vector2, r: int) -> bool:
 	for v: Vector2i in [Vector2i.ZERO, Vector2i(r, 0), Vector2i(-r, 0), Vector2i(0, r), Vector2i(0, -r)]:
-		var q := Vector2i(p) + v
-		if Rect2i(0, 0, 880, 600).has_point(q) and lueur_img.get_pixelv(q).a > 0.85:
+		if _dans_faille(p + Vector2(v)):
 			return true
 	return false
 
@@ -676,6 +707,7 @@ func _ambiance(dt: float) -> void:
 		var d := float(fracture["dur"])
 		k = 2.6 if t > d else 0.7 + 1.1 * absf(sin(t * 11.0)) * (t / d)
 	lueur.modulate = Color(k, k, k, minf(1.0, k + 0.1))
+	_fume(dt)
 	_sombre_t -= dt
 	var g := heros.gestes
 	var vise_s := maxf(0.42 if g.ouverte else 0.0, 0.18 * g.palier() if g.charge() else 0.0)
