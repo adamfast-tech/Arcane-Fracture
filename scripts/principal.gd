@@ -44,6 +44,8 @@ func _ready() -> void:
 		Jeu.profil["contact"] = clampi(int(_args["contact"]), 1, 4)
 	if _args.has("morceau"):
 		Jeu.profil["morceau"] = clampi(int(_args["morceau"]), 0, 3)
+	if _args.has("eclair"):
+		Jeu.profil["eclair"] = clampi(int(_args["eclair"]), 0, 3)
 	if _args.has("sansmusique"):
 		Jeu.profil["vol_musique"] = 0.0
 	Jeu.hd = str(_args.get("hd", "1")) == "1"

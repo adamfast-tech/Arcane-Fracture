@@ -79,6 +79,8 @@ Fleurs-sèves, puis 5 s de vulnérabilité (+50 %) ; (3) les Fractures lumineuse
   soulevées ou glissées, vues de biais, avec leur tranche de terre et de roche ; l'énergie violette coule au fond
   (`shaders/fracture.gdshader`). Peu de branches, sinon on croit voir des lianes. L'opacité de `sol_3_lueur.png` est aussi la
   zone qui blesse chez le boss (environ 7 000 pixels). Refaire ensuite `ambiance.py`. Portraits, icônes et une partie des sons : repris d'Arcane Surge.
+- Éclairs : trois styles à l'essai dans `scripts/monde/foudre.gd` (`?eclair=1` orage, `2` plasma, `3` lame ; `0`, par défaut, l'ancien trait).
+  Comparaison : `--salle=2 --graine=5 --demo=eclairs --eclair=N`.
 - Musiques originales écrites par code (`tools/son/musique.py`), jouées avec la banque FluidR3 GM (Frank Wen, licence MIT) : titre,
   boss, et trois combats (`combat_1` guitares, `combat_2` électronique, `combat_3` tambours), chacun avec sa version calme
   (`calme_N`, même tempo) dès que la salle est vidée. Playlist de base : le morceau change à l'entrée d'une salle s'il a duré

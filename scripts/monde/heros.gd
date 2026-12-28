@@ -483,7 +483,7 @@ func _fente(dt: float) -> void:
 		var d0: Vector2 = _echo.get("fd", position)
 		_echo.erase("fd")
 		salle.fxl.trait_(d0 - Vector2(0, 10), position - Vector2(0, 10), Color("ffe25a"), 0.25, 6.0 + 3.0 * _niv)
-		if _niv > 0:
+		if _niv > 0 or int(Jeu.profil["eclair"]) > 0:
 			salle.fxl.foudre([d0 - Vector2(0, 10), position - Vector2(0, 10)], Color("ffe25a"), 0.28)
 		if _niv == 2: # la foudre retombe sur le sillage
 			for i in 5:

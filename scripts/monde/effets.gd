@@ -5,6 +5,7 @@ extends Node2D
 
 var _p: Array[Dictionary] = []
 var police: FontFile
+var jumeau: Effets ## l'autre couche (normale pour l'additive)
 const MAX := 900
 
 
@@ -63,7 +64,16 @@ func trait_(a: Vector2, b: Vector2, c: Color, dur: float = 0.22, ep: float = 7.0
 	_ajoute({"k": "trait", "p": a, "b": b, "c": c, "dur": dur, "ep": ep})
 
 
-func foudre(pts: Array, c: Color, dur: float = 0.22) -> void:
+## ciel : l'éclair tombe du ciel sur le dernier point.
+func foudre(pts: Array, c: Color, dur: float = 0.22, ciel: bool = false) -> void:
+	var st := int(Jeu.profil["eclair"])
+	if st > 0:
+		for i in (1 if ciel else pts.size() - 1):
+			var f := Foudre.new(st, pts[i] if not ciel else (pts[-1] as Vector2) + Vector2(randf_range(-46, 46), -270), pts[-1] if ciel else pts[i + 1], c, ciel)
+			_ajoute({"k": "eclair", "p": f.b, "o": f, "c": c, "dur": f.dur})
+			if st == 3 and jumeau != null:
+				jumeau._ajoute({"k": "eclair", "p": f.b, "o": f, "c": c, "dur": f.dur})
+		return
 	var l := PackedVector2Array()
 	for i in pts.size() - 1:
 		var u: Vector2 = pts[i]
@@ -187,6 +197,8 @@ func _draw() -> void:
 				if fmod(float(d["t"]), 0.07) < 0.05:
 					draw_polyline(d["l"], Color(c, 0.6), 4.0)
 					draw_polyline(d["l"], Color.WHITE, 1.0)
+			"eclair":
+				(d["o"] as Foudre).trace(self, float(d["t"]), material != null)
 			"halo":
 				c.a *= (1.0 - k) * (0.55 if Jeu.lumiere else 1.0)
 				var r3 := float(d["r"]) * (0.7 + 0.5 * k)

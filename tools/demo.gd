@@ -143,6 +143,36 @@ func _plan_combat() -> void:
 	_fin = 46.0
 
 
+## Tous les éclairs du jeu, un par un (--eclair=0..3 pour comparer les styles).
+func _plan_eclairs() -> void:
+	var s: Salle = jeu.salle
+	jeu.commandes.visible = false
+	jeu.ath.visible = false
+	jeu.b_pause.visible = false
+	s.loupe = 1.25
+	Jeu.echos["tranche_orage"] = 1
+	var pose := func(l: Array) -> void:
+		for x: Array in l:
+			s.invoque(x[0], s.borne(s.heros.position + (x[1] as Vector2), 10.0), 0.05)
+	_a(0.1, func() -> void: pose.call([["champignon", Vector2(-92, -34)], ["dryade", Vector2(-78, 44)], ["champignon", Vector2(96, -30)], ["lapin", Vector2(84, 46)], ["champignon", Vector2(6, -78)]]))
+	for i in 90: # des cibles qui ne bougent pas
+		_a(0.5 + i * 0.1, func() -> void:
+			for e in s.ennemis:
+				if not e.has_meta("ici"):
+					e.set_meta("ici", e.position)
+					e.pv = 900.0
+				e.position = e.get_meta("ici")
+				e._pause = 9.0
+				e._etat("sonne"))
+	_a(1.0, func() -> void: s.sorts.colonne(s.heros.position + Vector2(96, -30), 5.0))
+	_a(1.7, func() -> void: s.sorts.colonne(s.heros.position + Vector2(-78, 44), 5.0))
+	_a(2.4, func() -> void: s.heros._orage(s.heros.position))
+	_a(3.1, func() -> void: s.heros._orage(s.heros.position))
+	_doigt(3.8, "sort0", 0.09)
+	_doigt(4.15, "sort1", 0.09)
+	_fin = float(jeu._args.get("fin", 7.2))
+
+
 ## Embrasement des Fractures dans la salle du boss (--salle=6).
 func _plan_fractures() -> void:
 	jeu.commandes.visible = false

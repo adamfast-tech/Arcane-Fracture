@@ -221,8 +221,9 @@ func _colonne(d: Dictionary, _dt: float, debut: bool) -> void:
 	if debut:
 		var p: Vector2 = d["p"]
 		var pts: Array = [p + Vector2(randf_range(-16, 16), -190), p + Vector2(randf_range(-14, 14), -110), p + Vector2(randf_range(-8, 8), -50), p]
-		salle.fxl.foudre(pts, Color("ffe25a"), 0.26)
-		salle.fxl.foudre([pts[1], p + Vector2(randf_range(-40, 40), -40)], Color("c8b0ff"), 0.18)
+		salle.fxl.foudre(pts, Color("ffe25a"), 0.26, true)
+		if int(Jeu.profil["eclair"]) == 0:
+			salle.fxl.foudre([pts[1], p + Vector2(randf_range(-40, 40), -40)], Color("c8b0ff"), 0.18)
 		salle.fxl.halo(p, 60, Color(1.0, 0.9, 0.4), 0.28)
 		salle.fxl.etoile(p, 34, Color("fffbd0"), 0.2)
 		salle.fxl.anneau(p, 4, float(d["r"]) * 1.5, Color("ffe25a"), 0.3, 6)
@@ -326,6 +327,9 @@ func _oeil(d: Dictionary, dt: float, debut: bool) -> void:
 	for s in salle.tirs:
 		if not bool(s["ami"]) and (s["p"] as Vector2).distance_to(p) < 92.0:
 			s["t"] = 99.0
+	if int(Jeu.profil["eclair"]) > 0 and fmod(float(d["t"]), 0.09) < dt: # des arcs courent sur l'anneau
+		var a := float(d["t"]) * 7.0 + 2.1 * (randi() % 3)
+		salle.fxl.foudre([p + Vector2(cos(a), sin(a) * 0.62) * 92.0 - Vector2(0, 10), p + Vector2(cos(a + 0.75), sin(a + 0.75) * 0.62) * 92.0 - Vector2(0, 18)], Color("ffe25a"))
 	if _bat(d, 0.2):
 		var viv: Array = salle.ennemis.filter(func(x: Ennemi) -> bool: return x.pv > 0.0 and x.position.distance_to(p) < 125.0)
 		if not viv.is_empty():
@@ -533,7 +537,7 @@ func _draw() -> void:
 					var a := -t * (3.4 - 0.2 * i) + i * 1.1
 					draw_arc(Vector2.ZERO, 92.0 - 3.0 * i, a, a + 2.7, 30, Color(Color("7af0c0") if i % 2 else Color("ffe25a"), 0.34 * fin), 4.5)
 				draw_set_transform(Vector2.ZERO)
-				for j in 3:
+				for j in (3 if int(Jeu.profil["eclair"]) == 0 else 0):
 					var a2 := t * 7.0 + j * 2.1
 					var u := p + Vector2(cos(a2), sin(a2) * 0.62) * 92.0 - Vector2(0, 10)
 					var w := p + Vector2(cos(a2 + 0.7), sin(a2 + 0.7) * 0.62) * 92.0 - Vector2(0, 16)
