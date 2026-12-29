@@ -27,7 +27,7 @@ var lumiere := false ## éclairage réaliste dans la salle en cours : lampes, om
 var coupe := "" ## mesure : morceaux de l'éclairage à couper (?coupe=brume+sol+acteurs+reflets+ombres)
 var hd := true ## graphismes deux fois plus fins
 var rng := RandomNumberGenerator.new()
-var profil: Dictionary = {"parties": 0, "victoires": 0, "record": 0.0, "salle_max": 0, "vol": 1.0, "vol_musique": 0.8, "vol_sons": 1.0, "contact": 1, "morceau": 0, "eclair": 0, "roue": 2, "eclairage": true}
+var profil: Dictionary = {"parties": 0, "victoires": 0, "record": 0.0, "salle_max": 0, "vol": 1.0, "vol_musique": 0.8, "vol_sons": 1.0, "contact": 1, "morceau": 0, "roue": 2, "eclairage": true}
 
 
 func _ready() -> void:

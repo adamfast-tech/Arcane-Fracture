@@ -143,7 +143,7 @@ func _plan_combat() -> void:
 	_fin = 46.0
 
 
-## Tous les éclairs du jeu, un par un (--eclair=0..3 pour comparer les styles).
+## Tous les éclairs du jeu, un par un.
 func _plan_eclairs() -> void:
 	var s: Salle = jeu.salle
 	jeu.commandes.visible = false
@@ -170,7 +170,13 @@ func _plan_eclairs() -> void:
 	_a(3.1, func() -> void: s.heros._orage(s.heros.position))
 	_doigt(3.8, "sort0", 0.09)
 	_doigt(4.15, "sort1", 0.09)
-	_fin = float(jeu._args.get("fin", 7.2))
+	for f: Array in [[7.8, "feu"], [10.2, "givre"]]: # Nova de plasma, puis Prison de cristal
+		_a(f[0], func() -> void:
+			s.sorts.derniere = ""
+			s.sorts.rune_lancee(f[1], 2)
+			s.sorts.rune_lancee("foudre", 2))
+	_doigt(12.6, "sort0", 1.2)
+	_fin = float(jeu._args.get("fin", 14.8))
 
 
 ## Embrasement des Fractures dans la salle du boss (--salle=6).

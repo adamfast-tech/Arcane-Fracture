@@ -117,7 +117,7 @@ func tick() -> void:
 			var c: Color = d["c"]
 			_lampe(l, (d["p"] as Vector2) + Vector2(0, 8), 16.0, float(d["r"]) * 1.7, c, 1.35 * c.a * (1.0 - float(d["t"]) / float(d["dur"])))
 	for d in salle.fxl._p:
-		if str(d["k"]) == "eclair":
+		if str(d["k"]) == "foudre":
 			var o: Foudre = d["o"]
 			_lampe(l, o.b + Vector2(0, 6 if o.ciel else 16), 40.0, 230.0 if o.ciel else 110.0, o.c.lerp(Color(0.8, 0.78, 1.0), 0.5), (1.25 if o.ciel else 0.6) * o.force(float(d["t"])))
 	for d in salle.sorts.z:

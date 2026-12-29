@@ -220,11 +220,8 @@ func _pic(d: Dictionary, _dt: float, debut: bool) -> void:
 func _colonne(d: Dictionary, _dt: float, debut: bool) -> void:
 	if debut:
 		var p: Vector2 = d["p"]
-		var pts: Array = [p + Vector2(randf_range(-16, 16), -190), p + Vector2(randf_range(-14, 14), -110), p + Vector2(randf_range(-8, 8), -50), p]
-		salle.fxl.foudre(pts, Color("ffe25a"), 0.26, true)
-		if int(Jeu.profil["eclair"]) == 0:
-			salle.fxl.foudre([pts[1], p + Vector2(randf_range(-40, 40), -40)], Color("c8b0ff"), 0.18)
-		salle.fxl.halo(p, 60, Color(1.0, 0.9, 0.4), 0.28)
+		salle.fxl.foudre([p], Color("ffe25a"), true)
+		salle.fxl.halo(p, 46, Color(1.0, 0.85, 0.35, 0.7), 0.24)
 		salle.fxl.etoile(p, 34, Color("fffbd0"), 0.2)
 		salle.fxl.anneau(p, 4, float(d["r"]) * 1.5, Color("ffe25a"), 0.3, 6)
 		salle.fx.eclats(p, 7, [Color("fffbd0"), Color("ffe25a")], 150, 0.4, 200)
@@ -279,10 +276,14 @@ func _vapeur(d: Dictionary, _dt: float, debut: bool) -> void:
 				e.givre = maxf(e.givre, 0.6)
 
 
-func _plasma(d: Dictionary, _dt: float, debut: bool) -> void:
+func _plasma(d: Dictionary, dt: float, debut: bool) -> void:
 	var p: Vector2 = d["p"]
 	if debut:
 		Son.joue("arcane_cast", -3.0, 1.4)
+	if float(d["t"]) < 0.42 and fmod(float(d["t"]), 0.05) < dt: # la boule se charge : des étincelles s'en échappent
+		var r := 6.0 + 34.0 * float(d["t"]) / 0.45
+		var u := Vector2.from_angle(randf() * TAU)
+		salle.fxl.foudre([p - Vector2(0, 26) + u * r * 0.5, p - Vector2(0, 26) + u.rotated(randf_range(-0.5, 0.5)) * r * 1.9], Color("ffe25a"), false, 0.16)
 	if float(d["t"]) > 0.42 and not d.has("boum"):
 		d["boum"] = true
 		d["tic"] = 0.0
@@ -298,7 +299,7 @@ func _plasma(d: Dictionary, _dt: float, debut: bool) -> void:
 		if not viv.is_empty() and randf() < 0.7:
 			cible = (viv[randi() % viv.size()] as Ennemi).position
 		colonne(cible, 13.0 * float(d["f"]), 26.0)
-		salle.fxl.foudre([p - Vector2(0, 14), cible - Vector2(0, 8)], Color("ff8ac0"), 0.2)
+		salle.fxl.foudre([p - Vector2(0, 14), cible - Vector2(0, 8)], Color("ff8ac0"))
 		salle.fx.eclats(cible, 8, [Color("ff9a4a"), Color("ffe08a")], 130, 0.5, 60)
 
 
@@ -327,7 +328,7 @@ func _oeil(d: Dictionary, dt: float, debut: bool) -> void:
 	for s in salle.tirs:
 		if not bool(s["ami"]) and (s["p"] as Vector2).distance_to(p) < 92.0:
 			s["t"] = 99.0
-	if int(Jeu.profil["eclair"]) > 0 and fmod(float(d["t"]), 0.09) < dt: # des arcs courent sur l'anneau
+	if fmod(float(d["t"]), 0.09) < dt: # des arcs courent sur l'anneau
 		var a := float(d["t"]) * 7.0 + 2.1 * (randi() % 3)
 		salle.fxl.foudre([p + Vector2(cos(a), sin(a) * 0.62) * 92.0 - Vector2(0, 10), p + Vector2(cos(a + 0.75), sin(a + 0.75) * 0.62) * 92.0 - Vector2(0, 18)], Color("ffe25a"))
 	if _bat(d, 0.2):
@@ -353,7 +354,7 @@ func _prison(d: Dictionary, dt: float, debut: bool) -> void:
 			e.givre = maxf(e.givre, 0.8)
 	if float(d["t"]) > 0.35 and float(d["t"]) < 1.1 and _bat(d, 0.13):
 		var a := randf() * TAU
-		salle.fxl.foudre([p + Vector2(cos(a), sin(a) * 0.7) * 44.0 - Vector2(0, 28), p + Vector2(randf_range(-14, 14), -randf() * 20.0), p - Vector2(cos(a), sin(a) * 0.7) * 44.0 - Vector2(0, 28)], Color("b8e0ff"), 0.14)
+		salle.fxl.foudre([p + Vector2(cos(a), sin(a) * 0.7) * 44.0 - Vector2(0, 28), p + Vector2(randf_range(-14, 14), -randf() * 20.0), p - Vector2(cos(a), sin(a) * 0.7) * 44.0 - Vector2(0, 28)], Color("b8e0ff"))
 		salle.zone(p, 46.0, 6.0 * float(d["f"]), 0, {"echo": true, "doux": true, "c": Color("ffe25a")})
 	if float(d["t"]) > 1.12 and not d.has("boum"):
 		d["boum"] = true
@@ -515,9 +516,6 @@ func _draw() -> void:
 					draw_texture_rect(tex, Rect2(c - Vector2(r, r) * 2.4, Vector2(r, r) * 4.8), false, Color(1.0, 0.4, 0.6, 0.9))
 					draw_circle(c, r * 0.62, Color("ff9ac8"))
 					draw_circle(c, r * 0.4, Color.WHITE)
-					for j in 5:
-						var a := randf() * TAU
-						draw_polyline(PackedVector2Array([c + Vector2.from_angle(a) * r * 0.5, c + Vector2.from_angle(a + 0.3) * r * 0.9, c + Vector2.from_angle(a - 0.1) * r * 1.5]), Color("ffe25a"), 1.5)
 			"blizzard":
 				for i in 64:
 					var g := float(i) * 2.39996
@@ -537,8 +535,3 @@ func _draw() -> void:
 					var a := -t * (3.4 - 0.2 * i) + i * 1.1
 					draw_arc(Vector2.ZERO, 92.0 - 3.0 * i, a, a + 2.7, 30, Color(Color("7af0c0") if i % 2 else Color("ffe25a"), 0.34 * fin), 4.5)
 				draw_set_transform(Vector2.ZERO)
-				for j in (3 if int(Jeu.profil["eclair"]) == 0 else 0):
-					var a2 := t * 7.0 + j * 2.1
-					var u := p + Vector2(cos(a2), sin(a2) * 0.62) * 92.0 - Vector2(0, 10)
-					var w := p + Vector2(cos(a2 + 0.7), sin(a2 + 0.7) * 0.62) * 92.0 - Vector2(0, 16)
-					draw_polyline(PackedVector2Array([u, u.lerp(w, 0.35) + Vector2(randf_range(-7, 7), randf_range(-7, 7)), u.lerp(w, 0.7) + Vector2(randf_range(-7, 7), randf_range(-7, 7)), w]), Color(1.0, 0.96, 0.7, fin), 1.5)

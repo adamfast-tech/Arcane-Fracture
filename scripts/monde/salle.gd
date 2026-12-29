@@ -113,7 +113,6 @@ func _ready() -> void:
 	add_child(fxl)
 	add_child(sorts)
 	fx = Effets.new()
-	fxl.jumeau = fx
 	fx.police = load("res://assets/polices/Jersey10-Regular.ttf")
 	fx.police.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	add_child(fx)
