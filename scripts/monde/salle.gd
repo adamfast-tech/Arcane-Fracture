@@ -595,7 +595,7 @@ func meurt(e: Ennemi) -> void:
 		ralentit(0.5)
 
 
-## Secousse de k pixels. Avec un axe, l'image part d'abord dans le sens du coup. Une secousse plus faible que celle en cours est ignorée.
+## Secousse de k pixels. Avec un axe, la caméra part d'abord dans le sens du coup. Une secousse plus faible que celle en cours est ignorée.
 func tremble(k: float, axe: Vector2 = Vector2.ZERO) -> void:
 	if k < force_secousse():
 		return
