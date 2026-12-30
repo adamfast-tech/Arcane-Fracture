@@ -48,8 +48,12 @@ var fige := false ## dialogue, choix : le monde s'arrête, les effets continuent
 var temps := 0.0
 var arret := 0.0 ## arrêt sur image
 var lent := 0.0 ## ralenti (temps réel restant)
-var secousse := 0.0
+var secousse := 0.0 ## ce qu'il en reste, en pixels ; voir force_secousse()
+var _crete := 1.0 ## force au départ de la secousse en cours
+var _axe := Vector2.ZERO ## sens du coup qui l'a lancée ; nul : dans tous les sens
+var _sec_t := 0.0 ## heure du coup
 var cam_pos := CENTRE
+var cam_vue := CENTRE ## cam_pos avec la secousse, avant l'arrondi au pixel
 var fracture := {} ## embrasement des fractures : {t, dur}
 var _vue := Vector2(480, 270)
 var _halos: Array[Dictionary] = []
@@ -591,8 +595,31 @@ func meurt(e: Ennemi) -> void:
 		ralentit(0.5)
 
 
-func tremble(k: float) -> void:
-	secousse = maxf(secousse, k)
+## Secousse de k pixels. Avec un axe, l'image part d'abord dans le sens du coup. Une secousse plus faible que celle en cours est ignorée.
+func tremble(k: float, axe: Vector2 = Vector2.ZERO) -> void:
+	if k < force_secousse():
+		return
+	secousse = k
+	_crete = maxf(k, 0.01)
+	_axe = axe.normalized()
+	if _axe != Vector2.ZERO:
+		_sec_t = temps
+
+
+## La force suit le carré de ce qui reste : pleine au contact, puis elle s'éteint en douceur au lieu de s'arrêter net.
+func force_secousse() -> float:
+	return secousse * secousse / _crete
+
+
+## Décalage de la caméra : des ondes et non un tirage à chaque image, donc le même mouvement à 60 et à 120 images par seconde.
+func _decalage() -> Vector2:
+	var f := force_secousse()
+	if f <= 0.0:
+		return Vector2.ZERO
+	var u := (temps - _sec_t) * TAU
+	var a := 0.65 * cos(u * 13.0) + 0.35 * cos(u * 23.0)
+	var b := 0.65 * sin(u * 11.0) + 0.35 * sin(u * 19.0)
+	return (_axe * a + _axe.orthogonal() * b * 0.4 if _axe != Vector2.ZERO else Vector2(a, b)) * f
 
 
 func assombrit(k: float, dur: float) -> void:
@@ -734,9 +761,9 @@ func _ambiance(dt: float) -> void:
 	cam_pos = cam_pos.lerp(but, 1.0 - exp(-dt * 6.0))
 	var m := _vue * 0.5
 	cam_pos = Vector2(clampf(cam_pos.x, m.x, TAILLE.x - m.x) if m.x * 2 < TAILLE.x else CENTRE.x, clampf(cam_pos.y, m.y, TAILLE.y - m.y))
-	secousse = maxf(0.0, secousse - dt * 16.0)
-	var c := cam_pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * secousse
-	cam.position = c.round() if not Jeu.hd else (c * 2.0).round() * 0.5
+	cam_vue = cam_pos + _decalage()
+	secousse = maxf(0.0, secousse - dt * 10.7)
+	cam.position = cam_vue.round() if not Jeu.hd else (cam_vue * 2.0).round() * 0.5
 	cam.zoom = Vector2.ONE * loupe * (2.0 if Jeu.hd else 1.0)
 	if ecl != null:
 		ecl.tick()

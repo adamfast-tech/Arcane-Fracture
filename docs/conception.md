@@ -72,6 +72,9 @@ Fleurs-sèves, puis 5 s de vulnérabilité (+50 %) ; (3) les Fractures lumineuse
 - Éclairage réaliste, en option dans les Paramètres (actif de base ; `?lumiere=0` le coupe, `?ips=1` affiche les images par seconde) : relief des images (`…_n.png`), huit lampes au plus (sorts,
   tirs, champignons, runes), ombres portées, flaques avec reflets, brume et rayons (`scripts/monde/eclairage.gd`, `shaders/`).
   `?coupe=brume+sol+acteurs+reflets+ombres` coupe des morceaux pour mesurer leur coût. Bruit et flaques : `tools/art/ambiance.py`.
+- Impacts : secousse dans le sens du coup, au carré de ce qui reste, la même à 60 et à 120 images par seconde (`tremble()`, `salle.gd`).
+  Arrêt sur image à 60 i/s : 50 ms coup simple, 67 ms critique, 83 ms coup lourd, 100 ms critique lourd. L'épée seule arrête l'image sur
+  un critique, pas les Échos : sinon le jeu paraît ramer. Hauteur des sons de contact : ±8 %.
 - Équilibrage dans `data/ennemis.json`, `data/echos.json`, et `COUPS` dans `heros.gd`.
 - **Images** : l'Épéiste et Morvaen sortent du modèle en volume d'Arcane Surge (`tools/art/heros_atlas.gd`, à lancer
   dans ce dépôt-là, avec `W = 60` et `H = 56` dans `hero_model.gd`). Créatures, décor et sols : sculptés en Python

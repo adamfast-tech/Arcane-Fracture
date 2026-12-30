@@ -516,7 +516,7 @@ func _process(dt: float) -> void:
 		salle.tick(dt)
 	if en_jeu and salle.finie and Jeu.genre != "boss":
 		Son.musique("calme")
-	vue.position = Vector2(-DEBORD, -DEBORD) + ((salle.cam.position - salle.cam_pos) * ZOOM if salle.secousse <= 0.0 else Vector2.ZERO).clamp(Vector2(-DEBORD, -DEBORD), Vector2(DEBORD, DEBORD))
+	vue.position = Vector2(-DEBORD, -DEBORD) + ((salle.cam.position - salle.cam_vue) * ZOOM).clamp(Vector2(-DEBORD, -DEBORD), Vector2(DEBORD, DEBORD))
 	if Jeu.pv < _pv_avant:
 		_douleur = 1.0
 	_pv_avant = Jeu.pv

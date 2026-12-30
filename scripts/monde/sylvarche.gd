@@ -252,4 +252,5 @@ func fini() -> void:
 	sp.mat.set_shader_parameter("bord", Color("ffe9a0"))
 	var tw := create_tween()
 	tw.tween_method(sp.dissout, 0.0, 1.0, 2.4)
+	tw.parallel().tween_method(_blanchit, eclair, 0.0, 0.3)
 	tw.tween_callback(queue_free)

@@ -365,7 +365,7 @@ func _tranche(p: Vector2, s: Vector2, i: int, double: bool) -> void:
 		n += 1
 	if n > 0 and not double:
 		salle.fige_un_peu(0.035 if i < 2 else 0.075)
-		salle.tremble(1.2 if i < 2 else 3.5)
+		salle.tremble(1.2 if i < 2 else 3.5, s)
 		_critique_sur = false
 		_repos_lame = 0.0
 		_coups_total += 1
@@ -456,6 +456,10 @@ func frappe(e: Ennemi, deg: float, d: Vector2, recul: float, o: Dictionary = {})
 			salle.fxl.braise(p, (d if d != Vector2.ZERO else Vector2.UP).rotated(randf_range(-0.8, 0.8)) * randf_range(90, 210), Color("ffd8a0"), 0.35)
 	if crit:
 		Son.coup("coup_crit", -1.5)
+		if direct and o.has("coup"): # l'épée seule : un arrêt à chaque petit dégât ferait ramer le jeu
+			var lourd := int(o["coup"]) >= 2
+			salle.fige_un_peu(0.095 if lourd else 0.06)
+			salle.tremble(4.5 if lourd else 2.2, d)
 	elif int(o.get("coup", 0)) >= 2:
 		Son.coup("coup_lourd", -2.5)
 	elif o.has("coup"):
@@ -478,7 +482,7 @@ func _fente(dt: float) -> void:
 			_touches[e] = true
 			frappe(e, deg, sens, 150.0, {"coup": 3})
 			salle.fige_un_peu(0.05)
-			salle.tremble(3.0)
+			salle.tremble(3.0, sens)
 	if t > dur:
 		var d0: Vector2 = _echo.get("fd", position)
 		_echo.erase("fd")
@@ -583,7 +587,7 @@ func recoit(deg: float, de: Vector2) -> bool:
 			Son.joue("parfait", -2.0)
 		return false
 	eclair = 1.0
-	salle.tremble(5.0)
+	salle.tremble(5.0, position - de)
 	salle.fige_un_peu(0.07)
 	inv = 0.75
 	if bouclier > 0.0:

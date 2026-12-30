@@ -51,13 +51,13 @@ func joue(nom: String, db: float = -6.0, ton: float = 1.0, jeu: float = 0.06) ->
 	_i = (_i + 1) % VOIX
 	p.stream = _flux[nom]
 	p.volume_db = db + MARGE + _vol("sons")
-	p.pitch_scale = maxf(0.1, ton + randf_range(-jeu, jeu))
+	p.pitch_scale = maxf(0.1, ton * (1.0 + randf_range(-jeu, jeu)))
 	p.play()
 
 
 ## Joue une variante d'une famille (coup_0, coup_1…), jamais deux fois la même de suite, avec un peu de hasard dans la force
 ## et la hauteur : deux coups ne sonnent jamais pareil.
-func varie(famille: String, n: int, db: float = -6.0, ton: float = 1.0, jeu: float = 0.07) -> void:
+func varie(famille: String, n: int, db: float = -6.0, ton: float = 1.0, jeu: float = 0.08) -> void:
 	var t := Time.get_ticks_msec()
 	if t - int(_dernier.get(famille, -999)) < 45:
 		return

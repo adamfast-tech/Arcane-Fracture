@@ -83,7 +83,7 @@ func _etat(e: String) -> void:
 ## Brûlure, saignement, givre, éclat blanc. Faux si l'ennemi en meurt.
 func _effets(dt: float) -> bool:
 	eclair = maxf(0.0, eclair - dt * 8.0)
-	sp.eclair(eclair * (0.28 if self == salle.boss else (0.55 if genre == "cerf" else 1.0)))
+	_blanchit(eclair)
 	givre = maxf(0.0, givre - dt)
 	feu = maxf(0.0, feu - dt)
 	sang = maxf(0.0, sang - dt)
@@ -262,6 +262,11 @@ func _soin() -> void:
 			Son.joue("soin_cast", -14.0)
 
 
+## Éclat blanc du coup reçu, adouci sur les grands corps.
+func _blanchit(k: float) -> void:
+	sp.eclair(k * (0.28 if genre == "sylvarche" else (0.55 if genre == "cerf" else 1.0)))
+
+
 ## Encaisse un coup ; renvoie les dégâts réels.
 func subit(deg: float, dr: Vector2, recul: float) -> float:
 	pv -= deg
@@ -293,4 +298,5 @@ func fini() -> void:
 	salle.fx.eclats(position - Vector2(0, 10), 14, [Color(str(d["sang"])), Salle.VIOLET, Color.WHITE], 120, 0.6, 60)
 	var tw := create_tween()
 	tw.tween_method(sp.dissout, 0.0, 1.0, 0.45)
+	tw.parallel().tween_method(_blanchit, eclair, 0.0, 0.125) # tick() ne passe plus : sans cela l'éclat reste comme il était
 	tw.tween_callback(queue_free)
