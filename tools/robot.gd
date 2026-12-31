@@ -22,6 +22,14 @@ var _au_village := false
 var _pos := Vector2.ZERO
 
 
+## Accepte les mêmes états de départ que les photos : --fils, --batit, --vus, --compteurs…
+func _ready() -> void:
+	var c: Node = load("res://tools/capture.gd").new()
+	c.jeu = jeu
+	c.prepare()
+	c.free()
+
+
 func _process(dt: float) -> void:
 	_t += dt
 	if _fini:

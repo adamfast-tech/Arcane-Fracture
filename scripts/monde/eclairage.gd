@@ -189,7 +189,7 @@ func _silhouette(o: Node2D, s: Sprite2D, p: Vector2, u: Vector2, a: float) -> vo
 	var reg := s.region_rect if s.region_enabled else Rect2(Vector2.ZERO, s.texture.get_size())
 	var d := Rect2(s.offset * k, reg.size * k)
 	if s.flip_h:
-		reg = Rect2(reg.position.x + reg.size.x, reg.position.y, -reg.size.x, reg.size.y)
+		reg.size.x = -reg.size.x # Godot retourne l'image sans déplacer l'origine
 	o.draw_texture_rect_region(s.texture, d, reg, Color(0, 0, 0.02, a))
 
 
@@ -256,6 +256,6 @@ func _dessine_reflets() -> void:
 		var reg := s.region_rect if s.region_enabled else Rect2(Vector2.ZERO, s.texture.get_size())
 		var d := Rect2(s.offset * k, reg.size * k)
 		if s.flip_h:
-			reg = Rect2(reg.position.x + reg.size.x, reg.position.y, -reg.size.x, reg.size.y)
+			reg.size.x = -reg.size.x # Godot retourne l'image sans déplacer l'origine
 		reflets.draw_texture_rect_region(s.texture, d, reg)
 	reflets.draw_set_transform(Vector2.ZERO)

@@ -6,6 +6,8 @@ extends Node2D
 signal cristal_touche(rang_min: int, combien: int)
 signal portail_pris(genre: String)
 signal heros_mort
+const FLAQUE := preload("res://assets/images/flaque.png") ## gardée ici : une image chargée le temps d'un dessin est libérée avant l'affichage
+
 signal boss_vaincu
 signal interagit(lieu: Dictionary) ## le joueur parle à quelqu'un ou touche quelque chose
 signal videe ## plus un ennemi : la récompense apparaît
@@ -1040,7 +1042,7 @@ func _dessine_bas() -> void:
 		var v: int = absi(int((f["p"] as Vector2).x * 7.0)) % 3
 		var rf := Vector2(1.12, 0.7) * float(f["r"]) * (0.4 + 0.6 * kf)
 		var pf := (f["p"] as Vector2).round()
-		bas.draw_texture_rect_region(load("res://assets/images/flaque.png"), Rect2(pf - rf, rf * 2.0), Rect2(v * 144, 0, 144, 90), Color(cf.r * 1.6, cf.g * 1.6, cf.b * 1.6, 0.94 * kf))
+		bas.draw_texture_rect_region(FLAQUE, Rect2(pf - rf, rf * 2.0), Rect2(v * 144, 0, 144, 90), Color(cf.r * 1.6, cf.g * 1.6, cf.b * 1.6, 0.94 * kf))
 		bas.draw_set_transform(pf, 0.0, Vector2(1.0, 0.6))
 		for b1 in 3:
 			var u := fmod(temps * 0.9 + b1 * 0.33, 1.0)
