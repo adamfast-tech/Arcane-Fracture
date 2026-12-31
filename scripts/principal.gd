@@ -343,7 +343,7 @@ func _joue() -> void:
 			_entre_salle()
 			return
 	if int(Jeu.profil["parties"]) == 0:
-		if not bool(Jeu.profil.get("voie_choisie", false)) and not _args.has("robot"):
+		if not bool(Jeu.profil.get("voie_choisie", false)) and not _args.has("robot") and not _args.has("vitrine"):
 			titre.visible = false
 			await voies.demande()
 			Jeu.profil["voie_choisie"] = true

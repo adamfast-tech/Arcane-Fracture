@@ -34,7 +34,7 @@ func _ready() -> void:
 	for i in ONGLETS.size():
 		var b := Style.bouton(ONGLETS[i], 19)
 		b.name = "onglet%d" % i
-		b.custom_minimum_size = Vector2(112, 44)
+		b.custom_minimum_size = Vector2(106, 44)
 		b.pressed.connect(func() -> void:
 			_i = i
 			_montre())
@@ -42,7 +42,7 @@ func _ready() -> void:
 		_tetes.append(b)
 	var x := Style.bouton("Fermer", 19, Color("d8506a"))
 	x.name = "Fermer"
-	x.custom_minimum_size = Vector2(96, 44)
+	x.custom_minimum_size = Vector2(90, 44)
 	x.pressed.connect(ferme)
 	h.add_child(x)
 	_corps = Control.new()
@@ -132,7 +132,7 @@ func _ligne(nom: String, sous: String, droite: String, ic: String, c: Color, r: 
 		t.mouse_filter = MOUSE_FILTER_IGNORE
 		b.add_child(t)
 		x = 42.0
-	for q: Array in [[nom, 20, Style.TEXTE if vif else Style.DOUX, 0.0 if sous != "" else r.size.y * 0.5 - 12.0], [sous, 15, Style.DOUX, 20.0]]:
+	for q: Array in [[nom, 20, Style.TEXTE if vif else Style.DOUX, 0.0 if sous != "" else r.size.y * 0.5 - 12.0], [sous, 17, Color(Style.DOUX.lightened(0.15 if vif else 0.0)), 19.0]]:
 		if str(q[0]) == "":
 			continue
 		var l := Style.label(str(q[0]), q[1], q[2])
@@ -143,7 +143,7 @@ func _ligne(nom: String, sous: String, droite: String, ic: String, c: Color, r: 
 		b.add_child(l)
 	if droite != "":
 		var d := Style.label(droite, 19, Style.OR if vif else Style.DOUX)
-		d.position = Vector2(r.size.x - 52, 0)
+		d.position = Vector2(r.size.x - 52, 0 if sous != "" else r.size.y * 0.5 - 12.0)
 		d.size = Vector2(46, 24)
 		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		b.add_child(d)
@@ -189,12 +189,12 @@ func _competences() -> void:
 		var idc := "%d_c" % b
 		var refc := Jeu.refus_comp(idc)
 		var ac := Jeu.rang_comp(idc) > 0
-		var bc := _ligne("Clé : " + str(br["cle"][0]), "", "", str(br["icone"]), Style.OR if ac or refc == "" else Color("7a7058"), Rect2(x, 64 + 7 * 45.5 + 2, 304, 34), ac or refc == "", func() -> void:
+		var bc := _ligne("Clé : " + str(br["cle"][0]), "", "" if ac or n >= Jeu.SEUIL_CLE else "dès %d" % Jeu.SEUIL_CLE, str(br["icone"]), Style.OR if ac or refc == "" else Color("7a7058"), Rect2(x, 64 + 7 * 45.5 + 2, 304, 34), ac or refc == "", func() -> void:
 			if Jeu.prend_comp(idc):
 				Son.joue("ultimate", -8.0, 1.2)
 			_montre())
 		bc.name = "comp_" + idc
-		_mot(str(br["cle"][1]) + ("" if ac or n >= Jeu.SEUIL_CLE else "  Dès %d points." % Jeu.SEUIL_CLE), 15, Style.OR if ac else Style.DOUX, Rect2(x + 2, 64 + 7 * 45.5 + 37, 300, 34))
+		_mot(str(br["cle"][1]), 17, Style.OR if ac else Style.DOUX, Rect2(x + 2, 64 + 7 * 45.5 + 38, 300, 42))
 
 
 # ---------------------------------------------------------------- attributs

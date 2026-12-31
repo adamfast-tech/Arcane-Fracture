@@ -59,11 +59,14 @@ func tick(dt: float) -> bool:
 			o.merge({"allie": true, "doux": true})
 			salle.heros.frappe(e, float(g["deg"]), sens, 34.0, o)
 		if _coup > 0.0:
-			sp.montre("taille" if sp.a_anim("taille") else "taille1", int((0.26 - _coup) / 0.09), Planche.dir_de(sens))
+			sp.montre("taille" if sp.a_anim("taille") else ("bond" if sp.a_anim("bond") else "taille1"), int((0.26 - _coup) / 0.09), Planche.dir_de(sens))
 		else:
 			_montre("repos", 0.25)
 	return true
 
 
 func _montre(a: String, pas: float) -> void:
+	if not sp.a_anim(a): # les bêtes n'ont que la marche ; à l'arrêt, sa première image
+		sp.montre("marche", int(_phase / pas) % maxi(1, sp.nb("marche")) if a == "course" else 0, Planche.dir_de(sens))
+		return
 	sp.montre(a, int(_phase / pas) % maxi(1, sp.nb(a)), Planche.dir_de(sens))

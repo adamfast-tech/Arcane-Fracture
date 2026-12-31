@@ -15,7 +15,11 @@ func _process(dt: float) -> void:
 		jeu._joue()
 		return
 	if jeu.dialogue.visible:
-		jeu.dialogue._avance()
+		if jeu.dialogue.en_choix():
+			if jeu.dialogue._garde <= 0.0:
+				(jeu.dialogue._boutons[0] as Button).pressed.emit()
+		else:
+			jeu.dialogue._avance()
 		return
 	if jeu.salle == null or not jeu.en_jeu:
 		return
@@ -28,7 +32,7 @@ func _process(dt: float) -> void:
 		if _l[0] == "tout":
 			_l = PackedStringArray(Jeu.fusions_db.keys())
 		elif _l[0] == "runes":
-			_l = PackedStringArray(Jeu.cl["ordre_runes"])
+			_l = PackedStringArray(Jeu.cl["ordre_runes"]) + PackedStringArray(["ultime"])
 		s.vagues.clear()
 		s.heros.position = Salle.CENTRE + Vector2(-60, 40)
 		s.heros.sens = Vector2(1, -0.3).normalized()

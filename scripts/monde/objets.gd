@@ -88,12 +88,23 @@ static func trace(o: Node2D, nom: String, p: Vector2, a: float, k: float, c: Col
 				_poly(o, [Vector2(4, 1 * s), Vector2(1.5, 10 * s), Vector2(7, 12 * s), Vector2(11.5, 9 * s), Vector2(8.5, 1 * s)], p, a, k, Color("c8d2e4", f))
 				_ligne(o, Vector2(1.5, 10 * s), Vector2(11.5, 9 * s), p, a, k, cl, 1.6 * k)
 		"marteau":
-			_ligne(o, Vector2(-22, 0), Vector2(8, 0), p, a, k, n, 6.0 * k)
-			_ligne(o, Vector2(-22, 0), Vector2(8, 0), p, a, k, Color("8a5a38", f), 3.4 * k)
-			_poly(o, [Vector2(2, 14), Vector2(18, 14), Vector2(18, -14), Vector2(2, -14)], p, a, k * 1.1, n)
-			_poly(o, [Vector2(3, 13), Vector2(17, 13), Vector2(17, -13), Vector2(3, -13)], p, a, k, Color("aab6cc", f))
-			_poly(o, [Vector2(3, 13), Vector2(8, 13), Vector2(8, -13), Vector2(3, -13)], p, a, k, Color("e8eefa", f))
-			_poly(o, [Vector2(8, 3), Vector2(13, 0), Vector2(8, -3)], p, a, k, co)
+			_ligne(o, Vector2(-24, 0), Vector2(4, 0), p, a, k, n, 6.0 * k)
+			_ligne(o, Vector2(-23, 0), Vector2(4, 0), p, a, k, Color("5a3524", f), 4.0 * k)
+			_ligne(o, Vector2(-23, -0.9), Vector2(4, -0.9), p, a, k, Color("a06a40", f), 1.2 * k)
+			for i in 5: # cuir tressé
+				_ligne(o, Vector2(-19 + i * 4.0, -1.9), Vector2(-17 + i * 4.0, 1.9), p, a, k, Color("2c1814", f), 0.8 * k)
+			_poly(o, [Vector2(-27, 0), Vector2(-25, 3), Vector2(-22, 3), Vector2(-22, -3), Vector2(-25, -3)], p, a, k, Color("e0b850", f))
+			_poly(o, [Vector2(0, -11), Vector2(3, -16), Vector2(16, -16), Vector2(19, -11), Vector2(19, 11), Vector2(16, 16), Vector2(3, 16), Vector2(0, 11)], p, a, k, n)
+			_poly(o, [Vector2(2, -10), Vector2(17, -10), Vector2(17, 10), Vector2(2, 10)], p, a, k, Color("7886a8", f))
+			_poly(o, [Vector2(2, -10), Vector2(6.5, -10), Vector2(6.5, 10), Vector2(2, 10)], p, a, k, Color("dfe8f8", f))
+			_poly(o, [Vector2(13, -10), Vector2(17, -10), Vector2(17, 10), Vector2(13, 10)], p, a, k, Color("48547a", f))
+			for s: float in [1.0, -1.0]: # faces de frappe cerclées d'or
+				_poly(o, [Vector2(1.6, 10 * s), Vector2(3.8, 14.4 * s), Vector2(15.4, 14.4 * s), Vector2(17.6, 10 * s)], p, a, k, Color("c08a34", f))
+				_poly(o, [Vector2(1.6, 10 * s), Vector2(3.8, 14.4 * s), Vector2(7.5, 14.4 * s), Vector2(6.5, 10 * s)], p, a, k, Color("fff0b0", f))
+				_ligne(o, Vector2(1.6, 9.4 * s), Vector2(17.6, 9.4 * s), p, a, k, n, 0.9 * k)
+			_poly(o, [Vector2(3, 0), Vector2(9.5, -6), Vector2(16, 0), Vector2(9.5, 6)], p, a, k, n)
+			_poly(o, [Vector2(4.6, 0), Vector2(9.5, -4.6), Vector2(14.4, 0), Vector2(9.5, 4.6)], p, a, k, co)
+			_poly(o, [Vector2(4.6, 0), Vector2(9.5, -4.6), Vector2(9.5, 0)], p, a, k, Color(1, 1, 1, 0.85 * f))
 		"rocher":
 			var r: Array = []
 			for i in 8:
@@ -151,13 +162,30 @@ static func plante(o: Node2D, nom: String, p: Vector2, t: float, c: Color, f: fl
 			for s: float in [-1.0, 1.0]:
 				o.draw_colored_polygon(PackedVector2Array([q + Vector2(s * 8, -44), q + Vector2(s * 22, -56), q + Vector2(s * 9, -34)]), Color("d8c8a0", f))
 		"lanterne":
-			o.draw_line(q, q - Vector2(0, 40), Color(NUIT, f), 4.6)
-			o.draw_line(q, q - Vector2(0, 40), Color("6a5a80", f), 2.2)
-			o.draw_line(q - Vector2(0, 40), q + Vector2(12, -40), Color("6a5a80", f), 2.4)
-			var l := q + Vector2(12, -28 + sin(t * 3.0) * 1.5)
-			o.draw_line(q + Vector2(12, -40), l - Vector2(0, 7), Color("6a5a80", f), 1.2)
-			o.draw_rect(Rect2(l - Vector2(6, 7), Vector2(12, 15)), Color(NUIT, f))
-			o.draw_rect(Rect2(l - Vector2(4, 5), Vector2(8, 11)), Color(c.lightened(0.3 + 0.2 * sin(t * 9.0)), f))
+			var fer := Color("6a5a86", f)
+			var clair := Color("a896c8", f)
+			o.draw_line(q, q - Vector2(0, 44), Color(NUIT, f), 5.0)
+			o.draw_line(q, q - Vector2(0, 43), fer, 2.6)
+			o.draw_line(q - Vector2(0.8, 0), q - Vector2(0.8, 43), clair, 0.9)
+			var crosse := PackedVector2Array()
+			for i in 9: # crosse
+				crosse.append(q + Vector2(7, -43) + Vector2.from_angle(PI + PI * i / 8.0) * Vector2(7, 8))
+			o.draw_polyline(crosse, Color(NUIT, f), 4.6)
+			o.draw_polyline(crosse, fer, 2.4)
+			o.draw_colored_polygon(PackedVector2Array([q + Vector2(-6, 0), q + Vector2(0, -5), q + Vector2(6, 0), q + Vector2(0, 2)]), Color(NUIT, f))
+			var l := q + Vector2(14 + sin(t * 2.2) * 1.2, -29)
+			var eclat := 0.5 + 0.5 * sin(t * 9.0) * sin(t * 5.3)
+			o.draw_line(q + Vector2(14, -43), l - Vector2(0, 9), clair, 1.0)
+			for i in 3:
+				o.draw_circle(l, 22.0 - i * 5.0 + eclat * 2.0, Color(c, 0.10 * f))
+			o.draw_colored_polygon(PackedVector2Array([l + Vector2(0, -13), l + Vector2(9, -6), l + Vector2(7, -5), l + Vector2(8, 7), l + Vector2(4, 11), l + Vector2(-4, 11), l + Vector2(-8, 7), l + Vector2(-7, -5), l + Vector2(-9, -6)]), Color(NUIT, f))
+			o.draw_colored_polygon(PackedVector2Array([l + Vector2(-5.4, -4.6), l + Vector2(5.4, -4.6), l + Vector2(6.2, 6.4), l + Vector2(-6.2, 6.4)]), Color(c.lightened(0.15), f))
+			o.draw_colored_polygon(PackedVector2Array([l + Vector2(-2.4, 6), l + Vector2(-2.8, 1), l + Vector2(0, -4.0 - eclat * 1.5), l + Vector2(2.8, 1), l + Vector2(2.4, 6)]), Color(1, 1, 1, f))
+			for x: float in [-2.4, 2.4]:
+				o.draw_line(l + Vector2(x, -4.6), l + Vector2(x * 1.15, 6.4), Color(NUIT, 0.8 * f), 0.9)
+			o.draw_colored_polygon(PackedVector2Array([l + Vector2(0, -11.4), l + Vector2(7.4, -6), l + Vector2(-7.4, -6)]), fer)
+			o.draw_line(l + Vector2(0, -11.4), l + Vector2(-7.4, -6), clair, 1.0)
+			o.draw_line(l + Vector2(-6, 8), l + Vector2(6, 8), fer, 2.2)
 
 
 ## Pics sortis du sol. m : matière ; inc : inclinaison ; h : hauteur ; a : opacité.
