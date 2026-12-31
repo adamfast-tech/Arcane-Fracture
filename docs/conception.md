@@ -59,7 +59,7 @@ communes avec l'accent de chaque classe, un ultime (jauge remplie en combattant)
 | Archer | Œil du chasseur. Plus la cible est loin, plus tu frappes fort : jusqu'à +40 %. | Pluie d'étoiles. Seize étoiles tombent sur tes ennemis. Fais un vœu. |
 | Clerc | Grâce. Les soins en trop deviennent un bouclier, et chaque fusion te rend 6 PV. | Jugement solaire. Un pilier de lumière brûle tes ennemis et te rend 35 PV. |
 | Nécromancien | Moisson. Un ennemi vaincu sur quatre se relève en squelette à ton service (3 au plus). | Armée des morts. Une onde d'ombre, puis six squelettes se lèvent ensemble. |
-| Chevalier | Bastion. Armure de 18 %. Une esquive au dernier moment donne 12 de bouclier. | Rempart sacré. Une onde repousse tout, et 60 de bouclier t'enveloppent. |
+| Chevalier | Bastion. Armure de 14 %. Une esquive au dernier moment donne 12 de bouclier. | Rempart sacré. Une onde repousse tout, et 60 de bouclier t'enveloppent. |
 | Berserker | Fureur. Jusqu'à +60 % de dégâts quand ta vie baisse. Chaque ennemi vaincu te rend 2 PV. | Déchaînement. Un choc de titan, puis 8 s de frénésie. |
 
 **Niveaux** : 1 à 30 par classe. Chaque niveau donne 2 points d'attribut et 1 de compétence. Trois branches par classe, sept nœuds

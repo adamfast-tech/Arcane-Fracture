@@ -222,7 +222,7 @@ func applique(f: Dictionary) -> void:
 				else:
 					Jeu.prend(str(v))
 			"orbe":
-				Jeu.sceaux = maxi(0, Jeu.sceaux + int(v))
+				Jeu.sceaux = clampi(Jeu.sceaux + int(v), 0, Jeu.ORBES_MAX)
 			"ult":
 				Jeu.ult = clampf(Jeu.ult + float(v), 0.0, 100.0)
 			"codex":

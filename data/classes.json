@@ -196,6 +196,16 @@
    "coups": [
     [
      "taille",
+     10,
+     38,
+     2.5,
+     0.33,
+     110,
+     0.3,
+     80
+    ],
+    [
+     "taille",
      11,
      38,
      2.5,
@@ -206,17 +216,7 @@
     ],
     [
      "taille",
-     12,
-     38,
-     2.5,
-     0.33,
-     110,
-     0.3,
-     80
-    ],
-    [
-     "taille",
-     20,
+     18,
      46,
      3.4,
      0.48,
@@ -307,11 +307,11 @@
    "icone": "champion",
    "pv": 132,
    "vitesse": 108,
-   "armure": 18,
+   "armure": 14,
    "desc": "Le Bastion a trois règles : tenir, tenir, et ne pas demander combien de temps.",
    "don": [
     "Bastion",
-    "Armure de 18 %. Une esquive au dernier moment donne 12 de bouclier."
+    "Armure de 14 %. Une esquive au dernier moment donne 12 de bouclier."
    ],
    "coups": [
     [

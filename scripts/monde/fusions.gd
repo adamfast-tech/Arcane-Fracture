@@ -662,6 +662,8 @@ func mat_funeste(n: Node2D, d: Dictionary, fin: float) -> void:
 	n.draw_circle(Vector2.ZERO, 16.0 * m, Color("1a0a24"))
 	n.draw_circle(Vector2.ZERO, 12.0 * m * gueule, Color("d8ff6a"))
 	n.draw_set_transform(Vector2.ZERO)
+	if m < 0.3: # dents trop petites pour être tracées
+		return
 	for i in 12:
 		var a := TAU * i / 12.0
 		var q := p - Vector2(0, 8) + Vector2(cos(a), sin(a) * 0.7) * 16.0 * m

@@ -925,7 +925,7 @@ func recoit(deg: float, de: Vector2) -> bool:
 				Son.joue("shield_up", -8.0)
 			Destin.compte("esquives")
 		return false
-	deg *= Jeu.difficulte()
+	deg *= Jeu.difficulte() * Jeu.danger()
 	deg *= 1.0 - clampf((float(Jeu.cl["armure"]) + Jeu.st("arm") + 8.0 * Jeu.n("coeur_de_pierre")) * 0.01, 0.0, 0.6)
 	if abri > 0.0:
 		deg *= 0.5

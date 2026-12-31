@@ -53,6 +53,7 @@ var regions: Array = []
 var genre := "echo" ## genre de la salle en cours : voir Salle.PORTAILS, plus « village »
 var pv := 100.0
 var pv_max := 100.0
+const ORBES_MAX := 3
 var sceaux := 1 ## Retours d'Écho restants
 var echos: Dictionary = {}
 var elite_vue := false
@@ -450,7 +451,7 @@ func prend(id: String) -> void:
 			pv_max += 25.0
 			pv = minf(pv_max, pv + 25.0)
 		"sceau_fele":
-			sceaux += 1
+			sceaux = mini(ORBES_MAX, sceaux + 1)
 		"gateau":
 			pv = minf(pv_max, pv + 40.0)
 
@@ -493,7 +494,12 @@ func region() -> Dictionary:
 
 ## Vie des ennemis selon la région : le héros, lui, a gagné des Échos et des niveaux.
 func durete() -> float:
-	return [1.0, 1.0, 1.25, 1.35][clampi(zone - 1, 0, 3)] * (1.0 + 0.12 * int(profil.get("boucle", 0)))
+	return [1.0, 1.35, 1.75, 2.0][clampi(zone - 1, 0, 3)] * (1.0 + 0.12 * int(profil.get("boucle", 0)))
+
+
+## Force des coups ennemis : la région, et chaque boucle terminée.
+func danger() -> float:
+	return [1.0, 1.4, 1.85, 2.1][clampi(zone - 1, 0, 3)] * (1.0 + 0.08 * int(profil.get("boucle", 0)))
 
 
 ## Avancée dans la partie, de 0 à 1.
