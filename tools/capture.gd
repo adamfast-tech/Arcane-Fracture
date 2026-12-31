@@ -50,6 +50,14 @@ func _process(dt: float) -> void:
 		var p := str(jeu._args["place"]).split(";")
 		jeu.salle.heros.position = Salle.CENTRE + Vector2(float(p[0]), float(p[1]))
 		jeu.salle.cam_pos = jeu.salle.heros.position
+	if jeu._args.has("butin") and jeu.salle != null and _t > float(jeu._args["butin"]): # --butin=2 --pv=40 --bouclier=35
+		jeu._args.erase("butin")
+		for i in 6:
+			jeu.salle.butins.lache("plaque" if i % 2 else "vie", jeu.salle.heros.position + Vector2.from_angle(TAU * i / 6.0 + 0.4) * Vector2(88, 62), i > 3)
+	if jeu._args.has("bouclier") and jeu.salle != null and _t > 0.3:
+		Jeu.bouclier = float(jeu._args["bouclier"])
+		Jeu.pv = float(jeu._args.get("pv", Jeu.pv))
+		jeu._args.erase("bouclier")
 	while not _touches.is_empty() and _t >= float(_touches[0][0]):
 		var k: String = _touches.pop_front()[1]
 		for bas in [true, false]:

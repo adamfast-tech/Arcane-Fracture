@@ -39,6 +39,7 @@ var vitrine := false ## écran titre : la caméra se promène
 var vaincu: Boss = null ## le boss à terre, en attendant la décision du héros
 var coups_recus := 0 ## depuis l'entrée dans la salle
 var tirs: Array[Dictionary] = []
+var butins := Butins.new() ## cœurs et plaques au sol
 var alertes: Array[Dictionary] = []
 var obstacles: Array[Dictionary] = []
 var fx: Effets
@@ -84,6 +85,7 @@ var rng: RandomNumberGenerator
 func _ready() -> void:
 	rng = Jeu.rng
 	region = Jeu.region()
+	butins.salle = self
 	paisible = Jeu.genre in ["village", "halte", "rencontre"]
 	var boss_ici := Jeu.genre in ["boss", "poules"]
 	var i := int(region["sol_boss"]) if boss_ici else int(region["sols"][rng.randi() % (region["sols"] as Array).size()])
@@ -746,6 +748,7 @@ func meurt(e: Ennemi) -> void:
 	var ec := Jeu.gagne_eclats(float(e.d.get("eclats", 1.0 if randf() < 0.6 else 0.0)))
 	for i in mini(8, ec):
 		fxl.braise(e.position - Vector2(0, 10), Vector2(randf_range(-50, 50), -randf_range(60, 130)), Color("c79aff"), 1.0)
+	butins.tombe(e)
 	if Jeu.classe == "berserker":
 		heros.soigne(2.0)
 	if Jeu.classe == "necromancien" and e != boss and (Jeu.cle("legion") or Jeu.rng.randf() < 0.25) and allies.size() < 3 + int(Jeu.st("invn")) + Jeu.n("os_frais") + (2 if Jeu.cle("legion") else 0):
@@ -875,6 +878,7 @@ func tick(reel: float) -> void:
 			if not a.tick(dt):
 				allies.erase(a)
 				a.queue_free()
+		butins.tick(dt)
 		_recompense()
 	elif fige:
 		heros.pose_repos(reel)
@@ -1062,6 +1066,7 @@ func _dessine_bas() -> void:
 	for g in gens:
 		_ombre(g.position, 8.0)
 	_ombre(heros.position, 8.0)
+	butins.ombres()
 	for s in tirs:
 		_ombre(s["p"], float(s["r"]), 0.3)
 	if not recompense.is_empty() and not bool(recompense["pris"]):
@@ -1074,6 +1079,7 @@ func _dessine_lum(lum: Node2D) -> void:
 		var r := float(h["r"]) * (1.0 + 0.06 * sin(temps * 2.0 + (h["p"] as Vector2).x))
 		lum.draw_texture_rect(tex, Rect2((h["p"] as Vector2) - Vector2(r, r), Vector2(r, r) * 2.0), false, h["c"])
 	lum.draw_texture_rect(tex, Rect2(heros.position - Vector2(70, 80), Vector2(140, 140)), false, Color(0.34, 0.26, 0.2, 0.42 if ecl == null else 0.12))
+	butins.lueurs(lum, tex)
 	for l in _lucioles:
 		var a := 0.5 + 0.5 * sin(float(l["f"]) * 3.0)
 		var c: Color = l["c"]

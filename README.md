@@ -23,6 +23,7 @@ volaille) ; un village à rebâtir, 18 quêtes, 18 rencontres à choix, 4 fins.
 | Pause | En haut à droite | Échap ou P |
 
 - **Échos** : une amélioration au choix après chaque salle ; elles se combinent et durent une partie.
+- **Butin** : en tombant, un ennemi laisse parfois un cœur (vie) ou une plaque d'acier (bouclier, gardé de salle en salle). Un gardien laisse les deux, un boss aussi à chaque repère de sa barre.
 - **Portails** : Écho, Source (soin), Tumulte (plus d'ennemis, Écho rare), Gardien (Écho rare et PV), Rencontre (un choix).
 - **Orbe d'Écho** : un coup mortel la brise et fait reculer le temps de 3 secondes.
 - **Éclats** : ils rebâtissent Havre-Aube, dont les bâtiments aident pour toujours.

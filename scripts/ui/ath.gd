@@ -12,6 +12,11 @@ var _t := 0.0
 var _fus: Array = ["", Color.WHITE, Color.WHITE] ## dernière fusion : nom et couleurs
 var _tf := 9.0
 const MARGE := 26.0
+var _bouc := 0.0 ## bouclier affiché, qui rejoint le vrai
+var _bvu := 0.0
+var _brise := 0.0
+var _gagne := 0.0
+var _large := 0.0
 const HAUT := {"cerf": 88, "dryade": 50, "ogre": 74, "brute": 56, "hydre_tete": 70, "fleur": 34, "sorciere": 46, "noye": 42, "reflet": 42, "chaman": 40}
 var _lieu: Array = ["", ""] ## nom et sous-titre de la région
 var _tl := 9.0
@@ -99,6 +104,15 @@ func _process(dt: float) -> void:
 			_noues.erase(n)
 	_tf += dt
 	_ta += dt
+	_brise = maxf(0.0, _brise - dt * 1.7)
+	_gagne = maxf(0.0, _gagne - dt * 3.0)
+	if Jeu.bouclier > _bvu + 0.5:
+		_gagne = 1.0
+	elif Jeu.bouclier <= 0.0 and _bvu > 0.0:
+		_brise = 1.0
+		_large = maxf(40.0, _bouc * 1.5)
+	_bvu = Jeu.bouclier
+	_bouc = move_toward(_bouc, Jeu.bouclier, dt * maxf(40.0, absf(_bouc - Jeu.bouclier) * 10.0))
 	_pv = move_toward(_pv, Jeu.pv, dt * maxf(20.0, absf(_pv - Jeu.pv) * 4.0))
 	queue_redraw()
 
@@ -119,6 +133,35 @@ func _barre(r: Rect2, k: float, k2: float, c: Color) -> void:
 	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(k, 0, 1), r.size.y * 0.35)), c.lightened(0.28))
 
 
+## Le bouclier : une barre d'acier au-dessus de la vie, à la même échelle qu'elle. Elle vole en éclats quand il cède.
+func _acier(px: float) -> void:
+	var l := roundf(_bouc * px)
+	if l >= 2.0:
+		draw_rect(Rect2(MARGE - 3, 4, l + 6, 16), Style.ENCRE)
+		var y := 7.0
+		for b: Array in [[2, Color("e6ecf4")], [3, Color("a9b4c5")], [4, Color("7d899d")], [2, Color("4d576b")]]:
+			draw_rect(Rect2(MARGE, y, l, float(b[0])), b[1])
+			y += float(b[0])
+		var x := 10.0 * px
+		while x < l - 3.0: # une rainure tous les 10 points
+			draw_rect(Rect2(MARGE + x, 7, 1, 11), Color("3b4458"))
+			draw_rect(Rect2(MARGE + x + 1, 8, 1, 9), Color(1, 1, 1, 0.35))
+			x += 10.0 * px
+		var g := fmod(_t * 150.0, 520.0) # un reflet passe
+		if g < l + 14.0:
+			var a := maxf(0.0, g - 14.0)
+			draw_rect(Rect2(MARGE + a, 7, minf(g, l) - a, 11), Color(1, 1, 1, 0.4))
+		if _gagne > 0.0:
+			draw_rect(Rect2(MARGE, 7, l, 11), Color(1, 1, 1, 0.85 * _gagne))
+		_txt(Vector2(MARGE + l + 8, 18), str(ceili(salle.heros.bouclier)), 15, Color("dfe7f2"))
+	if _brise > 0.0:
+		var u := 1.0 - _brise
+		for i in 9:
+			var q := Vector2(MARGE + _large * (i + 0.5) / 9.0 + (i - 4) * 9.0 * u, 13.0 - 16.0 * u + 60.0 * u * u + (i % 3) * 5.0 * u)
+			var v := Vector2.from_angle(i * 1.3 + u * 7.0) * 5.0
+			draw_colored_polygon(PackedVector2Array([q + v, q + v.rotated(2.2) * 0.8, q + v.rotated(4.0)]), Color(Color("cfd9e8") if i % 2 else Color("8b97ab"), _brise))
+
+
 func _draw() -> void:
 	if salle == null or not is_instance_valid(salle):
 		return
@@ -127,8 +170,7 @@ func _draw() -> void:
 	var r := Rect2(MARGE, 22, w, 18)
 	_barre(r, Jeu.pv / Jeu.pv_max, _pv / Jeu.pv_max, Color("e0405a") if Jeu.pv > Jeu.pv_max * 0.3 else Color("ff6a4a").lerp(Color.WHITE, 0.3 + 0.3 * sin(_t * 9.0)))
 	_txt(r.position + Vector2(8, 15), "%d / %d" % [ceili(Jeu.pv), roundi(Jeu.pv_max)], 17, Style.TEXTE)
-	if salle.heros.bouclier > 0.0:
-		draw_rect(Rect2(MARGE, 42, w * minf(1.0, salle.heros.bouclier / Jeu.pv_max), 4), Style.OR)
+	_acier(w / Jeu.pv_max)
 	for i in Jeu.sceaux:
 		var p := Vector2(MARGE + w + 20 + i * 24, 31)
 		draw_circle(p, 11, Style.ENCRE)

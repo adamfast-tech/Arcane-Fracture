@@ -635,6 +635,8 @@ func _salle() -> void:
 	b_pause.visible = true
 	if not en_jeu:
 		return
+	if Jeu.n("de_sept") > 0 and not salle.paisible:
+		_de()
 	if Jeu.genre in ["boss", "poules"]:
 		Son.musique("final" if Jeu.zone == 4 and Jeu.genre == "boss" else "boss")
 		_entree_boss()
@@ -642,6 +644,29 @@ func _salle() -> void:
 		Son.musique("havre" if Jeu.genre == "village" else "calme")
 	else:
 		Son.combat()
+
+
+## Dé à sept faces : une faveur à chaque combat.
+func _de() -> void:
+	var h := salle.heros
+	var t := ""
+	match randi() % 7:
+		0, 1:
+			Jeu.pv = minf(Jeu.pv_max, Jeu.pv + Jeu.pv_max * 0.15)
+			t = "de la vie"
+		2, 3:
+			h.protege(roundf(Jeu.pv_max * 0.2))
+			t = "un bouclier"
+		4:
+			Jeu.ult = minf(100.0, Jeu.ult + 35.0)
+			t = "de l'ultime"
+		5:
+			Jeu.gagne_eclats(5.0)
+			t = "des éclats"
+		_:
+			Jeu.boni += 0.03
+			t = "+3 % de dégâts"
+	ath.noue("Le dé : " + t)
 
 
 func _onde(p: Vector2, f: float, c: Color) -> void:

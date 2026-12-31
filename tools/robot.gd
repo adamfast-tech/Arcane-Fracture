@@ -136,6 +136,9 @@ func _process(dt: float) -> void:
 				_cote = -_cote
 			if not tireur and v.length() < e.r + 42.0:
 				Entrees.robot_attaque = true
+			var b0 := _butin(s, h)
+			if b0 != Vector2.ZERO:
+				but = b0
 			if Jeu.ult >= 100.0 and v.length() < 170.0 and randf() < 0.05:
 				Entrees.appuie("ultime")
 			if h.gestes.ouverte:
@@ -188,6 +191,19 @@ func _process(dt: float) -> void:
 				_cote = -_cote
 				_bloque = 0.0
 	Entrees.robot_dir = but
+
+
+## Un cœur s'il est blessé, une plaque si elle est tout près.
+func _butin(s: Salle, h: Heros) -> Vector2:
+	var m := INF
+	var o := Vector2.ZERO
+	for d in s.butins.sol:
+		var v := (d["sp"] as Sprite2D).position - h.position
+		var loin := (170.0 if Jeu.pv < Jeu.pv_max * 0.75 else 0.0) if str(d["g"]) == "vie" else 90.0
+		if s.butins._utile(d) and v.length() < minf(loin, m):
+			m = v.length()
+			o = v
+	return o
 
 
 ## Choisit au hasard, sauf dans une boucle de bavardage dont il finit par sortir. --choix=0 : toujours le premier.

@@ -115,8 +115,12 @@ Dans les deux cas, le temps tombe à 10 % pendant que la roue est ouverte. Code 
 - Impacts : secousse dans le sens du coup, au carré de ce qui reste, la même à 60 et à 120 images par seconde (`tremble()`, `salle.gd`).
   Arrêt sur image à 60 i/s : 50 ms coup simple, 67 ms critique, 83 ms coup lourd, 100 ms critique lourd. L'épée seule arrête l'image sur
   un critique, pas les Échos : sinon le jeu paraît ramer. Hauteur des sons de contact : ±8 %.
-- Difficulté par région : `Jeu.durete()` (vie) et `Jeu.danger()` (coups). Repères au robot : adresse 0,6 depuis le niveau 1, 1 à 3
-  victoires sur 7 classes ; niveau 30, toutes en surface, environ la moitié en boucle 3, aucune en boucle 8 (`--boucle=3`).
+- Difficulté par région : `Jeu.durete()` (vie) et `Jeu.danger()` (coups). Repères au robot : adresse 0,6 depuis le niveau 1, environ
+  une victoire sur deux avec le butin (2 sur 14 sans lui), les défaites presque toutes au boss final. Mesuré avant le butin : niveau 30,
+  toutes en surface, la moitié en boucle 3, aucune en boucle 8 (`--boucle=3`).
+- Butin (`scripts/monde/butins.gd`, images : `tools/art/butin.py`) : 10 % par ennemi, jusqu'à +14 % quand le héros est blessé, +2,5 % par
+  ennemi tombé sans rien laisser, plus pour les gros. Petit cœur 12 % de la vie, plaque 15 % ; gardiens et repères des boss : en grand.
+  Bouclier : `Jeu.bouclier`, au plus 60 % de la vie max, dépensé avant elle, gardé de salle en salle.
 - Équilibrage dans `data/ennemis.json`, `data/echos.json`, et `COUPS` dans `heros.gd`.
 - **Images** : l'Épéiste et Morvaen sortent du modèle en volume d'Arcane Surge (`tools/art/heros_atlas.gd`, à lancer
   dans ce dépôt-là, avec `W = 60` et `H = 56` dans `hero_model.gd`). Créatures, décor et sols : sculptés en Python

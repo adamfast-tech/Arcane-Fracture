@@ -32,7 +32,11 @@ var gestes := Gestes.new()
 var _sort: Dictionary = {} ## sort demandé, lancé dès que possible : {r, n, t}
 var _niv := 1 ## puissance du sort en cours
 var charges_fente := 1
-var bouclier := 0.0
+var bouclier: float:
+	get:
+		return Jeu.bouclier
+	set(v):
+		Jeu.bouclier = clampf(v, 0.0, bouclier_max())
 var retour: Dictionary = {} ## Retour d'Écho en cours
 var _hist: Array = []
 var _ht := 0.0
@@ -66,7 +70,7 @@ func _ready() -> void:
 	sp.montre("repos", 0, 4)
 	esquives = float(max_esquives())
 	charges_fente = max_fentes()
-	bouclier = 20.0 * Jeu.n("garde_haute") + Jeu.st("bouc")
+	bouclier += 20.0 * Jeu.n("garde_haute") + Jeu.st("bouc")
 
 
 func max_esquives() -> int:
@@ -116,6 +120,16 @@ func allure() -> float:
 	return vitesse * (1.0 + Jeu.st("vit") * 0.01 + 0.1 * Jeu.n("semelles")) * (1.15 if rage > 0.0 else 1.0)
 
 
+func bouclier_max() -> float:
+	return maxf(60.0, Jeu.pv_max * 0.6)
+
+
+## Ajoute du bouclier, sans dépasser la limite de ce qui le donne.
+func protege(v: float, lim: float = 1e9) -> void:
+	if bouclier < lim:
+		bouclier = minf(lim, bouclier + v)
+
+
 func soigne(v: float) -> void:
 	if Jeu.pv <= 0.0 or etat == "mort":
 		return
@@ -126,7 +140,7 @@ func soigne(v: float) -> void:
 		salle.fx.texte(position - Vector2(0, 30), "+%d" % roundi(Jeu.pv - a), Color("8ff0a0"))
 	var trop := v - (Jeu.pv - a)
 	if trop > 0.0 and Jeu.classe == "clerc": # Grâce
-		bouclier = minf(35.0, bouclier + trop)
+		protege(trop, 35.0)
 	if Jeu.cle("courroux") and v >= 1.0:
 		salle.fxl.anneau(position, 8, 80, Color("ffe08a"), 0.35, 6)
 		salle.zone(position, 80, v * 3.0, 20.0, {"echo": true, "el": "lumiere", "doux": true, "c": Color("ffe9a0")})
@@ -271,7 +285,7 @@ func _actions(d: Vector2) -> bool:
 			if Jeu.n("eclat_givre") > 0 or Jeu.cle("zero_absolu"):
 				_onde_givre()
 			if Jeu.n("pavois") > 0:
-				bouclier = minf(30.0, bouclier + 5.0 * Jeu.n("pavois"))
+				protege(5.0 * Jeu.n("pavois"), 30.0)
 			if Jeu.n("pas_de_braise") > 0:
 				for i in 4:
 					salle.sorts.ajoute({"k": "champ", "genre": "braises", "p": salle.borne(position + sens * 20.0 * i, 3.0, true), "r": 15.0, "deg": 5.0 * Jeu.n("pas_de_braise"), "dur": 1.6, "retard": 0.04 * i, "el": "feu", "c": Color("ff8a3a"), "c2": Color("ffe08a")})
@@ -702,11 +716,11 @@ func fusion_faite(_cle: String, a: String, b: String, p: Vector2, k: float) -> v
 				salle.sorts.formes.chute(p + Vector2.from_angle(i * 2.4) * Vector2(1, 0.7) * 11.0 * sqrt(i * 3.0), "fleche", 9.0 * k, 17.0, a, 0.4 + 0.05 * i)
 		"clerc":
 			soigne(6.0)
-			bouclier = minf(40.0, bouclier + 8.0)
+			protege(8.0, 40.0)
 		"necromancien":
 			salle.allie("squelette", p, 14.0)
 		"chevalier":
-			bouclier = minf(60.0, bouclier + 14.0)
+			protege(14.0, 60.0)
 			for e in salle.ennemis:
 				if e.position.distance_to(p) < 90.0:
 					e.etourdit(0.7)
@@ -901,8 +915,8 @@ func _draw() -> void:
 		Objets.trace(self, "epee", q, u.angle(), 0.62, Color("d8dce8"))
 	if bouclier > 0.0:
 		draw_set_transform(Vector2(0, -11), 0.0, Vector2(1, 1.15))
-		draw_arc(Vector2.ZERO, 16.0, 0, TAU, 28, Color(1.0, 0.92, 0.62, 0.7), 1.0)
-		draw_circle(Vector2.ZERO, 16.0, Color(1.0, 0.9, 0.5, 0.1))
+		draw_arc(Vector2.ZERO, 16.0, 0, TAU, 28, Color(0.78, 0.85, 0.96, 0.4), 1.0)
+		draw_circle(Vector2.ZERO, 16.0, Color(0.6, 0.7, 0.88, 0.09))
 		draw_set_transform(Vector2.ZERO)
 
 
@@ -940,6 +954,8 @@ func recoit(deg: float, de: Vector2) -> bool:
 		var a := minf(bouclier, deg)
 		bouclier -= a
 		deg -= a
+		salle.fx.texte(position - Vector2(12, 32), "-%d" % maxi(1, roundi(a)), Butins.ACIER)
+		salle.fx.eclats(position - Vector2(0, 12), 16 if bouclier <= 0.0 else 7, [Butins.ACIER, Color("8a97ab"), Color.WHITE], 130, 0.45, 220)
 		Son.joue("barrier_break" if bouclier <= 0.0 else "barrier_hit", -6.0)
 		if bouclier <= 0.0 and Jeu.cle("voile"):
 			salle.sorts.formes.nova(position, 92.0, 34.0, "lumiere", 220.0)

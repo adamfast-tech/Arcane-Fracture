@@ -53,6 +53,8 @@ var regions: Array = []
 var genre := "echo" ## genre de la salle en cours : voir Salle.PORTAILS, plus « village »
 var pv := 100.0
 var pv_max := 100.0
+var bouclier := 0.0 ## gardé de salle en salle ; voir Heros.protege()
+var disette := 0 ## ennemis tombés depuis le dernier butin
 const ORBES_MAX := 3
 var sceaux := 1 ## Retours d'Écho restants
 var echos: Dictionary = {}
@@ -156,6 +158,8 @@ func nouvelle(graine: int = -1) -> void:
 	choisit_classe(classe)
 	pv_max = float(cl["pv"]) + st("pv")
 	pv = pv_max
+	bouclier = 0.0
+	disette = 0
 	sceaux = 1 + (1 if cle("phylactere") else 0) + int(st("orbe"))
 	echos = {}
 	ult = 0.0
@@ -201,7 +205,7 @@ func tombe(par: String) -> void:
 
 ## La partie en cours, gardée à chaque portail : on peut fermer le jeu et reprendre.
 func photo() -> void:
-	profil["partie"] = {"zone": zone, "salle": salle, "genre": genre, "rencontre": rencontre, "classe": classe, "pv": pv, "pv_max": pv_max, "sceaux": sceaux, "echos": echos.duplicate(), "ult": ult, "gains": gains.duplicate(),
+	profil["partie"] = {"zone": zone, "salle": salle, "genre": genre, "rencontre": rencontre, "classe": classe, "pv": pv, "pv_max": pv_max, "bouclier": bouclier, "sceaux": sceaux, "echos": echos.duplicate(), "ult": ult, "gains": gains.duplicate(),
 		"usages": usages.duplicate(true), "elite_vue": elite_vue, "temps": temps, "tues": tues, "boni": boni, "relances": relances, "graine": str(rng.seed), "etat": str(rng.state)}
 	sauve()
 
@@ -215,6 +219,7 @@ func reprend() -> bool:
 		set(k, int(p[k]))
 	for k: String in ["pv", "pv_max", "ult", "temps", "boni"]:
 		set(k, float(p[k]))
+	bouclier = float(p.get("bouclier", 0.0))
 	for k: String in ["genre", "rencontre"]:
 		set(k, str(p[k]))
 	echos = {}
