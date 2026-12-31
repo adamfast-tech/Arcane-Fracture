@@ -124,6 +124,10 @@ func _ready() -> void:
 	ft.show_behind_parent = true
 	tourne.add_child(ft)
 	add_child(tourne)
+	if _args.has("vitrine") and ResourceLoader.exists("res://tools/vitrine.gd"):
+		var v: Node = load("res://tools/vitrine.gd").new()
+		v.jeu = self
+		add_child(v)
 	if _args.has("robot") and ResourceLoader.exists("res://tools/robot.gd"):
 		var r: Node = load("res://tools/robot.gd").new()
 		r.jeu = self
@@ -288,7 +292,21 @@ func _vers_accueil() -> void:
 	_accueil()
 
 
+## Réglages d'essai : ?classe=mage&niveau=12&comp=0_c,1_3
+func _essai_classe() -> void:
+	if _args.has("classe"):
+		Jeu.choisit_classe(str(_args["classe"]))
+	if _args.has("niveau"):
+		Jeu.prog()["niv"] = int(_args["niveau"])
+	for id in str(_args.get("comp", "")).split(",", false):
+		Jeu.prog()["comp"][id] = 1
+	if _args.has("roue4"):
+		Jeu.prog()["roue"] = Array(str(_args["roue4"]).split(","))
+		Jeu.prog()["boutons"] = (Jeu.prog()["roue"] as Array).slice(0, 2)
+
+
 func _partie(n: int) -> void:
+	_essai_classe()
 	Jeu.nouvelle(int(_args.get("graine", -1)))
 	for id in str(_args.get("echos", "")).split(",", false):
 		if Jeu.echos_db.has(id):

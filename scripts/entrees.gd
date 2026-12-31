@@ -1,6 +1,6 @@
 extends Node
 ## Commandes du joueur, tactiles et clavier réunis. Autoload « Entrees ».
-## Clavier : ZQSD / WASD ou flèches ; J, clic ou Entrée : attaque ; Espace : esquive ; K et L : sorts ; G : grimoire.
+## Clavier : ZQSD / WASD ou flèches ; J, clic ou Entrée : attaque ; Espace : esquive ; K et L : sorts ; U : ultime ; G : grimoire.
 
 var joystick := Vector2.ZERO ## posé par les commandes tactiles
 var attaque_tactile := false
@@ -41,6 +41,8 @@ func _input(ev: InputEvent) -> void:
 				appuie("esquive")
 			KEY_J, KEY_ENTER:
 				appuie("attaque")
+			KEY_U, KEY_F:
+				appuie("ultime")
 	elif ev is InputEventMouseButton and ev.pressed and ev.device != InputEvent.DEVICE_ID_EMULATION:
 		if ev.button_index == MOUSE_BUTTON_LEFT:
 			appuie("attaque")

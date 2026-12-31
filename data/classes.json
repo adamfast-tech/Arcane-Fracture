@@ -1,0 +1,1774 @@
+{
+ "classes": {
+  "epeiste": {
+   "nom": "Épéiste",
+   "ordre": "Lames du Vent",
+   "c": "#e0605a",
+   "icone": "swords",
+   "pv": 100,
+   "vitesse": 122,
+   "armure": 0,
+   "desc": "Trois coups, un pas, trois coups. Les Lames du Vent disent qu'un duel se gagne avant de dégainer.",
+   "don": [
+    "Lame vive",
+    "Ton 3e coup touché retire 0,5 s à toutes les recharges."
+   ],
+   "coups": [
+    [
+     "taille",
+     10,
+     40,
+     2.7,
+     0.29,
+     95,
+     0.22,
+     95
+    ],
+    [
+     "taille",
+     11,
+     42,
+     2.7,
+     0.29,
+     95,
+     0.22,
+     95
+    ],
+    [
+     "taille",
+     21,
+     50,
+     3.2,
+     0.42,
+     235,
+     0.5,
+     170
+    ]
+   ],
+   "ultime": [
+    "Mille lames",
+    "Vingt lames spectrales traversent tout ce qui respire autour de toi."
+   ],
+   "ordre_runes": [
+    "foudre",
+    "vent",
+    "feu",
+    "givre",
+    "lumiere",
+    "terre",
+    "nature",
+    "ombre"
+   ]
+  },
+  "mage": {
+   "nom": "Mage",
+   "ordre": "Collège Arcanique",
+   "c": "#6f8cff",
+   "icone": "cercle_runique",
+   "pv": 82,
+   "vitesse": 118,
+   "armure": 0,
+   "desc": "Le Collège apprend à lire la trame. Toi, tu écris dans la marge.",
+   "don": [
+    "Résonance",
+    "Tes fusions frappent 25 % plus fort et rendent la moitié de la recharge des deux runes."
+   ],
+   "coups": [
+    [
+     "tir",
+     9,
+     300,
+     5,
+     0.3,
+     40,
+     0.35,
+     0
+    ],
+    [
+     "tir",
+     9,
+     300,
+     5,
+     0.3,
+     40,
+     0.35,
+     0
+    ],
+    [
+     "tir",
+     19,
+     250,
+     10,
+     0.46,
+     130,
+     0.45,
+     0
+    ]
+   ],
+   "ultime": [
+    "Météore arcanique",
+    "Un météore déchire le ciel de l'Écho et tombe où tu regardes."
+   ],
+   "ordre_runes": [
+    "feu",
+    "givre",
+    "foudre",
+    "vent",
+    "terre",
+    "lumiere",
+    "nature",
+    "ombre"
+   ]
+  },
+  "archer": {
+   "nom": "Archer",
+   "ordre": "Vigiles Sylvestres",
+   "c": "#6fc46a",
+   "icone": "tir_precision",
+   "pv": 88,
+   "vitesse": 132,
+   "armure": 0,
+   "desc": "Un Vigile tire une seule flèche. Les autres, il les tire par politesse.",
+   "don": [
+    "Œil du chasseur",
+    "Plus la cible est loin, plus tu frappes fort : jusqu'à +40 %."
+   ],
+   "coups": [
+    [
+     "tir",
+     9,
+     430,
+     4,
+     0.25,
+     45,
+     0.4,
+     0
+    ],
+    [
+     "tir",
+     9,
+     430,
+     4,
+     0.25,
+     45,
+     0.4,
+     0
+    ],
+    [
+     "tir",
+     8,
+     430,
+     4,
+     0.4,
+     80,
+     0.45,
+     0
+    ]
+   ],
+   "ultime": [
+    "Pluie d'étoiles",
+    "Seize étoiles tombent sur tes ennemis. Fais un vœu."
+   ],
+   "ordre_runes": [
+    "vent",
+    "feu",
+    "givre",
+    "nature",
+    "foudre",
+    "terre",
+    "lumiere",
+    "ombre"
+   ]
+  },
+  "clerc": {
+   "nom": "Clerc",
+   "ordre": "Ordre de l'Aube",
+   "c": "#ffd980",
+   "icone": "exorcisme",
+   "pv": 108,
+   "vitesse": 114,
+   "armure": 5,
+   "desc": "L'Ordre soigne d'abord et juge ensuite. Il arrive que l'ordre s'inverse.",
+   "don": [
+    "Grâce",
+    "Les soins en trop deviennent un bouclier, et chaque fusion te rend 6 PV."
+   ],
+   "coups": [
+    [
+     "taille",
+     11,
+     38,
+     2.5,
+     0.33,
+     110,
+     0.3,
+     80
+    ],
+    [
+     "taille",
+     12,
+     38,
+     2.5,
+     0.33,
+     110,
+     0.3,
+     80
+    ],
+    [
+     "taille",
+     20,
+     46,
+     3.4,
+     0.48,
+     210,
+     0.5,
+     110
+    ]
+   ],
+   "ultime": [
+    "Jugement solaire",
+    "Un pilier de lumière brûle tes ennemis et te rend 35 PV."
+   ],
+   "ordre_runes": [
+    "lumiere",
+    "foudre",
+    "feu",
+    "nature",
+    "terre",
+    "vent",
+    "givre",
+    "ombre"
+   ]
+  },
+  "necromancien": {
+   "nom": "Nécromancien",
+   "ordre": "Cercle des Cendres",
+   "c": "#a46be0",
+   "icone": "skull",
+   "pv": 88,
+   "vitesse": 116,
+   "armure": 0,
+   "desc": "Le Cercle ne réveille pas les morts : il leur demande un service, poliment, avec une faux.",
+   "don": [
+    "Moisson",
+    "Un ennemi vaincu sur quatre se relève en squelette à ton service (3 au plus)."
+   ],
+   "coups": [
+    [
+     "tir",
+     8,
+     230,
+     6,
+     0.3,
+     30,
+     0.35,
+     0
+    ],
+    [
+     "tir",
+     8,
+     230,
+     6,
+     0.3,
+     30,
+     0.35,
+     0
+    ],
+    [
+     "taille",
+     21,
+     52,
+     3.6,
+     0.5,
+     120,
+     0.5,
+     60
+    ]
+   ],
+   "ultime": [
+    "Armée des morts",
+    "Une onde d'ombre, puis six squelettes se lèvent ensemble."
+   ],
+   "ordre_runes": [
+    "ombre",
+    "terre",
+    "givre",
+    "nature",
+    "foudre",
+    "feu",
+    "vent",
+    "lumiere"
+   ]
+  },
+  "chevalier": {
+   "nom": "Chevalier",
+   "ordre": "Bastion d'Argent",
+   "c": "#b9c8e8",
+   "icone": "champion",
+   "pv": 132,
+   "vitesse": 108,
+   "armure": 18,
+   "desc": "Le Bastion a trois règles : tenir, tenir, et ne pas demander combien de temps.",
+   "don": [
+    "Bastion",
+    "Armure de 18 %. Une esquive au dernier moment donne 12 de bouclier."
+   ],
+   "coups": [
+    [
+     "taille",
+     13,
+     40,
+     2.5,
+     0.36,
+     130,
+     0.3,
+     80
+    ],
+    [
+     "taille",
+     14,
+     42,
+     2.6,
+     0.36,
+     130,
+     0.3,
+     80
+    ],
+    [
+     "taille",
+     24,
+     44,
+     2.8,
+     0.52,
+     330,
+     0.5,
+     190
+    ]
+   ],
+   "ultime": [
+    "Rempart sacré",
+    "Une onde repousse tout, et 60 de bouclier t'enveloppent."
+   ],
+   "ordre_runes": [
+    "lumiere",
+    "terre",
+    "vent",
+    "feu",
+    "foudre",
+    "nature",
+    "givre",
+    "ombre"
+   ]
+  },
+  "berserker": {
+   "nom": "Berserker",
+   "ordre": "Enfants de la Fureur",
+   "c": "#ff7a3a",
+   "icone": "rage_primordiale",
+   "pv": 118,
+   "vitesse": 118,
+   "armure": 0,
+   "desc": "Les Enfants de la Fureur ne comptent pas leurs blessures. Ils ne savent pas compter si loin.",
+   "don": [
+    "Fureur",
+    "Jusqu'à +60 % de dégâts quand ta vie baisse. Chaque ennemi vaincu te rend 2 PV."
+   ],
+   "coups": [
+    [
+     "taille",
+     16,
+     48,
+     3.0,
+     0.42,
+     150,
+     0.35,
+     110
+    ],
+    [
+     "taille",
+     17,
+     48,
+     3.0,
+     0.42,
+     150,
+     0.35,
+     110
+    ],
+    [
+     "taille",
+     32,
+     58,
+     3.9,
+     0.6,
+     300,
+     0.5,
+     190
+    ]
+   ],
+   "ultime": [
+    "Déchaînement",
+    "Un choc de titan, puis 8 s de frénésie."
+   ],
+   "ordre_runes": [
+    "terre",
+    "feu",
+    "vent",
+    "givre",
+    "ombre",
+    "foudre",
+    "nature",
+    "lumiere"
+   ]
+  }
+ },
+ "runes": {
+  "epeiste": {
+   "foudre": [
+    "Fente-éclair",
+    "fente",
+    4.0,
+    "fente",
+    "Traverse les ennemis en ligne droite.",
+    {}
+   ],
+   "vent": [
+    "Moulinet",
+    "moulinet",
+    6.0,
+    "moulinet",
+    "Tourne sur toi-même et efface les projectiles.",
+    {}
+   ],
+   "feu": [
+    "Vague ardente",
+    "vague",
+    3.2,
+    "brasier",
+    "Un croissant de feu jailli de la lame.",
+    {
+     "deg": [
+      17,
+      30,
+      52
+     ]
+    }
+   ],
+   "givre": [
+    "Éclats de givre",
+    "eclats",
+    3.6,
+    "eclat_givre",
+    "Des éclats qui ralentissent ; tenu à fond, une crête de glace.",
+    {}
+   ],
+   "lumiere": [
+    "Estoc céleste",
+    "rayon",
+    4.6,
+    "tir_precision",
+    "Un seul estoc, plus long que ta lame.",
+    {
+     "deg": [
+      22,
+      38,
+      66
+     ],
+     "l": [
+      130,
+      170,
+      230
+     ],
+     "w": [
+      12,
+      16,
+      24
+     ]
+    }
+   ],
+   "terre": [
+    "Pluie d'épées",
+    "pluie",
+    6.0,
+    "mille_lames",
+    "Des épées tombent du ciel sur la cible.",
+    {
+     "objet": "epee",
+     "deg": [
+      13,
+      14,
+      16
+     ],
+     "nb": [
+      4,
+      7,
+      12
+     ]
+    }
+   ],
+   "nature": [
+    "Valse des ronces",
+    "couronne",
+    5.0,
+    "danse_lames",
+    "Des feuilles coupantes partent en couronne et empoisonnent.",
+    {
+     "deg": [
+      9,
+      10,
+      12
+     ],
+     "nb": [
+      8,
+      12,
+      18
+     ]
+    }
+   ],
+   "ombre": [
+    "Danse de la mort",
+    "danse",
+    8.0,
+    "pas_du_vent",
+    "Disparais, et frappe chaque ennemi proche une fois.",
+    {
+     "deg": [
+      20,
+      24,
+      30
+     ],
+     "nb": [
+      3,
+      5,
+      8
+     ]
+    }
+   ]
+  },
+  "mage": {
+   "feu": [
+    "Boule de feu",
+    "boule",
+    2.8,
+    "brasier",
+    "Explose au premier contact.",
+    {
+     "deg": [
+      20,
+      34,
+      60
+     ],
+     "r": [
+      34,
+      46,
+      68
+     ]
+    }
+   ],
+   "givre": [
+    "Stalactites",
+    "pluie",
+    4.4,
+    "eclat_givre",
+    "Le plafond du monde se décroche.",
+    {
+     "objet": "glace",
+     "deg": [
+      12,
+      14,
+      16
+     ],
+     "nb": [
+      4,
+      7,
+      11
+     ]
+    }
+   ],
+   "foudre": [
+    "Éclair en chaîne",
+    "chaine",
+    3.4,
+    "etincelle",
+    "Saute d'ennemi en ennemi.",
+    {
+     "deg": [
+      17,
+      21,
+      28
+     ],
+     "nb": [
+      3,
+      5,
+      8
+     ]
+    }
+   ],
+   "vent": [
+    "Onde arcanique",
+    "nova",
+    5.0,
+    "sparkle",
+    "Repousse tout ce qui t'approche de trop près.",
+    {
+     "deg": [
+      14,
+      24,
+      40
+     ],
+     "r": [
+      60,
+      82,
+      110
+     ],
+     "recul": 320
+    }
+   ],
+   "terre": [
+    "Pic rocheux",
+    "crete",
+    4.2,
+    "dechirure",
+    "Une crête de pierre court devant toi.",
+    {
+     "m": "roche",
+     "deg": [
+      22,
+      30,
+      42
+     ],
+     "nb": [
+      5,
+      7,
+      11
+     ]
+    }
+   ],
+   "lumiere": [
+    "Rayon arcanique",
+    "rayon",
+    6.0,
+    "rune",
+    "Un rayon tenu qui balaie avec ton regard.",
+    {
+     "deg": [
+      8,
+      9,
+      11
+     ],
+     "l": [
+      190,
+      220,
+      260
+     ],
+     "w": [
+      8,
+      11,
+      17
+     ],
+     "tenu": [
+      0.7,
+      1.1,
+      1.7
+     ]
+    }
+   ],
+   "nature": [
+    "Étreinte de la forêt",
+    "ronces",
+    5.4,
+    "seve_vitale",
+    "Des racines sortent de terre et retiennent.",
+    {
+     "deg": [
+      15,
+      24,
+      40
+     ],
+     "r": [
+      40,
+      56,
+      78
+     ]
+    }
+   ],
+   "ombre": [
+    "Puits du néant",
+    "vortex",
+    7.0,
+    "distorsion",
+    "Un trou dans la trame. Tout y glisse.",
+    {
+     "deg": [
+      7,
+      8,
+      10
+     ],
+     "r": [
+      60,
+      80,
+      108
+     ],
+     "dur": [
+      1.6,
+      2.2,
+      3.0
+     ]
+    }
+   ]
+  },
+  "archer": {
+   "vent": [
+    "Salve",
+    "salve",
+    3.0,
+    "target",
+    "Un éventail de flèches.",
+    {
+     "deg": [
+      9,
+      10,
+      11
+     ],
+     "nb": [
+      5,
+      7,
+      11
+     ]
+    }
+   ],
+   "feu": [
+    "Flèche à braises",
+    "boule",
+    3.0,
+    "terre_brulee",
+    "Une flèche qui finit en incendie.",
+    {
+     "fleche": true,
+     "deg": [
+      20,
+      34,
+      58
+     ],
+     "r": [
+      32,
+      44,
+      62
+     ]
+    }
+   ],
+   "givre": [
+    "Flèche boréale",
+    "trait",
+    3.4,
+    "eclat_givre",
+    "Perce tout sur son passage et gèle.",
+    {
+     "deg": [
+      20,
+      34,
+      58
+     ],
+     "r": [
+      10,
+      13,
+      20
+     ]
+    }
+   ],
+   "nature": [
+    "Fosse aux épines",
+    "piege",
+    5.0,
+    "seve_vitale",
+    "Un sol d'épines qui empoisonne.",
+    {
+     "deg": [
+      6,
+      7,
+      9
+     ],
+     "r": [
+      38,
+      50,
+      70
+     ],
+     "dur": [
+      2.4,
+      3.2,
+      4.2
+     ]
+    }
+   ],
+   "foudre": [
+    "Flèche d'orage",
+    "trait",
+    4.0,
+    "javelot_foudre",
+    "La foudre saute de la flèche aux voisins.",
+    {
+     "deg": [
+      18,
+      28,
+      46
+     ],
+     "r": [
+      9,
+      11,
+      16
+     ],
+     "chaine": [
+      2,
+      3,
+      5
+     ]
+    }
+   ],
+   "terre": [
+    "Baliste",
+    "trait",
+    5.6,
+    "fente_percante",
+    "Un trait de siège. Oui, à la main.",
+    {
+     "deg": [
+      34,
+      56,
+      96
+     ],
+     "r": [
+      14,
+      18,
+      26
+     ],
+     "recul": 380,
+     "gros": true
+    }
+   ],
+   "lumiere": [
+    "Constellation",
+    "pluie",
+    6.0,
+    "constellation",
+    "Sept étoiles, parfois douze.",
+    {
+     "objet": "etoile",
+     "deg": [
+      14,
+      15,
+      17
+     ],
+     "nb": [
+      4,
+      7,
+      12
+     ]
+    }
+   ],
+   "ombre": [
+    "Tir de l'âme",
+    "ames",
+    5.0,
+    "sacrifice_ames",
+    "Des flèches d'âme qui trouvent toutes seules.",
+    {
+     "deg": [
+      13,
+      14,
+      16
+     ],
+     "nb": [
+      3,
+      5,
+      8
+     ]
+    }
+   ]
+  },
+  "clerc": {
+   "lumiere": [
+    "Rayon de l'aube",
+    "rayon",
+    4.4,
+    "exorcisme",
+    "Une ligne de matin.",
+    {
+     "deg": [
+      20,
+      36,
+      62
+     ],
+     "l": [
+      170,
+      200,
+      250
+     ],
+     "w": [
+      14,
+      18,
+      28
+     ]
+    }
+   ],
+   "foudre": [
+    "Châtiment",
+    "colonnes",
+    4.2,
+    "tranche_tonnerre",
+    "Le ciel désigne les coupables les plus proches.",
+    {
+     "deg": [
+      24,
+      26,
+      30
+     ],
+     "nb": [
+      1,
+      3,
+      6
+     ]
+    }
+   ],
+   "feu": [
+    "Encensoir ardent",
+    "nova",
+    4.4,
+    "brasier",
+    "Un cercle de feu béni qui brûle longtemps.",
+    {
+     "deg": [
+      14,
+      24,
+      40
+     ],
+     "r": [
+      54,
+      72,
+      96
+     ]
+    }
+   ],
+   "nature": [
+    "Renouveau",
+    "source",
+    9.0,
+    "seve_vitale",
+    "Une source qui te suit et te soigne.",
+    {
+     "soin": [
+      2.0,
+      2.6,
+      3.4
+     ],
+     "dur": [
+      2.0,
+      3.0,
+      4.0
+     ],
+     "r": [
+      36,
+      44,
+      56
+     ],
+     "deg": [
+      4,
+      5,
+      7
+     ]
+    }
+   ],
+   "terre": [
+    "Sanctuaire",
+    "sanctuaire",
+    8.0,
+    "champion",
+    "Un sol sacré : tu y reçois deux fois moins de dégâts.",
+    {
+     "r": [
+      48,
+      60,
+      78
+     ],
+     "dur": [
+      2.6,
+      3.6,
+      5.0
+     ],
+     "deg": [
+      5,
+      7,
+      9
+     ]
+    }
+   ],
+   "vent": [
+    "Chérubins",
+    "ames",
+    5.0,
+    "etincelle",
+    "De petites plumes très en colère.",
+    {
+     "deg": [
+      11,
+      12,
+      14
+     ],
+     "nb": [
+      4,
+      6,
+      9
+     ]
+    }
+   ],
+   "givre": [
+    "Eau bénite",
+    "boule",
+    5.0,
+    "saignee",
+    "Éclate en flaque : les ennemis glissent, toi tu guéris.",
+    {
+     "deg": [
+      16,
+      26,
+      44
+     ],
+     "r": [
+      40,
+      52,
+      70
+     ],
+     "flaque": true
+    }
+   ],
+   "ombre": [
+    "Martyre",
+    "martyre",
+    7.0,
+    "pluie_sang",
+    "Tu donnes 6 PV. L'ombre rend au centuple, et un peu à toi.",
+    {
+     "deg": [
+      28,
+      46,
+      78
+     ],
+     "r": [
+      66,
+      84,
+      112
+     ],
+     "prix": 6
+    }
+   ]
+  },
+  "necromancien": {
+   "ombre": [
+    "Orbe de néant",
+    "orbe",
+    4.6,
+    "distorsion",
+    "Une orbe lente qui ronge tout ce qu'elle croise.",
+    {
+     "deg": [
+      8,
+      9,
+      11
+     ],
+     "r": [
+      24,
+      30,
+      42
+     ]
+    }
+   ],
+   "terre": [
+    "Relever les morts",
+    "invoque",
+    8.0,
+    "compagnie_spectrale",
+    "Des squelettes se lèvent et se battent pour toi.",
+    {
+     "allie": "squelette",
+     "nb": [
+      1,
+      2,
+      3
+     ]
+    }
+   ],
+   "givre": [
+    "Lances d'os",
+    "eclats",
+    3.2,
+    "dechirure",
+    "Le froid de la tombe, en plus pointu.",
+    {
+     "m": "os",
+     "deg": [
+      12,
+      13,
+      15
+     ],
+     "nb": [
+      3,
+      5,
+      9
+     ],
+     "perce": true
+    }
+   ],
+   "nature": [
+    "Peste",
+    "boule",
+    4.6,
+    "skull",
+    "Un nuage qui empoisonne et s'attarde.",
+    {
+     "deg": [
+      10,
+      16,
+      28
+     ],
+     "r": [
+      38,
+      50,
+      70
+     ],
+     "nuage": true
+    }
+   ],
+   "foudre": [
+    "Chaîne d'âmes",
+    "chaine",
+    4.0,
+    "sacrifice_ames",
+    "Relie tes ennemis et boit à la source.",
+    {
+     "deg": [
+      14,
+      18,
+      24
+     ],
+     "nb": [
+      3,
+      5,
+      8
+     ],
+     "drain": 0.12
+    }
+   ],
+   "feu": [
+    "Sang bouillant",
+    "colonnes",
+    5.0,
+    "pluie_sang",
+    "Le sang de tes ennemis choisit son camp.",
+    {
+     "deg": [
+      20,
+      22,
+      26
+     ],
+     "nb": [
+      2,
+      4,
+      7
+     ],
+     "sang": true
+    }
+   ],
+   "vent": [
+    "Tempête d'os",
+    "orbite",
+    7.0,
+    "lames_orbitales",
+    "Un tourbillon d'os tourne autour de toi.",
+    {
+     "m": "os",
+     "deg": [
+      7,
+      8,
+      10
+     ],
+     "nb": [
+      4,
+      6,
+      9
+     ],
+     "dur": [
+      2.4,
+      3.4,
+      4.6
+     ]
+    }
+   ],
+   "lumiere": [
+    "Lanterne des morts",
+    "totem",
+    8.0,
+    "exorcisme",
+    "Les âmes viennent à la lumière. Et te rendent la vie.",
+    {
+     "objet": "lanterne",
+     "deg": [
+      9,
+      11,
+      14
+     ],
+     "r": [
+      66,
+      80,
+      100
+     ],
+     "dur": [
+      3.5,
+      4.5,
+      6
+     ],
+     "soin": 1.2
+    }
+   ]
+  },
+  "chevalier": {
+   "lumiere": [
+    "Lame de justice",
+    "vague",
+    3.6,
+    "champion",
+    "Un croissant de lumière qui marque les coupables.",
+    {
+     "deg": [
+      18,
+      32,
+      56
+     ]
+    }
+   ],
+   "terre": [
+    "Muraille",
+    "muraille",
+    7.0,
+    "bouclier_leve",
+    "Lève un anneau de pierre et te couvre.",
+    {
+     "deg": [
+      14,
+      22,
+      36
+     ],
+     "bouc": [
+      10,
+      18,
+      32
+     ]
+    }
+   ],
+   "vent": [
+    "Galop de fer",
+    "fente",
+    5.0,
+    "fente_percante",
+    "Une charge que personne n'a jamais arrêtée deux fois.",
+    {
+     "charge": true
+    }
+   ],
+   "feu": [
+    "Oriflamme",
+    "totem",
+    8.0,
+    "terre_brulee",
+    "Plante l'étendard : le sol brûle, tu frappes 25 % plus fort.",
+    {
+     "objet": "etendard",
+     "deg": [
+      7,
+      9,
+      12
+     ],
+     "r": [
+      60,
+      74,
+      94
+     ],
+     "dur": [
+      3.5,
+      4.5,
+      6
+     ],
+     "ardeur": 0.25
+    }
+   ],
+   "foudre": [
+    "Marteau du ciel",
+    "marteau",
+    5.6,
+    "tranche_tonnerre",
+    "Un marteau. Très grand. Très haut. Puis très bas.",
+    {
+     "deg": [
+      36,
+      58,
+      98
+     ],
+     "r": [
+      34,
+      46,
+      66
+     ]
+    }
+   ],
+   "nature": [
+    "Rangée de pieux",
+    "crete",
+    4.6,
+    "danse_lames",
+    "La forêt prête ses arbres au Bastion.",
+    {
+     "m": "bois",
+     "deg": [
+      22,
+      30,
+      42
+     ],
+     "nb": [
+      5,
+      7,
+      11
+     ]
+    }
+   ],
+   "givre": [
+    "Serment de givre",
+    "nova",
+    6.0,
+    "bouclier_arcanique",
+    "Gèle les alentours et durcit ton armure.",
+    {
+     "deg": [
+      12,
+      20,
+      34
+     ],
+     "r": [
+      58,
+      78,
+      104
+     ],
+     "bouc": [
+      5,
+      9,
+      16
+     ]
+    }
+   ],
+   "ombre": [
+    "Charge des damnés",
+    "spectres",
+    7.0,
+    "compagnie_spectrale",
+    "D'anciens chevaliers chargent encore.",
+    {
+     "deg": [
+      18,
+      20,
+      24
+     ],
+     "nb": [
+      3,
+      5,
+      7
+     ]
+    }
+   ]
+  },
+  "berserker": {
+   "terre": [
+    "Séisme du titan",
+    "seisme",
+    5.0,
+    "dechirure",
+    "Fends le sol dans plusieurs directions.",
+    {
+     "m": "roche",
+     "deg": [
+      20,
+      24,
+      32
+     ],
+     "nb": [
+      3,
+      5,
+      8
+     ]
+    }
+   ],
+   "feu": [
+    "Saut météore",
+    "bond",
+    5.0,
+    "rage_primordiale",
+    "Saute, brûle, retombe.",
+    {
+     "deg": [
+      30,
+      48,
+      82
+     ],
+     "r": [
+      42,
+      56,
+      80
+     ]
+    }
+   ],
+   "vent": [
+    "Tourbillon de haches",
+    "moulinet",
+    6.0,
+    "hache_tournoyante",
+    "Tourne. Encore. Encore.",
+    {
+     "haches": true
+    }
+   ],
+   "givre": [
+    "Hache du grand nord",
+    "boomerang",
+    3.6,
+    "hache_tournoyante",
+    "Part, gèle, revient.",
+    {
+     "deg": [
+      14,
+      18,
+      26
+     ],
+     "r": [
+      16,
+      20,
+      30
+     ]
+    }
+   ],
+   "ombre": [
+    "Rage de sang",
+    "rage",
+    10.0,
+    "saignee",
+    "Brûle 8 PV : 5 s de frénésie et de vol de vie.",
+    {
+     "prix": 8,
+     "deg": [
+      16,
+      26,
+      44
+     ],
+     "r": [
+      60,
+      74,
+      94
+     ],
+     "dur": [
+      4,
+      5,
+      7
+     ]
+    }
+   ],
+   "foudre": [
+    "Cri des ancêtres",
+    "cri",
+    6.0,
+    "tranche_orage",
+    "Tu cries. Le ciel répond.",
+    {
+     "deg": [
+      14,
+      18,
+      24
+     ],
+     "r": [
+      80,
+      100,
+      130
+     ],
+     "nb": [
+      2,
+      4,
+      7
+     ]
+    }
+   ],
+   "nature": [
+    "Loups de guerre",
+    "invoque",
+    9.0,
+    "compagnie_spectrale",
+    "La meute court avec toi.",
+    {
+     "allie": "loup",
+     "nb": [
+      1,
+      2,
+      3
+     ]
+    }
+   ],
+   "lumiere": [
+    "Totem ancestral",
+    "totem",
+    9.0,
+    "champion",
+    "L'esprit de l'ours veille : tu frappes et tu guéris.",
+    {
+     "objet": "totem",
+     "deg": [
+      10,
+      13,
+      17
+     ],
+     "r": [
+      60,
+      76,
+      96
+     ],
+     "dur": [
+      4,
+      5,
+      7
+     ],
+     "soin": 1.0,
+     "ardeur": 0.2
+    }
+   ]
+  }
+ },
+ "fusions": {
+  "feu+foudre": [
+   "Nova de plasma",
+   "plasma",
+   1.5
+  ],
+  "feu+givre": [
+   "Choc de vapeur",
+   "vapeur",
+   2.2
+  ],
+  "feu+vent": [
+   "Tornade de flammes",
+   "tornade",
+   3.4
+  ],
+  "givre+vent": [
+   "Blizzard",
+   "blizzard",
+   3.6
+  ],
+  "foudre+vent": [
+   "Œil de l'orage",
+   "oeil",
+   3.2
+  ],
+  "foudre+givre": [
+   "Prison de cristal",
+   "prison",
+   1.7
+  ],
+  "feu+lumiere": [
+   "Soleil captif",
+   "soleil",
+   3.0
+  ],
+  "feu+nature": [
+   "Brasier sauvage",
+   "incendie",
+   3.2
+  ],
+  "feu+ombre": [
+   "Soleil noir",
+   "soleil_noir",
+   2.4
+  ],
+  "feu+terre": [
+   "Volcan",
+   "volcan",
+   3.2
+  ],
+  "foudre+lumiere": [
+   "Jugement céleste",
+   "jugement",
+   2.0
+  ],
+  "foudre+nature": [
+   "Arbre-foudre",
+   "arbre_foudre",
+   3.2
+  ],
+  "foudre+ombre": [
+   "Orage du néant",
+   "orage_neant",
+   2.6
+  ],
+  "foudre+terre": [
+   "Champ magnétique",
+   "aimant",
+   2.4
+  ],
+  "givre+lumiere": [
+   "Aurore boréale",
+   "aurore",
+   3.4
+  ],
+  "givre+nature": [
+   "Jardin d'hiver",
+   "jardin",
+   2.6
+  ],
+  "givre+ombre": [
+   "Nuit éternelle",
+   "nuit",
+   3.0
+  ],
+  "givre+terre": [
+   "Avalanche",
+   "avalanche",
+   2.0
+  ],
+  "lumiere+nature": [
+   "Printemps éternel",
+   "printemps",
+   3.6
+  ],
+  "lumiere+ombre": [
+   "Éclipse",
+   "eclipse",
+   2.6
+  ],
+  "lumiere+terre": [
+   "Cathédrale",
+   "cathedrale",
+   3.6
+  ],
+  "lumiere+vent": [
+   "Ailes de l'aube",
+   "ailes",
+   2.8
+  ],
+  "nature+ombre": [
+   "Floraison funeste",
+   "funeste",
+   3.6
+  ],
+  "nature+terre": [
+   "Racines du monde",
+   "racines",
+   2.6
+  ],
+  "nature+vent": [
+   "Tempête de pétales",
+   "petales",
+   3.4
+  ],
+  "ombre+terre": [
+   "Gouffre",
+   "gouffre",
+   2.6
+  ],
+  "ombre+vent": [
+   "Nuée de corbeaux",
+   "corbeaux",
+   3.0
+  ],
+  "terre+vent": [
+   "Tempête de sable",
+   "sable",
+   3.4
+  ]
+ },
+ "accents": {
+  "epeiste": [
+   [
+    "des mille lames",
+    "Six lames spectrales croisent la fusion."
+   ],
+   {
+    "foudre+vent": "Orage d'acier",
+    "ombre+vent": "Danse des corbeaux",
+    "lumiere+terre": "Bastion de lames",
+    "feu+lumiere": "Lame divine"
+   }
+  ],
+  "mage": [
+   [
+    "résonante",
+    "La fusion rend la moitié des recharges et se répète en écho."
+   ],
+   {
+    "feu+terre": "Colère du Collège",
+    "lumiere+ombre": "Singularité",
+    "foudre+ombre": "Déchirure",
+    "givre+ombre": "Zéro absolu"
+   }
+  ],
+  "archer": [
+   [
+    "du vigile",
+    "Une volée de flèches suit chaque fusion."
+   ],
+   {
+    "lumiere+vent": "Ceinture d'Orion",
+    "nature+vent": "Chasse sauvage",
+    "givre+lumiere": "Flèche boréale majeure",
+    "nature+ombre": "Fleur de mort"
+   }
+  ],
+  "clerc": [
+   [
+    "bénie",
+    "La fusion te soigne et te couvre."
+   ],
+   {
+    "lumiere+terre": "Cathédrale de lumière",
+    "foudre+lumiere": "Jugement dernier",
+    "lumiere+nature": "Jardin céleste",
+    "feu+lumiere": "Aube éternelle"
+   }
+  ],
+  "necromancien": [
+   [
+    "des tombes",
+    "Un squelette se lève dans la fusion."
+   ],
+   {
+    "ombre+terre": "Jour des morts",
+    "nature+ombre": "Pandémie",
+    "givre+ombre": "Nuit des damnés",
+    "foudre+ombre": "Âmes damnées"
+   }
+  ],
+  "chevalier": [
+   [
+    "du Bastion",
+    "La fusion te donne 14 de bouclier et étourdit."
+   ],
+   {
+    "lumiere+terre": "Citadelle éternelle",
+    "terre+vent": "Croisade",
+    "givre+terre": "Forteresse de glace",
+    "foudre+terre": "Ost royal"
+   }
+  ],
+  "berserker": [
+   [
+    "du titan",
+    "La fusion fait trembler la terre et te met en rage."
+   ],
+   {
+    "feu+terre": "Chute du titan",
+    "terre+vent": "Tourbillon du clan",
+    "nature+terre": "Séisme ancestral",
+    "feu+ombre": "Bain de sang"
+   }
+  ]
+ }
+}

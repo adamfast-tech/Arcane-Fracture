@@ -1,0 +1,1276 @@
+{
+ "epeiste": [
+  {
+   "nom": "Duelliste",
+   "icone": "swords",
+   "noeuds": [
+    [
+     "Estoc",
+     3,
+     {
+      "att": 4
+     }
+    ],
+    [
+     "Élan",
+     3,
+     {
+      "vit": 2
+     }
+    ],
+    [
+     "Lame affûtée",
+     3,
+     {
+      "crit": 2
+     }
+    ],
+    [
+     "Riposte",
+     3,
+     {
+      "cad": 3
+     }
+    ],
+    [
+     "Garde haute",
+     2,
+     {
+      "bouc": 8
+     }
+    ],
+    [
+     "Botte secrète",
+     2,
+     {
+      "critd": 20
+     }
+    ],
+    [
+     "Maître d'armes",
+     1,
+     {
+      "att": 12
+     }
+    ]
+   ],
+   "cle": [
+    "Danse parfaite",
+    "Chaque critique retire 0,3 s à toutes les recharges.",
+    "danse_parfaite"
+   ]
+  },
+  {
+   "nom": "Lame-tempête",
+   "icone": "tranche_orage",
+   "noeuds": [
+    [
+     "Acier chargé",
+     3,
+     {
+      "e_foudre": 6
+     }
+    ],
+    [
+     "Influx",
+     3,
+     {
+      "cd": 2
+     }
+    ],
+    [
+     "Rebond",
+     3,
+     {
+      "rune": 4
+     }
+    ],
+    [
+     "Tension",
+     3,
+     {
+      "ult": 8
+     }
+    ],
+    [
+     "Ciel lourd",
+     2,
+     {
+      "zone": 8
+     }
+    ],
+    [
+     "Tempête d'acier",
+     2,
+     {
+      "e_vent": 10
+     }
+    ],
+    [
+     "Cœur d'orage",
+     1,
+     {
+      "fusion": 15
+     }
+    ]
+   ],
+   "cle": [
+    "Orage d'acier",
+    "Ton 3e coup fait tomber la foudre sur chaque ennemi touché.",
+    "orage_acier"
+   ]
+  },
+  {
+   "nom": "Lame spectrale",
+   "icone": "compagnie_spectrale",
+   "noeuds": [
+    [
+     "Lame d'ombre",
+     3,
+     {
+      "e_ombre": 6
+     }
+    ],
+    [
+     "Voile spectral",
+     3,
+     {
+      "arm": 2
+     }
+    ],
+    [
+     "Fil spectral",
+     3,
+     {
+      "vol": 0.6
+     }
+    ],
+    [
+     "Esprit vif",
+     3,
+     {
+      "cd": 2
+     }
+    ],
+    [
+     "Pas de l'ombre",
+     2,
+     {
+      "esq": 0.5
+     }
+    ],
+    [
+     "Chair spectrale",
+     2,
+     {
+      "pv": 10
+     }
+    ],
+    [
+     "Au-delà",
+     1,
+     {
+      "ultd": 30
+     }
+    ]
+   ],
+   "cle": [
+    "Double fantôme",
+    "Un double répète ton 3e coup à moitié force, et te rend 1 PV par ennemi touché.",
+    "double_fantome"
+   ]
+  }
+ ],
+ "mage": [
+  {
+   "nom": "Pyromancie",
+   "icone": "brasier",
+   "noeuds": [
+    [
+     "Combustion",
+     3,
+     {
+      "e_feu": 6
+     }
+    ],
+    [
+     "Ardeur",
+     3,
+     {
+      "att": 4
+     }
+    ],
+    [
+     "Braises",
+     3,
+     {
+      "rune": 4
+     }
+    ],
+    [
+     "Torche vivante",
+     3,
+     {
+      "cad": 3
+     }
+    ],
+    [
+     "Fournaise",
+     2,
+     {
+      "zone": 8
+     }
+    ],
+    [
+     "Souffle ardent",
+     2,
+     {
+      "e_feu": 10
+     }
+    ],
+    [
+     "Âme du phénix",
+     1,
+     {
+      "pv": 25
+     }
+    ]
+   ],
+   "cle": [
+    "Pyromanie",
+    "Un ennemi en feu explose en mourant.",
+    "pyromanie"
+   ]
+  },
+  {
+   "nom": "Cryomancie",
+   "icone": "eclat_givre",
+   "noeuds": [
+    [
+     "Morsure du froid",
+     3,
+     {
+      "e_givre": 6
+     }
+    ],
+    [
+     "Peau de givre",
+     3,
+     {
+      "arm": 2
+     }
+    ],
+    [
+     "Éclats",
+     3,
+     {
+      "crit": 2
+     }
+    ],
+    [
+     "Cristal de mana",
+     3,
+     {
+      "cd": 2
+     }
+    ],
+    [
+     "Carapace de glace",
+     2,
+     {
+      "bouc": 8
+     }
+    ],
+    [
+     "Stalactites",
+     2,
+     {
+      "e_givre": 10
+     }
+    ],
+    [
+     "Cœur de glace",
+     1,
+     {
+      "rune": 14
+     }
+    ]
+   ],
+   "cle": [
+    "Zéro absolu",
+    "Les ennemis gelés subissent 35 % de plus, et ton esquive gèle autour de toi.",
+    "zero_absolu"
+   ]
+  },
+  {
+   "nom": "Arcanomancie",
+   "icone": "cercle_runique",
+   "noeuds": [
+    [
+     "Résonance",
+     3,
+     {
+      "fusion": 5
+     }
+    ],
+    [
+     "Flux vital",
+     3,
+     {
+      "regen": 2
+     }
+    ],
+    [
+     "Concentration",
+     3,
+     {
+      "rune": 4
+     }
+    ],
+    [
+     "Esprit vif",
+     3,
+     {
+      "cd": 2
+     }
+    ],
+    [
+     "Pli de l'espace",
+     2,
+     {
+      "esq": 0.5
+     }
+    ],
+    [
+     "Écho de mana",
+     2,
+     {
+      "ult": 14
+     }
+    ],
+    [
+     "Archimage",
+     1,
+     {
+      "fusion": 18
+     }
+    ]
+   ],
+   "cle": [
+    "Surcharge arcanique",
+    "Une fusion remet toutes tes recharges à zéro.",
+    "surcharge"
+   ]
+  }
+ ],
+ "archer": [
+  {
+   "nom": "Tireur d'élite",
+   "icone": "target",
+   "noeuds": [
+    [
+     "Point faible",
+     3,
+     {
+      "crit": 2
+     }
+    ],
+    [
+     "Perforation",
+     3,
+     {
+      "att": 4
+     }
+    ],
+    [
+     "Cadence",
+     3,
+     {
+      "cad": 3
+     }
+    ],
+    [
+     "Flèches lestées",
+     3,
+     {
+      "critd": 12
+     }
+    ],
+    [
+     "Tir double",
+     2,
+     {
+      "proj": 0.5
+     }
+    ],
+    [
+     "Sang-froid",
+     2,
+     {
+      "crit": 4
+     }
+    ],
+    [
+     "Légende de l'arc",
+     1,
+     {
+      "att": 14
+     }
+    ]
+   ],
+   "cle": [
+    "Œil du faucon",
+    "Tes critiques font trois fois les dégâts, et tes flèches percent.",
+    "oeil_faucon"
+   ]
+  },
+  {
+   "nom": "Pisteur",
+   "icone": "seve_vitale",
+   "noeuds": [
+    [
+     "Pointes empoisonnées",
+     3,
+     {
+      "e_nature": 6
+     }
+    ],
+    [
+     "Pas de loup",
+     3,
+     {
+      "vit": 2
+     }
+    ],
+    [
+     "Venin concentré",
+     3,
+     {
+      "rune": 4
+     }
+    ],
+    [
+     "Affût",
+     3,
+     {
+      "cd": 2
+     }
+    ],
+    [
+     "Camouflage",
+     2,
+     {
+      "esq": 0.5
+     }
+    ],
+    [
+     "Herboristerie",
+     2,
+     {
+      "regen": 4
+     }
+    ],
+    [
+     "Prédateur",
+     1,
+     {
+      "e_nature": 20
+     }
+    ]
+   ],
+   "cle": [
+    "Maître de la traque",
+    "Un ennemi empoisonné explose en épines à sa mort.",
+    "traque"
+   ]
+  },
+  {
+   "nom": "Flèches astrales",
+   "icone": "constellation",
+   "noeuds": [
+    [
+     "Lumière astrale",
+     3,
+     {
+      "e_lumiere": 6
+     }
+    ],
+    [
+     "Poussière d'étoiles",
+     3,
+     {
+      "fusion": 5
+     }
+    ],
+    [
+     "Ciel clair",
+     3,
+     {
+      "ult": 8
+     }
+    ],
+    [
+     "Comète",
+     3,
+     {
+      "rune": 4
+     }
+    ],
+    [
+     "Orbite",
+     2,
+     {
+      "zone": 8
+     }
+    ],
+    [
+     "Aurore",
+     2,
+     {
+      "pv": 10
+     }
+    ],
+    [
+     "Supernova",
+     1,
+     {
+      "ultd": 30
+     }
+    ]
+   ],
+   "cle": [
+    "Étoiles de l'Aube",
+    "Chaque fusion fait tomber cinq étoiles.",
+    "etoiles"
+   ]
+  }
+ ],
+ "clerc": [
+  {
+   "nom": "Sanctification",
+   "icone": "exorcisme",
+   "noeuds": [
+    [
+     "Mains bénies",
+     3,
+     {
+      "regen": 2
+     }
+    ],
+    [
+     "Onction",
+     3,
+     {
+      "pv": 7
+     }
+    ],
+    [
+     "Aura apaisante",
+     3,
+     {
+      "arm": 2
+     }
+    ],
+    [
+     "Ferveur",
+     3,
+     {
+      "cad": 3
+     }
+    ],
+    [
+     "Refuge",
+     2,
+     {
+      "bouc": 10
+     }
+    ],
+    [
+     "Cantique",
+     2,
+     {
+      "vol": 1
+     }
+    ],
+    [
+     "Main divine",
+     1,
+     {
+      "pv": 30
+     }
+    ]
+   ],
+   "cle": [
+    "Miracle",
+    "Une fois par partie, un coup mortel te laisse debout avec la moitié de ta vie.",
+    "miracle"
+   ]
+  },
+  {
+   "nom": "Jugement",
+   "icone": "tranche_tonnerre",
+   "noeuds": [
+    [
+     "Châtiment",
+     3,
+     {
+      "e_foudre": 6
+     }
+    ],
+    [
+     "Zèle",
+     3,
+     {
+      "att": 4
+     }
+    ],
+    [
+     "Regard juste",
+     3,
+     {
+      "crit": 2
+     }
+    ],
+    [
+     "Rayonnement",
+     3,
+     {
+      "e_lumiere": 6
+     }
+    ],
+    [
+     "Sentence",
+     2,
+     {
+      "critd": 20
+     }
+    ],
+    [
+     "Glaive de la foi",
+     2,
+     {
+      "rune": 8
+     }
+    ],
+    [
+     "Jour de colère",
+     1,
+     {
+      "ultd": 35
+     }
+    ]
+   ],
+   "cle": [
+    "Courroux céleste",
+    "Chaque soin reçu frappe les ennemis proches de sa valeur, trois fois.",
+    "courroux"
+   ]
+  },
+  {
+   "nom": "Purification",
+   "icone": "rune",
+   "noeuds": [
+    [
+     "Purge",
+     3,
+     {
+      "fusion": 5
+     }
+    ],
+    [
+     "Eau bénite",
+     3,
+     {
+      "e_givre": 6
+     }
+    ],
+    [
+     "Encens",
+     3,
+     {
+      "zone": 5
+     }
+    ],
+    [
+     "Litanie",
+     3,
+     {
+      "cd": 2
+     }
+    ],
+    [
+     "Cilice",
+     2,
+     {
+      "arm": 4
+     }
+    ],
+    [
+     "Absolution",
+     2,
+     {
+      "ult": 14
+     }
+    ],
+    [
+     "Lumière pure",
+     1,
+     {
+      "e_lumiere": 20
+     }
+    ]
+   ],
+   "cle": [
+    "Voile de clarté",
+    "Quand ton bouclier se brise, il éclate en lumière.",
+    "voile"
+   ]
+  }
+ ],
+ "necromancien": [
+  {
+   "nom": "Ossuaire",
+   "icone": "skull",
+   "noeuds": [
+    [
+     "Os renforcés",
+     3,
+     {
+      "inv": 10
+     }
+    ],
+    [
+     "Réveil rapide",
+     3,
+     {
+      "cd": 2
+     }
+    ],
+    [
+     "Moelle noire",
+     3,
+     {
+      "pv": 7
+     }
+    ],
+    [
+     "Nuée d'os",
+     3,
+     {
+      "att": 4
+     }
+    ],
+    [
+     "Fosse commune",
+     2,
+     {
+      "invn": 0.5
+     }
+    ],
+    [
+     "Os taillés",
+     2,
+     {
+      "inv": 18
+     }
+    ],
+    [
+     "Roi des ossements",
+     1,
+     {
+      "ultd": 30
+     }
+    ]
+   ],
+   "cle": [
+    "Légion",
+    "Chaque ennemi vaincu se relève, et deux squelettes de plus te suivent.",
+    "legion"
+   ]
+  },
+  {
+   "nom": "Malédictions",
+   "icone": "pluie_sang",
+   "noeuds": [
+    [
+     "Fléau",
+     3,
+     {
+      "e_nature": 6
+     }
+    ],
+    [
+     "Mauvais œil",
+     3,
+     {
+      "crit": 2
+     }
+    ],
+    [
+     "Contagion",
+     3,
+     {
+      "zone": 5
+     }
+    ],
+    [
+     "Nécrose",
+     3,
+     {
+      "rune": 4
+     }
+    ],
+    [
+     "Langueur",
+     2,
+     {
+      "arm": 4
+     }
+    ],
+    [
+     "Cœur noir",
+     2,
+     {
+      "e_ombre": 10
+     }
+    ],
+    [
+     "Épidémie",
+     1,
+     {
+      "e_nature": 20
+     }
+    ]
+   ],
+   "cle": [
+    "Pandémie",
+    "Le poison passe aux voisins quand sa victime tombe.",
+    "pandemie"
+   ]
+  },
+  {
+   "nom": "Liche",
+   "icone": "sacrifice_ames",
+   "noeuds": [
+    [
+     "Siphon",
+     3,
+     {
+      "vol": 0.6
+     }
+    ],
+    [
+     "Froid éternel",
+     3,
+     {
+      "e_givre": 6
+     }
+    ],
+    [
+     "Pacte",
+     3,
+     {
+      "fusion": 5
+     }
+    ],
+    [
+     "Drain",
+     3,
+     {
+      "e_ombre": 6
+     }
+    ],
+    [
+     "Vampirisme",
+     2,
+     {
+      "vol": 1
+     }
+    ],
+    [
+     "Cœur de liche",
+     2,
+     {
+      "ult": 14
+     }
+    ],
+    [
+     "Immortel",
+     1,
+     {
+      "pv": 25
+     }
+    ]
+   ],
+   "cle": [
+    "Phylactère",
+    "Une Orbe d'Écho de plus à chaque partie. Le Retour d'Écho relève trois squelettes.",
+    "phylactere"
+   ]
+  }
+ ],
+ "chevalier": [
+  {
+   "nom": "Rempart",
+   "icone": "bouclier_leve",
+   "noeuds": [
+    [
+     "Armure lourde",
+     3,
+     {
+      "arm": 2
+     }
+    ],
+    [
+     "Endurance",
+     3,
+     {
+      "pv": 8
+     }
+    ],
+    [
+     "Pavois",
+     3,
+     {
+      "bouc": 6
+     }
+    ],
+    [
+     "Ténacité",
+     3,
+     {
+      "regen": 2
+     }
+    ],
+    [
+     "Mur vivant",
+     2,
+     {
+      "pv": 14
+     }
+    ],
+    [
+     "Discipline",
+     2,
+     {
+      "cd": 4
+     }
+    ],
+    [
+     "Forteresse",
+     1,
+     {
+      "arm": 8
+     }
+    ]
+   ],
+   "cle": [
+    "Inébranlable",
+    "Aucun coup ne te retire plus de 16 PV.",
+    "inebranlable"
+   ]
+  },
+  {
+   "nom": "Croisé",
+   "icone": "champion",
+   "noeuds": [
+    [
+     "Ferveur",
+     3,
+     {
+      "att": 4
+     }
+    ],
+    [
+     "Élan sacré",
+     3,
+     {
+      "vit": 2
+     }
+    ],
+    [
+     "Serment",
+     3,
+     {
+      "e_lumiere": 6
+     }
+    ],
+    [
+     "Galop",
+     3,
+     {
+      "e_vent": 6
+     }
+    ],
+    [
+     "Zèle",
+     2,
+     {
+      "cad": 5
+     }
+    ],
+    [
+     "Lance sacrée",
+     2,
+     {
+      "crit": 4
+     }
+    ],
+    [
+     "Grand maître",
+     1,
+     {
+      "att": 14
+     }
+    ]
+   ],
+   "cle": [
+    "Avant-garde",
+    "Ta première frappe sur chaque ennemi fait trois fois les dégâts.",
+    "avant_garde"
+   ]
+  },
+  {
+   "nom": "Garde runique",
+   "icone": "cercle_runique",
+   "noeuds": [
+    [
+     "Rune de vigueur",
+     3,
+     {
+      "rune": 4
+     }
+    ],
+    [
+     "Gravure",
+     3,
+     {
+      "cd": 2
+     }
+    ],
+    [
+     "Runes vives",
+     3,
+     {
+      "fusion": 5
+     }
+    ],
+    [
+     "Pierre runique",
+     3,
+     {
+      "e_terre": 6
+     }
+    ],
+    [
+     "Sceau",
+     2,
+     {
+      "bouc": 8
+     }
+    ],
+    [
+     "Rune d'écho",
+     2,
+     {
+      "ult": 14
+     }
+    ],
+    [
+     "Mot runique",
+     1,
+     {
+      "rune": 14
+     }
+    ]
+   ],
+   "cle": [
+    "Runes miroirs",
+    "Tant que tu as un bouclier, les projectiles repartent d'où ils viennent.",
+    "miroirs"
+   ]
+  }
+ ],
+ "berserker": [
+  {
+   "nom": "Carnage",
+   "icone": "hache_tournoyante",
+   "noeuds": [
+    [
+     "Brutalité",
+     3,
+     {
+      "att": 4
+     }
+    ],
+    [
+     "Boucherie",
+     3,
+     {
+      "crit": 2
+     }
+    ],
+    [
+     "Frénésie",
+     3,
+     {
+      "cad": 3
+     }
+    ],
+    [
+     "Peau dure",
+     3,
+     {
+      "pv": 8
+     }
+    ],
+    [
+     "Sauvagerie",
+     2,
+     {
+      "critd": 20
+     }
+    ],
+    [
+     "Massacre",
+     2,
+     {
+      "att": 8
+     }
+    ],
+    [
+     "Tueur-né",
+     1,
+     {
+      "crit": 10
+     }
+    ]
+   ],
+   "cle": [
+    "Soif",
+    "Tu récupères 4 % de tous les dégâts que tu fais.",
+    "soif"
+   ]
+  },
+  {
+   "nom": "Totem",
+   "icone": "compagnie_spectrale",
+   "noeuds": [
+    [
+     "Tambours",
+     3,
+     {
+      "ult": 8
+     }
+    ],
+    [
+     "Meute",
+     3,
+     {
+      "inv": 10
+     }
+    ],
+    [
+     "Danse de guerre",
+     3,
+     {
+      "vit": 2
+     }
+    ],
+    [
+     "Totem de l'ours",
+     3,
+     {
+      "arm": 2
+     }
+    ],
+    [
+     "Totem de l'aigle",
+     2,
+     {
+      "cd": 4
+     }
+    ],
+    [
+     "Chant des clans",
+     2,
+     {
+      "inv": 18
+     }
+    ],
+    [
+     "Voix des ancêtres",
+     1,
+     {
+      "ultd": 30
+     }
+    ]
+   ],
+   "cle": [
+    "Chef de clan",
+    "Un loup de guerre t'accompagne toujours.",
+    "chef_clan"
+   ]
+  },
+  {
+   "nom": "Fureur primordiale",
+   "icone": "rage_primordiale",
+   "noeuds": [
+    [
+     "Au bord du gouffre",
+     3,
+     {
+      "rune": 4
+     }
+    ],
+    [
+     "Veines de feu",
+     3,
+     {
+      "e_feu": 6
+     }
+    ],
+    [
+     "Sang bouillant",
+     3,
+     {
+      "vol": 0.6
+     }
+    ],
+    [
+     "Peau de fer",
+     3,
+     {
+      "arm": 2
+     }
+    ],
+    [
+     "Rage ancienne",
+     2,
+     {
+      "fusion": 8
+     }
+    ],
+    [
+     "Sang des titans",
+     2,
+     {
+      "e_terre": 10
+     }
+    ],
+    [
+     "Avatar de la fureur",
+     1,
+     {
+      "rune": 14
+     }
+    ]
+   ],
+   "cle": [
+    "Rage de sang",
+    "Sous 35 % de vie, tu frappes 35 % plus vite.",
+    "rage_sang"
+   ]
+  }
+ ]
+}

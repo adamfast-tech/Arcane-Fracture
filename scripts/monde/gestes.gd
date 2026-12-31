@@ -109,7 +109,7 @@ func pointe(v: Vector2) -> void:
 
 
 func _choisit() -> void:
-	var r: String = Sorts.ORDRE[choix]
+	var r := str(Jeu.roue_runes()[choix])
 	var b := bouton
 	ferme()
 	Son.joue("rune_glow", -6.0, 1.3)
@@ -118,10 +118,12 @@ func _choisit() -> void:
 		if s[0] != r:
 			s[1] = s[0]
 			s[0] = r
+		Jeu.garde_boutons()
 		heros.rune_equipee(r)
 		return
 	if s[1 - b] == r:
 		s[1 - b] = s[b]
 	s[b] = r
+	Jeu.garde_boutons()
 	heros.rune_equipee(r)
 	heros.lance(r, 1)

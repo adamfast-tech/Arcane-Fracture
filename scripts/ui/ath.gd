@@ -24,7 +24,7 @@ func annonce(t: String) -> void:
 
 
 func fusion(nom: String, a: String, b: String) -> void:
-	_fus = [nom, Sorts.RUNES[a]["c"], Sorts.RUNES[b]["c"]]
+	_fus = [nom, Jeu.ELEMENTS[a]["c"], Jeu.ELEMENTS[b]["c"]]
 	_tf = 0.0
 
 
@@ -121,11 +121,11 @@ func _draw() -> void:
 	# Rune en attente : la suivante, si elle est différente, fusionnera.
 	var so := salle.sorts
 	if so.derniere != "" and so.der_t < Sorts.FENETRE and salle.heros.etat != "mort":
-		var cr: Color = Sorts.RUNES[so.derniere]["c"]
+		var cr: Color = Jeu.runes[so.derniere]["c"]
 		var qr: Vector2 = vers_ecran.call(salle.heros.position - Vector2(0, 46))
 		draw_circle(qr, 14, Color(Style.ENCRE, 0.8))
 		draw_arc(qr, 14, -PI / 2, -PI / 2 + TAU * (1.0 - so.der_t / Sorts.FENETRE), 28, cr, 3.0, true)
-		draw_texture_rect(Icones.tex(str(Sorts.RUNES[so.derniere]["icone"]), 48), Rect2(qr - Vector2(9, 9), Vector2(18, 18)), false, cr.lightened(0.4))
+		draw_texture_rect(Icones.tex(str(Jeu.runes[so.derniere]["icone"]), 48), Rect2(qr - Vector2(9, 9), Vector2(18, 18)), false, cr.lightened(0.4))
 	# Nom de la fusion.
 	if _tf < 1.9:
 		var kf := minf(1.0, _tf / 0.14)

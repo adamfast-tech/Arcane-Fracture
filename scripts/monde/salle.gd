@@ -10,6 +10,7 @@ signal boss_vaincu
 signal message(texte: String)
 signal onde(p: Vector2, force: float, c: Color) ## onde de choc à l'écran
 signal fusion(nom: String, a: String, b: String)
+signal ultime(nom: String, c: Color)
 
 const TAILLE := Vector2(880, 600)
 const CENTRE := Vector2(440, 300)
@@ -20,6 +21,8 @@ const VIOLET := Color("c86bff")
 var heros: Heros
 var ennemis: Array[Ennemi] = []
 var boss: Ennemi = null
+var allies: Array[Allie] = []
+var coups_recus := 0 ## depuis l'entrée dans la salle
 var tirs: Array[Dictionary] = []
 var alertes: Array[Dictionary] = []
 var obstacles: Array[Dictionary] = []
@@ -309,6 +312,25 @@ func invoque(g: String, p: Vector2, delai: float = 0.7) -> void:
 	Son.joue("summon_spirit", -20.0, 1.2)
 
 
+## Appelle un compagnon. force : dépasse la limite habituelle (ultime).
+func allie(g: String, p: Vector2, dur: float, force: bool = false) -> void:
+	if allies.size() >= (10 if force else 5 + int(Jeu.st("invn")) + Jeu.n("os_frais") + (2 if Jeu.cle("legion") else 0)):
+		if not force:
+			for a in allies: # la limite est atteinte : le plus proche de sa fin repart pour un tour
+				if a.genre == g:
+					a.reste = maxf(a.reste, dur)
+					break
+			return
+	var a := Allie.new()
+	a.salle = self
+	a.genre = g
+	a.reste = dur
+	a.position = borne(p, 6.0)
+	allies.append(a)
+	monde.add_child(a)
+	Son.joue("summon_spirit", -9.0)
+
+
 func _vagues(dt: float) -> void:
 	var i := 0
 	while i < _attente.size():
@@ -516,6 +538,13 @@ func _tirs(dt: float) -> void:
 						heros.frappe(e, float(s["deg"]), v.normalized(), 60.0, {"doux": true})
 						fini = true
 						break
+			elif heros.bouclier > 0.0 and Jeu.cle("miroirs") and heros.position.distance_to(p) < 18.0:
+				s["ami"] = true
+				s["v"] = -v * 1.5
+				s["deg"] = 18.0
+				s["t"] = 0.0
+				s.erase("tourne")
+				Son.joue("barrier_hit", -10.0, 1.4)
 			elif heros.position.distance_to(p) < 6.5 + float(s["r"]) * 0.7:
 				if heros.recoit(float(s["deg"]), p - v):
 					fini = true
@@ -570,6 +599,25 @@ func meurt(e: Ennemi) -> void:
 	if e.genre == "fleur":
 		return
 	Jeu.tues += 1
+	Destin.compte("tues")
+	Destin.compte("tue_" + e.genre)
+	Jeu.gagne_xp(float(e.d.get("xp", 4.0 + e.pv_max * 0.09)))
+	var ec := Jeu.gagne_eclats(float(e.d.get("eclats", 1.0 if randf() < 0.6 else 0.0)))
+	for i in mini(8, ec):
+		fxl.braise(e.position - Vector2(0, 10), Vector2(randf_range(-50, 50), -randf_range(60, 130)), Color("c79aff"), 1.0)
+	if Jeu.classe == "berserker":
+		heros.soigne(2.0)
+	if Jeu.classe == "necromancien" and e != boss and (Jeu.cle("legion") or Jeu.rng.randf() < 0.25) and allies.size() < 3 + int(Jeu.st("invn")) + Jeu.n("os_frais") + (2 if Jeu.cle("legion") else 0):
+		allie("squelette", e.position, 14.0)
+	if e.feu > 0.0 and Jeu.cle("pyromanie") and e != boss:
+		sorts.formes.explose(e.position, 50.0, 20.0, "feu", 1)
+	if e.venin > 0.0 and e != boss:
+		if Jeu.cle("traque"):
+			sorts.formes.explose(e.position, 48.0, 20.0, "nature", 1)
+		if Jeu.cle("pandemie"):
+			for x: Ennemi in sorts.formes.proches(e.position, 90.0):
+				x.poison(4.0, 8.0)
+				fxl.trait_(e.position - Vector2(0, 8), x.position - Vector2(0, 8), Color("9ae06a"), 0.35, 4.0)
 	if Jeu.n("soif") > 0:
 		heros.soigne(3.0 * Jeu.n("soif"))
 	if Jeu.n("cendres_vives") > 0 and e != boss:
@@ -597,6 +645,7 @@ func meurt(e: Ennemi) -> void:
 
 ## Secousse de k pixels. Avec un axe, la caméra part d'abord dans le sens du coup. Une secousse plus faible que celle en cours est ignorée.
 func tremble(k: float, axe: Vector2 = Vector2.ZERO) -> void:
+	k *= Jeu.secousses
 	if k < force_secousse():
 		return
 	secousse = k
@@ -672,6 +721,10 @@ func tick(reel: float) -> void:
 			_epines_tick(dt)
 			sorts.tick(dt)
 		heros.tick(dt)
+		for a in allies.duplicate():
+			if not a.tick(dt):
+				allies.erase(a)
+				a.queue_free()
 		_recompense()
 	elif fige:
 		heros.pose_repos(reel)

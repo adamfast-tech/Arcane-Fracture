@@ -143,7 +143,7 @@ func tick() -> void:
 	var g := salle.heros.gestes
 	var ph := salle.heros.position
 	if g.tenu >= 0 and g.t > 0.1:
-		_lampe(l, ph + Vector2(0, 6), 10.0, 90.0 + 50.0 * g.palier(), Sorts.RUNES[Jeu.sorts[g.tenu]]["c"], 0.9 + 0.7 * g.palier())
+		_lampe(l, ph + Vector2(0, 6), 10.0, 90.0 + 50.0 * g.palier(), Jeu.runes[Jeu.sorts[g.tenu]]["c"], 0.9 + 0.7 * g.palier())
 	_lampe(l, ph + Vector2(-10, 18), 46.0, 150.0, Color(1.0, 0.84, 0.62), 0.78)
 	for s in salle.tirs:
 		_lampe(l, s["p"], 9.0, 46.0, s["c"], 1.3)

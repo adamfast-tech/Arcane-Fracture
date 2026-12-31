@@ -1,22 +1,366 @@
 {
-	"fil_acier": {"nom": "Fil d'acier", "desc": "+18 % de dégâts.", "icone": "taille_lune", "ecole": "acier", "rang": 0, "max": 3},
-	"danse_lames": {"nom": "Danse des lames", "desc": "+14 % de vitesse d'attaque.", "icone": "danse_lames", "ecole": "acier", "rang": 0, "max": 3},
-	"lame_aceree": {"nom": "Lame acérée", "desc": "+12 % de chances de coup critique.", "icone": "coup_droit", "ecole": "acier", "rang": 0, "max": 3},
-	"coeur_aube": {"nom": "Cœur d'aube", "desc": "+25 PV maximum, et 25 PV rendus.", "icone": "seve_vitale", "ecole": "lumiere", "rang": 0, "max": 3},
-	"garde_haute": {"nom": "Garde haute", "desc": "Un bouclier de 20 PV au début de chaque salle.", "icone": "garde_haute", "ecole": "lumiere", "rang": 0, "max": 2},
-	"pas_du_vent": {"nom": "Pas du vent", "desc": "+1 charge d'esquive.", "icone": "pas_du_vent", "ecole": "vent", "rang": 0, "max": 2},
-	"lame_ardente": {"nom": "Lame ardente", "desc": "Le 3e coup enflamme : 24 dégâts en 3 s.", "icone": "brasier", "ecole": "feu", "rang": 0, "max": 2},
-	"eclat_givre": {"nom": "Éclat de givre", "desc": "L'esquive libère une onde de givre qui ralentit de moitié pendant 2,5 s.", "icone": "eclat_givre", "ecole": "givre", "rang": 0, "max": 2},
-	"saignee": {"nom": "Saignée", "desc": "Les critiques font saigner : 20 dégâts en 4 s.", "icone": "saignee", "ecole": "sang", "rang": 0, "max": 2},
-	"soif": {"nom": "Soif écarlate", "desc": "Chaque ennemi vaincu rend 3 PV.", "icone": "pluie_sang", "ecole": "sang", "rang": 0, "max": 2},
-	"fente_percante": {"nom": "Fente perçante", "desc": "Fente : +1 charge et +40 % de dégâts.", "icone": "fente_percante", "ecole": "acier", "rang": 0, "max": 2},
-	"valse": {"nom": "Valse des lames", "desc": "Moulinet : +35 % de portée, recharge réduite d'un quart.", "icone": "valse", "ecole": "vent", "rang": 0, "max": 2},
-	"tranche_orage": {"nom": "Tranche-orage", "desc": "Un coup sur quatre lance un éclair qui bondit sur 3 ennemis.", "icone": "tranche_tonnerre", "ecole": "foudre", "rang": 1, "max": 2},
-	"cendres_vives": {"nom": "Cendres vives", "desc": "Les ennemis vaincus explosent autour d'eux.", "icone": "terre_brulee", "ecole": "feu", "rang": 1, "max": 2},
-	"lames_orbitales": {"nom": "Lames orbitales", "desc": "Deux lames tournent autour de toi et tranchent.", "icone": "lames_orbitales", "ecole": "acier", "rang": 1, "max": 2},
-	"iaido": {"nom": "Iaidō", "desc": "Après 1,5 s sans frapper, ton premier coup est un critique ×3.", "icone": "iaido", "ecole": "acier", "rang": 1, "max": 1},
-	"riposte": {"nom": "Riposte parfaite", "desc": "Esquiver au dernier moment ralentit le temps ; ton coup suivant est critique.", "icone": "riposte_parfaite", "ecole": "arcane", "rang": 1, "max": 1},
-	"contre_attaque": {"nom": "Contre-attaque", "desc": "Tes coups renvoient les projectiles.", "icone": "contre_attaque", "ecole": "arcane", "rang": 1, "max": 1},
-	"echo_jumeau": {"nom": "Écho jumeau", "desc": "Un double de toi répète chaque 3e coup.", "icone": "compagnie_spectrale", "ecole": "arcane", "rang": 2, "max": 1},
-	"sceau_fele": {"nom": "Sceau fêlé", "desc": "+1 Retour d'Écho : le temps recule au moment de mourir.", "icone": "cercle_runique", "ecole": "arcane", "rang": 2, "max": 1}
+ "fil_acier": {
+  "nom": "Fil d'acier",
+  "desc": "+18 % de dégâts.",
+  "icone": "taille_lune",
+  "ecole": "acier",
+  "rang": 0,
+  "max": 3
+ },
+ "danse_lames": {
+  "nom": "Danse des lames",
+  "desc": "+14 % de vitesse d'attaque.",
+  "icone": "danse_lames",
+  "ecole": "acier",
+  "rang": 0,
+  "max": 3
+ },
+ "lame_aceree": {
+  "nom": "Lame acérée",
+  "desc": "+12 % de chances de coup critique.",
+  "icone": "coup_droit",
+  "ecole": "acier",
+  "rang": 0,
+  "max": 3
+ },
+ "coeur_aube": {
+  "nom": "Cœur d'aube",
+  "desc": "+25 PV maximum, et 25 PV rendus.",
+  "icone": "seve_vitale",
+  "ecole": "lumiere",
+  "rang": 0,
+  "max": 3
+ },
+ "garde_haute": {
+  "nom": "Garde haute",
+  "desc": "Un bouclier de 20 PV au début de chaque salle.",
+  "icone": "garde_haute",
+  "ecole": "lumiere",
+  "rang": 0,
+  "max": 2
+ },
+ "pas_du_vent": {
+  "nom": "Pas du vent",
+  "desc": "+1 charge d'esquive.",
+  "icone": "pas_du_vent",
+  "ecole": "vent",
+  "rang": 0,
+  "max": 2
+ },
+ "lame_ardente": {
+  "nom": "Braise dormante",
+  "desc": "Le 3e coup enflamme : 24 dégâts en 3 s.",
+  "icone": "brasier",
+  "ecole": "feu",
+  "rang": 0,
+  "max": 2
+ },
+ "eclat_givre": {
+  "nom": "Éclat de givre",
+  "desc": "L'esquive libère une onde de givre qui ralentit de moitié pendant 2,5 s.",
+  "icone": "eclat_givre",
+  "ecole": "givre",
+  "rang": 0,
+  "max": 2
+ },
+ "saignee": {
+  "nom": "Saignée",
+  "desc": "Les critiques font saigner : 20 dégâts en 4 s.",
+  "icone": "saignee",
+  "ecole": "sang",
+  "rang": 0,
+  "max": 2
+ },
+ "soif": {
+  "nom": "Soif écarlate",
+  "desc": "Chaque ennemi vaincu rend 3 PV.",
+  "icone": "pluie_sang",
+  "ecole": "sang",
+  "rang": 0,
+  "max": 2
+ },
+ "fente_percante": {
+  "nom": "Fente perçante",
+  "desc": "Fente et Galop : +1 charge et +40 % de dégâts.",
+  "icone": "fente_percante",
+  "ecole": "acier",
+  "rang": 0,
+  "max": 2,
+  "classes": [
+   "epeiste",
+   "chevalier"
+  ]
+ },
+ "valse": {
+  "nom": "Valse des lames",
+  "desc": "Moulinet et Tourbillon : +35 % de portée, recharge réduite d'un quart.",
+  "icone": "valse",
+  "ecole": "vent",
+  "rang": 0,
+  "max": 2,
+  "classes": [
+   "epeiste",
+   "berserker"
+  ]
+ },
+ "tranche_orage": {
+  "nom": "Tranche-orage",
+  "desc": "Un coup sur quatre lance un éclair qui bondit sur 3 ennemis.",
+  "icone": "tranche_tonnerre",
+  "ecole": "foudre",
+  "rang": 1,
+  "max": 2
+ },
+ "cendres_vives": {
+  "nom": "Cendres vives",
+  "desc": "Les ennemis vaincus explosent autour d'eux.",
+  "icone": "terre_brulee",
+  "ecole": "feu",
+  "rang": 1,
+  "max": 2
+ },
+ "lames_orbitales": {
+  "nom": "Lames orbitales",
+  "desc": "Deux lames tournent autour de toi et tranchent.",
+  "icone": "lames_orbitales",
+  "ecole": "acier",
+  "rang": 1,
+  "max": 2
+ },
+ "iaido": {
+  "nom": "Iaidō",
+  "desc": "Après 1,5 s sans frapper, ton premier coup est un critique ×3.",
+  "icone": "iaido",
+  "ecole": "acier",
+  "rang": 1,
+  "max": 1
+ },
+ "riposte": {
+  "nom": "Riposte parfaite",
+  "desc": "Esquiver au dernier moment ralentit le temps ; ton coup suivant est critique.",
+  "icone": "riposte_parfaite",
+  "ecole": "arcane",
+  "rang": 1,
+  "max": 1
+ },
+ "contre_attaque": {
+  "nom": "Contre-attaque",
+  "desc": "Tes coups renvoient les projectiles.",
+  "icone": "contre_attaque",
+  "ecole": "arcane",
+  "rang": 1,
+  "max": 1,
+  "classes": [
+   "epeiste",
+   "clerc",
+   "chevalier",
+   "berserker",
+   "necromancien"
+  ]
+ },
+ "echo_jumeau": {
+  "nom": "Écho jumeau",
+  "desc": "Un double de toi répète chaque 3e coup.",
+  "icone": "compagnie_spectrale",
+  "ecole": "arcane",
+  "rang": 2,
+  "max": 1
+ },
+ "sceau_fele": {
+  "nom": "Orbe d'Écho",
+  "desc": "+1 Orbe d'Écho : au moment de mourir, elle se brise et le temps recule de quelques secondes.",
+  "icone": "cercle_runique",
+  "ecole": "arcane",
+  "rang": 2,
+  "max": 1
+ },
+ "sablier": {
+  "nom": "Sablier fendu",
+  "desc": "Toutes les recharges sont réduites de 12 %.",
+  "icone": "distorsion",
+  "ecole": "vent",
+  "rang": 0,
+  "max": 3
+ },
+ "resonance": {
+  "nom": "Diapason",
+  "desc": "+20 % de dégâts des fusions.",
+  "icone": "rune",
+  "ecole": "arcane",
+  "rang": 0,
+  "max": 3
+ },
+ "etincelle_vive": {
+  "nom": "Étincelle vive",
+  "desc": "L'ultime se charge 35 % plus vite.",
+  "icone": "etincelle",
+  "ecole": "foudre",
+  "rang": 0,
+  "max": 2
+ },
+ "pas_de_braise": {
+  "nom": "Pas de braise",
+  "desc": "Ton esquive laisse le sol en feu.",
+  "icone": "terre_brulee",
+  "ecole": "feu",
+  "rang": 0,
+  "max": 2
+ },
+ "semelles": {
+  "nom": "Semelles de sept lieues",
+  "desc": "+10 % de vitesse. Pointure unique.",
+  "icone": "pas_du_vent",
+  "ecole": "vent",
+  "rang": 0,
+  "max": 2
+ },
+ "coeur_de_pierre": {
+  "nom": "Cœur de pierre",
+  "desc": "+8 % d'armure.",
+  "icone": "bouclier_leve",
+  "ecole": "terre",
+  "rang": 0,
+  "max": 2
+ },
+ "epine_mere": {
+  "nom": "Épine-mère",
+  "desc": "Le 3e coup empoisonne : 24 dégâts en 4 s.",
+  "icone": "seve_vitale",
+  "ecole": "nature",
+  "rang": 0,
+  "max": 2
+ },
+ "derniere_heure": {
+  "nom": "Dernière heure",
+  "desc": "Sous 35 % de vie, +40 % de dégâts.",
+  "icone": "skull",
+  "ecole": "ombre",
+  "rang": 1,
+  "max": 1
+ },
+ "paradoxe": {
+  "nom": "Paradoxe",
+  "desc": "Une fusion sur trois se produit deux fois. Ou s'est déjà produite.",
+  "icone": "distorsion",
+  "ecole": "arcane",
+  "rang": 2,
+  "max": 1
+ },
+ "rune_jumelle": {
+  "nom": "Rune jumelle",
+  "desc": "Une rune sur quatre part deux fois.",
+  "icone": "lames_miroirs",
+  "ecole": "arcane",
+  "rang": 1,
+  "max": 1
+ },
+ "gateau": {
+  "nom": "Part de gâteau",
+  "desc": "Rend 40 PV. On t'avait dit qu'il n'existait pas.",
+  "icone": "star_fill",
+  "ecole": "lumiere",
+  "rang": 0,
+  "max": 3
+ },
+ "de_sept": {
+  "nom": "Dé à sept faces",
+  "desc": "À chaque salle, une faveur au hasard : vie, bouclier, ultime, éclats…",
+  "icone": "constellation",
+  "ecole": "arcane",
+  "rang": 1,
+  "max": 1
+ },
+ "plume_grise": {
+  "nom": "Plume de poule grise",
+  "desc": "Quand tu perds plus de 20 PV d'un coup, les poules arrivent.",
+  "icone": "danse_lames",
+  "ecole": "vent",
+  "rang": 1,
+  "max": 1
+ },
+ "fourreau": {
+  "nom": "Fourreau vide",
+  "desc": "Tourne ta 3e frappe en vague qui traverse l'arène.",
+  "icone": "taille_lune",
+  "ecole": "acier",
+  "rang": 1,
+  "max": 1,
+  "classes": [
+   "epeiste",
+   "chevalier",
+   "berserker"
+  ]
+ },
+ "note_marge": {
+  "nom": "Note en marge",
+  "desc": "Ton 3e tir explose.",
+  "icone": "brasier",
+  "ecole": "feu",
+  "rang": 1,
+  "max": 1,
+  "classes": [
+   "mage",
+   "archer",
+   "necromancien"
+  ]
+ },
+ "carquois": {
+  "nom": "Carquois sans fond",
+  "desc": "+1 projectile à chaque tir.",
+  "icone": "target",
+  "ecole": "vent",
+  "rang": 0,
+  "max": 2,
+  "classes": [
+   "mage",
+   "archer"
+  ]
+ },
+ "benediction": {
+  "nom": "Bénédiction",
+  "desc": "Tous les soins sont augmentés de 50 %.",
+  "icone": "exorcisme",
+  "ecole": "lumiere",
+  "rang": 0,
+  "max": 2,
+  "classes": [
+   "clerc",
+   "necromancien"
+  ]
+ },
+ "os_frais": {
+  "nom": "Os frais",
+  "desc": "+1 allié possible, et +25 % de dégâts pour tous.",
+  "icone": "skull",
+  "ecole": "ombre",
+  "rang": 0,
+  "max": 2,
+  "classes": [
+   "necromancien",
+   "berserker"
+  ]
+ },
+ "pavois": {
+  "nom": "Pavois",
+  "desc": "Chaque esquive donne 5 de bouclier.",
+  "icone": "bouclier_arcanique",
+  "ecole": "terre",
+  "rang": 0,
+  "max": 2,
+  "classes": [
+   "chevalier",
+   "clerc"
+  ]
+ },
+ "hydromel": {
+  "nom": "Hydromel",
+  "desc": "+20 % de dégâts tout court. Ne pas mélanger.",
+  "icone": "pluie_sang",
+  "ecole": "sang",
+  "rang": 0,
+  "max": 2,
+  "classes": [
+   "berserker"
+  ]
+ }
 }

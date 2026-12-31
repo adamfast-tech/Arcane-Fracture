@@ -13,7 +13,7 @@ var _debut: Dictionary = {} ## doigt -> point de départ
 var _t := 0.0
 const BOUTONS := {
 	"attaque": [Vector2(-104, -100), 52.0, "J"], "esquive": [Vector2(-222, -58), 34.0, "Espace"],
-	"sort0": [Vector2(-212, -150), 37.0, "K"], "sort1": [Vector2(-116, -212), 37.0, "L"], "grimoire": [Vector2(-312, -112), 27.0, "G"],
+	"sort0": [Vector2(-212, -150), 37.0, "K"], "sort1": [Vector2(-116, -212), 37.0, "L"], "grimoire": [Vector2(-312, -112), 27.0, "G"], "ultime": [Vector2(-44, -196), 30.0, "U"],
 }
 const SORT := {"sort0": 0, "sort1": 1, "grimoire": 2}
 const RAYON := 88.0 ## roue : distance des runes au centre
@@ -150,13 +150,17 @@ func _draw() -> void:
 				n = int(h.esquives) if h.max_esquives() > 1 else 0
 			"sort0", "sort1":
 				var ru := str(Jeu.sorts[SORT[b]])
-				ico = str(Sorts.RUNES[ru]["icone"])
-				col = Sorts.RUNES[ru]["c"]
+				ico = str(Jeu.runes[ru]["icone"])
+				col = Jeu.runes[ru]["c"]
 				plein = 1.0 if h.pret(ru) else 1.0 - float(h.cd[ru]) / h.cd_max(ru)
-				n = h.charges_fente if ru == "foudre" and h.max_fentes() > 1 else 0
+				n = h.charges_fente if ru == h.el_fente and h.max_fentes() > 1 else 0
 			"grimoire":
 				ico = "cercle_runique"
 				col = Color("c79aff")
+			"ultime":
+				ico = str(Jeu.cl["icone"])
+				col = Color("ffc860")
+				plein = Jeu.ult / 100.0
 		var tenu: bool = b in _doigts.values() or (SORT.has(b) and g.tenu == int(SORT[b]))
 		var f := 0.35 if g.ouverte else 1.0
 		draw_circle(c, r, Color(Style.NUIT, (0.62 if not tenu else 0.9) * f))
@@ -166,6 +170,9 @@ func _draw() -> void:
 		if plein > 0.0:
 			draw_arc(c, r, -PI / 2, -PI / 2 + TAU * plein, 48, Color(col, (0.95 if plein >= 1.0 else 0.6) * f), 3.5, true)
 		_icone(ico, c, r * 1.05, Color(Style.TEXTE if plein >= 1.0 else Style.DOUX, (1.0 if plein >= 1.0 else 0.45) * f))
+		if b == "ultime" and plein >= 1.0:
+			draw_arc(c, r + 5.0 + 3.0 * sin(_t * 5.0), 0, TAU, 48, Color(col, 0.7), 2.5, true)
+			draw_circle(c, r, Color(col, 0.16 + 0.1 * sin(_t * 5.0)))
 		if SORT.has(b) and g.tenu == SORT[b] and g.charge(): # jauge de charge : trois crans
 			var k := clampf(g.t / Gestes.PALIERS[1], 0.0, 1.0)
 			var np := g.palier()
@@ -195,7 +202,7 @@ func _roue(g: Gestes) -> void:
 		var u := Vector2.from_angle(TAU * i / 24.0 + _t * 0.25)
 		draw_line(c + u * (ray + 24.0), c + u * (ray + (30.0 if i % 3 else 36.0)), Color(Color("c79aff"), 0.8), 1.5)
 	for i in 4:
-		var r: Dictionary = Sorts.RUNES[Sorts.ORDRE[i]]
+		var r: Dictionary = Jeu.runes[Jeu.roue_runes()[i]]
 		var a := -PI * 0.5 + i * PI * 0.5
 		var p := c + Vector2.from_angle(a) * ray * 0.78
 		var vu := g.choix == i
@@ -205,13 +212,13 @@ func _roue(g: Gestes) -> void:
 			for j in 13:
 				pts.append(c + Vector2.from_angle(a - PI * 0.25 + PI * 0.5 * j / 12.0) * (ray + 28.0))
 			draw_colored_polygon(pts, Color(col, 0.30))
-		var pret := salle.heros.pret(Sorts.ORDRE[i])
+		var pret := salle.heros.pret(Jeu.roue_runes()[i])
 		draw_circle(p, 27.0 if vu else 22.0, Color(Style.NUIT, 0.95))
 		draw_circle(p, 25.0 if vu else 20.0, Color(col, 0.42 if vu else 0.2))
 		draw_arc(p, 27.0 if vu else 22.0, 0, TAU, 40, Color(col, 1.0 if pret else 0.4), 3.0, true)
 		_icone(str(r["icone"]), p, 32.0 if vu else 25.0, Color(1, 1, 1, 1.0 if pret else 0.4))
-		if Jeu.sorts.has(Sorts.ORDRE[i]):
+		if Jeu.sorts.has(Jeu.roue_runes()[i]):
 			draw_circle(p + Vector2(17, -17), 5.0, Style.OR)
 	if g.choix >= 0:
-		var r2: Dictionary = Sorts.RUNES[Sorts.ORDRE[g.choix]]
+		var r2: Dictionary = Jeu.runes[Jeu.roue_runes()[g.choix]]
 		_mot(c - Vector2(0, RAYON + 44.0), str(r2["nom"]), 24, (r2["c"] as Color).lightened(0.35))

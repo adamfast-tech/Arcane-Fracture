@@ -1,19 +1,8 @@
 class_name Sorts
 extends Node2D
-## Runes du grimoire et leurs fusions : dégâts, durée, et mise en scène. Trois couches de dessin : au sol (lumière),
-## par-dessus les personnages (matière), puis la lumière.
+## Sorts en cours : file d'attente, dégâts, fusions d'origine, et dessin en trois couches : au sol (lumière), par-dessus les
+## personnages (matière), puis la lumière. Les autres formes sont dans Formes, les autres fusions dans Fusions.
 
-const ORDRE := ["feu", "givre", "foudre", "vent"] ## haut, droite, bas, gauche de la roue
-const RUNES := {
-	"feu": {"nom": "Vague ardente", "c": Color("ff8a3a"), "c2": Color("ffe08a"), "icone": "brasier", "cd": 3.2},
-	"givre": {"nom": "Éclats de givre", "c": Color("7fd0ff"), "c2": Color("e8fbff"), "icone": "eclat_givre", "cd": 3.6},
-	"foudre": {"nom": "Fente-éclair", "c": Color("ffe25a"), "c2": Color("fffbd0"), "icone": "fente", "cd": 4.0},
-	"vent": {"nom": "Moulinet", "c": Color("7af0c0"), "c2": Color("e0fff2"), "icone": "moulinet", "cd": 6.0},
-}
-const FUSIONS := {
-	"feu+vent": ["Tornade de flammes", "tornade"], "feu+givre": ["Choc de vapeur", "vapeur"], "feu+foudre": ["Nova de plasma", "plasma"],
-	"givre+vent": ["Blizzard", "blizzard"], "foudre+vent": ["Œil de l'orage", "oeil"], "foudre+givre": ["Prison de cristal", "prison"],
-}
 const FENETRE := 1.0 ## deux runes différentes lancées dans ce délai fusionnent
 
 var salle: Salle
@@ -24,6 +13,8 @@ var derniere := ""
 var der_n := 0
 var der_t := 9.0
 var fusions := 0
+var formes: Formes
+var fus: Fusions
 var _t := 0.0
 
 
@@ -41,9 +32,21 @@ func _init() -> void:
 		sol.texture_filter = TEXTURE_FILTER_LINEAR
 
 
-func _ajoute(d: Dictionary) -> void:
+func _ready() -> void:
+	formes = Formes.new(self)
+	fus = Fusions.new(self)
+
+
+func ajoute(d: Dictionary) -> void:
 	d["t"] = 0.0
 	d["tic"] = 0.0
+	var k := str(d["k"])
+	for o: Object in [formes, fus]:
+		if o.has_method("f_" + k):
+			d["f_"] = Callable(o, "f_" + k)
+			for c: String in ["sol", "mat", "lum"]:
+				if o.has_method(c + "_" + k):
+					d[c] = Callable(o, c + "_" + k)
 	z.append(d)
 
 
@@ -53,11 +56,13 @@ func vide() -> void:
 
 # ---------------------------------------------------------------- lancers
 
-func vague(p: Vector2, s: Vector2, n: int) -> void:
-	_ajoute({"k": "vague", "p": p + s * 14.0, "s": s, "v": [250.0, 270.0, 290.0][n], "r": [16.0, 26.0, 42.0][n], "deg": [17.0, 30.0, 52.0][n], "n": n, "dur": [0.5, 0.62, 0.8][n], "touches": {}})
-	Son.joue("feu_boom" if n == 2 else "feu_hit", -5.0, 1.2 - 0.2 * n)
-	salle.fxl.halo(p + s * 16.0 - Vector2(0, 8), 40 + 24 * n, Color(1.0, 0.5, 0.15), 0.3)
-	salle.fx.eclats(p + s * 14.0 - Vector2(0, 8), 8 + 8 * n, [Color("ff9a4a"), Color("ffe08a"), Color("d8402a")], 150, 0.45, -30, s.angle(), 0.9)
+func vague(p: Vector2, s: Vector2, n: int, el: String = "feu", deg: float = 0.0) -> void:
+	var c: Color = Jeu.ELEMENTS[el]["c"]
+	ajoute({"k": "vague", "p": p + s * 14.0, "s": s, "v": [250.0, 270.0, 290.0][n], "r": [16.0, 26.0, 42.0][n], "deg": deg if deg > 0.0 else [17.0, 30.0, 52.0][n], "n": n, "dur": [0.5, 0.62, 0.8][n], "touches": {}, "el": el})
+	if el == "feu":
+		Son.joue("feu_boom" if n == 2 else "feu_hit", -5.0, 1.2 - 0.2 * n)
+	salle.fxl.halo(p + s * 16.0 - Vector2(0, 8), 40 + 24 * n, Color(c.darkened(0.1), 1.0), 0.3)
+	salle.fx.eclats(p + s * 14.0 - Vector2(0, 8), 8 + 8 * n, [c, c.lightened(0.5), c.darkened(0.35)], 150, 0.45, -30, s.angle(), 0.9)
 
 
 func givre(p: Vector2, s: Vector2, n: int) -> void:
@@ -67,16 +72,16 @@ func givre(p: Vector2, s: Vector2, n: int) -> void:
 		var nb := 3 + 2 * n
 		for i in nb:
 			var a := s.angle() + (i - (nb - 1) * 0.5) * 0.17
-			_ajoute({"k": "eclat", "p": p + Vector2.from_angle(a) * 12.0, "s": Vector2.from_angle(a), "v": 330.0, "r": 7.0, "deg": 10.0 + 2.0 * n, "dur": 0.55, "touches": {}})
+			ajoute({"k": "eclat", "p": p + Vector2.from_angle(a) * 12.0, "s": Vector2.from_angle(a), "v": 330.0, "r": 7.0, "deg": 10.0 + 2.0 * n, "dur": 0.55, "touches": {}, "m": "glace", "el": "givre"})
 		return
 	for i in 9: # une crête de glace qui avance
 		var w := s.orthogonal() * (sin(i * 2.4) * 9.0)
-		_ajoute({"k": "pic", "p": salle.borne(p + s * (22.0 + i * 17.0) + w, 3.0, true), "r": 20.0, "h": 24.0 + 13.0 * sin(PI * (i + 1) / 10.0), "deg": 34.0, "retard": i * 0.045, "dur": 1.1, "inc": randf_range(-0.25, 0.25)})
+		ajoute({"k": "pic", "p": salle.borne(p + s * (22.0 + i * 17.0) + w, 3.0, true), "r": 20.0, "h": 24.0 + 13.0 * sin(PI * (i + 1) / 10.0), "deg": 34.0, "retard": i * 0.045, "dur": 1.1, "inc": randf_range(-0.25, 0.25)})
 
 
 ## Éclair vertical qui frappe un point.
 func colonne(p: Vector2, deg: float, r: float = 24.0, retard: float = 0.0) -> void:
-	_ajoute({"k": "colonne", "p": p, "deg": deg, "r": r, "retard": retard, "dur": 0.34})
+	ajoute({"k": "colonne", "p": p, "deg": deg, "r": r, "retard": retard, "dur": 0.34})
 
 
 ## À appeler à chaque rune lancée : une rune différente de la précédente, assez vite, et les deux fusionnent.
@@ -84,7 +89,7 @@ func rune_lancee(r: String, n: int) -> void:
 	if derniere != "" and derniere != r and der_t < FENETRE:
 		var a := [derniere, r]
 		a.sort()
-		_fusionne("+".join(a), derniere, r, 1.0 + 0.22 * (n + der_n))
+		fusionne("+".join(a), derniere, r, 1.0 + 0.22 * (n + der_n))
 		derniere = ""
 		der_t = 9.0
 		return
@@ -93,24 +98,32 @@ func rune_lancee(r: String, n: int) -> void:
 	der_t = 0.0
 
 
-func _fusionne(cle: String, a: String, b: String, k: float) -> void:
+func fusionne(cle: String, a: String, b: String, k: float, rejoue: bool = false) -> void:
 	fusions += 1
 	var h := salle.heros
 	var e := salle.vise(h.position, h.sens, 190.0)
 	var p := e.position if e != null else h.position + h.sens * 70.0
 	p = salle.borne(p, 10.0, true)
-	var f: Array = FUSIONS[cle]
-	if f[1] == "oeil":
+	var f: Array = Jeu.fusions_db[cle]
+	if f[1] in Fusions.SUR_HEROS or f[1] == "oeil":
 		p = h.position
-	_ajoute({"k": f[1], "p": p, "f": k, "retard": 0.16, "dur": {"tornade": 3.4, "vapeur": 2.2, "plasma": 1.5, "blizzard": 3.6, "oeil": 3.2, "prison": 1.7}[f[1]], "g": randf() * TAU})
-	var ca: Color = RUNES[a]["c"]
-	var cb: Color = RUNES[b]["c"]
+	if Jeu.fusion_signature(cle):
+		k *= 1.35
+	if Jeu.classe == "mage":
+		k *= 1.25
+	ajoute({"k": f[1], "p": p, "f": k, "retard": 0.16, "dur": float(f[2]), "g": randf() * TAU, "s": h.sens, "fusion": true, "a": a, "b": b})
+	if not rejoue:
+		h.fusion_faite(cle, a, b, p, k)
+		Destin.compte("fusions")
+		Destin.compte_unique("fusions_vues", cle)
+	var ca: Color = Jeu.ELEMENTS[a]["c"]
+	var cb: Color = Jeu.ELEMENTS[b]["c"]
 	salle.fige_un_peu(0.11)
 	salle.ralentit(0.30)
 	salle.assombrit(0.75, 0.7)
 	salle.tremble(6.0)
 	salle.onde.emit(p, 1.0, ca.lerp(cb, 0.5))
-	salle.fusion.emit(str(f[0]), a, b)
+	salle.fusion.emit(Jeu.nom_fusion(cle), a, b)
 	Son.joue("ultimate", -4.0, 1.15)
 	for c: Color in [ca, cb]:
 		salle.fxl.halo(p - Vector2(0, 8), 130, Color(c.darkened(0.45), 0.8), 0.5)
@@ -139,7 +152,10 @@ func tick(dt: float) -> void:
 		var t := t0 + dt
 		d["t"] = t
 		d["tic"] = float(d["tic"]) - dt
-		call("_" + str(d["k"]), d, dt, t0 == 0.0)
+		if d.has("f_"):
+			(d["f_"] as Callable).call(d, dt, t0 == 0.0)
+		else:
+			call("_" + str(d["k"]), d, dt, t0 == 0.0)
 		if i >= z.size() or not is_same(z[i], d): # la mort du boss a vidé la liste
 			break
 		if t >= float(d["dur"]):
@@ -155,16 +171,16 @@ func redessine() -> void:
 	matiere.queue_redraw()
 
 
-func _bat(d: Dictionary, p: float) -> bool:
+func bat(d: Dictionary, p: float) -> bool:
 	if float(d["tic"]) > 0.0:
 		return false
 	d["tic"] = p
 	return true
 
 
-func _traverse(d: Dictionary, o: Dictionary, recul: float) -> int:
+func traverse(d: Dictionary, o: Dictionary, recul: float) -> int:
 	var n := 0
-	for e in salle.ennemis.duplicate():
+	for e: Ennemi in salle.ennemis.duplicate():
 		if e.pv > 0.0 and not (d["touches"] as Dictionary).has(e) and e.position.distance_to(d["p"]) < e.r + float(d["r"]):
 			d["touches"][e] = true
 			if o.has("givre"):
@@ -179,11 +195,13 @@ func _vague(d: Dictionary, dt: float, _debut: bool) -> void:
 	var p: Vector2 = (d["p"] as Vector2) + s * float(d["v"]) * dt * (1.0 - 0.45 * float(d["t"]) / float(d["dur"]))
 	d["p"] = p
 	var n := int(d["n"])
-	if _bat(d, 0.028):
+	if bat(d, 0.028):
 		var w := s.orthogonal() * randf_range(-1, 1) * float(d["r"])
-		salle.fxl.braise(p + w - Vector2(0, randf() * 16.0), -s * 40.0 + Vector2(0, -randf_range(20, 70)), [Color("ff7a24"), Color("ffc84c"), Color("ff4a1c")][randi() % 3], 0.6)
-		salle.brulure(p + w * 0.8, 7.0 + 3.0 * n)
-	if _traverse(d, {"feu": 6.0 + 4.0 * n, "echo": true, "c": Color("ffb03a")}, 110.0 + 50.0 * n) > 0:
+		var c: Color = Jeu.ELEMENTS[d["el"]]["c"]
+		salle.fxl.braise(p + w - Vector2(0, randf() * 16.0), -s * 40.0 + Vector2(0, -randf_range(20, 70)), [c, c.lightened(0.45), c.darkened(0.25)][randi() % 3], 0.6)
+		if str(d["el"]) == "feu":
+			salle.brulure(p + w * 0.8, 7.0 + 3.0 * n)
+	if traverse(d, d["opts"] if d.has("opts") else Formes.effet(str(d["el"]), 1.0 + 0.6 * n), 110.0 + 50.0 * n) > 0:
 		salle.fige_un_peu(0.03 + 0.02 * n)
 		salle.tremble(1.5 + n * 1.5)
 	if Salle.bord(p) > 1.06:
@@ -193,28 +211,38 @@ func _vague(d: Dictionary, dt: float, _debut: bool) -> void:
 func _eclat(d: Dictionary, dt: float, _debut: bool) -> void:
 	var p: Vector2 = (d["p"] as Vector2) + (d["s"] as Vector2) * float(d["v"]) * dt
 	d["p"] = p
-	if _bat(d, 0.04):
-		salle.fxl.braise(p - Vector2(0, 9), Vector2(randf_range(-12, 12), 18), Color("a8e8ff"), 0.4)
-	if _traverse(d, {"givre": 2.2, "echo": true, "c": Color("a8e8ff")}, 50.0) > 0:
-		salle.fx.eclats(p - Vector2(0, 9), 7, [Color("e8fbff"), Color("7fd0ff")], 130, 0.4, 160)
-		Son.joue("givre_hit", -10.0, 1.2)
-		d["t"] = 99.0
+	if bat(d, 0.04):
+		salle.fxl.braise(p - Vector2(0, 9), Vector2(randf_range(-12, 12), 18), (Jeu.ELEMENTS[d["el"]]["c"] as Color).lightened(0.3), 0.4)
+	if traverse(d, Formes.effet(str(d["el"])), 50.0) > 0:
+		salle.fx.eclats(p - Vector2(0, 9), 7, [Color("ffffff"), Jeu.ELEMENTS[d["el"]]["c"]], 130, 0.4, 160)
+		if str(d["m"]) == "glace":
+			Son.joue("givre_hit", -10.0, 1.2)
+		if not bool(d.get("perce", false)):
+			d["t"] = 99.0
 	if Salle.bord(p) > 1.06:
 		d["t"] = 99.0
 
 
 func _pic(d: Dictionary, _dt: float, debut: bool) -> void:
-	if debut:
-		var p: Vector2 = d["p"]
-		salle.fx.eclats(p, 8, [Color("e8fbff"), Color("7fd0ff"), Color("4a90d0")], 120, 0.5, 220)
-		salle.fxl.halo(p - Vector2(0, 10), 34, Color(0.35, 0.75, 1.0), 0.25)
+	if not debut:
+		return
+	var p: Vector2 = d["p"]
+	var el := str(d.get("el", "givre"))
+	var c: Color = Jeu.ELEMENTS[el]["c"]
+	salle.fx.eclats(p, 8 if float(d["r"]) > 0.0 else 4, [c.lightened(0.6), c, c.darkened(0.4)], 120, 0.5, 220)
+	salle.fxl.halo(p - Vector2(0, 10), 34, Color(c.darkened(0.15), 0.9), 0.25)
+	if not d.has("muet") or not d["muet"]:
 		salle.tremble(2.2)
-		Son.joue("givre_hit", -8.0, 0.9)
-		for e in salle.ennemis.duplicate():
-			if e.pv > 0.0 and e.position.distance_to(p) < e.r + float(d["r"]) and float(e.get_meta("pic", -9.0)) < _t - 0.5:
-				e.set_meta("pic", _t)
-				e.givre = 3.5
-				salle.heros.frappe(e, float(d["deg"]), Vector2.ZERO, 0.0, {"echo": true, "c": Color("a8e8ff")})
+		Son.joue({"givre": "givre_hit", "terre": "quake", "nature": "nature_cast"}.get(el, "givre_hit"), -9.0 if el == "givre" else -13.0, 0.9)
+	if float(d["r"]) <= 0.0:
+		return
+	for e: Ennemi in salle.ennemis.duplicate():
+		if e.pv > 0.0 and e.position.distance_to(p) < e.r + float(d["r"]) and float(e.get_meta("pic", -9.0)) < _t - 0.5:
+			e.set_meta("pic", _t)
+			var o := Formes.effet(el)
+			if el == "givre":
+				o["givre"] = 3.5
+			salle.heros.frappe(e, float(d["deg"]), Vector2.ZERO, 0.0, o)
 
 
 func _colonne(d: Dictionary, _dt: float, debut: bool) -> void:
@@ -228,10 +256,10 @@ func _colonne(d: Dictionary, _dt: float, debut: bool) -> void:
 		salle.brulure(p, 9.0)
 		salle.tremble(2.5)
 		Son.joue("foudre_hit", -7.0)
-		salle.zone(p, float(d["r"]), float(d["deg"]), 70, {"echo": true, "c": Color("ffe25a")})
+		salle.zone(p, float(d["r"]), float(d["deg"]), 70, {"echo": true, "el": "foudre", "c": Color("ffe25a")})
 
 
-func _aspire(p: Vector2, r: float, v: float, dt: float) -> void:
+func aspire(p: Vector2, r: float, v: float, dt: float) -> void:
 	for e in salle.ennemis:
 		if e.vit_max > 0.0 and e.pv > 0.0:
 			var u := p - e.position
@@ -249,13 +277,13 @@ func _tornade(d: Dictionary, dt: float, debut: bool) -> void:
 	if e != null:
 		p = salle.borne(p.move_toward(e.position, 46.0 * dt), 8.0, true)
 		d["p"] = p
-	_aspire(p, 105.0, 95.0, dt)
+	aspire(p, 105.0, 95.0, dt)
 	if randf() < dt * 60.0:
 		var a := randf() * TAU
 		salle.fxl.braise(p + Vector2(cos(a) * 30, sin(a) * 14), Vector2(-sin(a) * 90, cos(a) * 40 - randf_range(70, 170)), [Color("ff7a24"), Color("ffd860"), Color("ff4a1c")][randi() % 3], 0.8)
-	if _bat(d, 0.24):
+	if bat(d, 0.24):
 		salle.brulure(p + Vector2(randf_range(-14, 14), randf_range(-8, 8)), 12.0)
-		salle.zone(p, 40.0, 10.0 * float(d["f"]), 0, {"echo": true, "feu": 8.0, "doux": true, "c": Color("ffb03a")})
+		salle.zone(p, 40.0, 10.0 * float(d["f"]), 0, {"echo": true, "fus": true, "feu": 8.0, "doux": true, "c": Color("ffb03a")})
 		salle.tremble(1.4)
 
 
@@ -265,12 +293,12 @@ func _vapeur(d: Dictionary, _dt: float, debut: bool) -> void:
 		Son.joue("lame_boom", -2.0, 0.8)
 		Son.joue("feu_boom", -4.0, 1.3)
 		salle.tremble(8.0)
-		salle.zone(p, 82.0, 58.0 * float(d["f"]), 260, {"echo": true, "c": Color("ffffff")})
+		salle.zone(p, 82.0, 58.0 * float(d["f"]), 260, {"echo": true, "fus": true, "c": Color("ffffff")})
 		for i in 46:
 			var a := randf() * TAU
 			var q := randf()
 			salle.fx.fumee(p + Vector2(cos(a), sin(a) * 0.7) * 20.0 * q, Vector2(cos(a), sin(a) * 0.65) * randf_range(60, 230), randf_range(9, 20), randf_range(0.9, 2.0))
-	if _bat(d, 0.3):
+	if bat(d, 0.3):
 		for e in salle.ennemis:
 			if e.position.distance_to(p) < 86.0:
 				e.givre = maxf(e.givre, 0.6)
@@ -292,8 +320,8 @@ func _plasma(d: Dictionary, dt: float, debut: bool) -> void:
 		salle.onde.emit(p, 0.8, Color("ff9ad0"))
 		salle.fxl.halo(p, 150, Color(1.0, 0.6, 0.7), 0.5)
 		salle.fxl.etoile(p - Vector2(0, 14), 130, Color("fff0e0"), 0.35)
-		salle.zone(p, 66.0, 48.0 * float(d["f"]), 200, {"echo": true, "feu": 8.0, "c": Color("ffb0d0")})
-	if d.has("boum") and _bat(d, 0.15):
+		salle.zone(p, 66.0, 48.0 * float(d["f"]), 200, {"echo": true, "fus": true, "feu": 8.0, "c": Color("ffb0d0")})
+	if d.has("boum") and bat(d, 0.15):
 		var cible := p + Vector2.from_angle(randf() * TAU) * Vector2(randf_range(30, 90), randf_range(20, 66))
 		var viv: Array = salle.ennemis.filter(func(x: Ennemi) -> bool: return x.pv > 0.0 and x.position.distance_to(p) < 130.0)
 		if not viv.is_empty() and randf() < 0.7:
@@ -308,15 +336,15 @@ func _blizzard(d: Dictionary, dt: float, debut: bool) -> void:
 	if debut:
 		Son.joue("wave_swoosh", -3.0, 1.2)
 		Son.joue("givre_cast", -2.0, 0.7)
-	_aspire(p, 100.0, 26.0, dt)
-	if _bat(d, 0.3):
+	aspire(p, 100.0, 26.0, dt)
+	if bat(d, 0.3):
 		for e in salle.ennemis:
 			if e.position.distance_to(p) < 96.0 + e.r:
 				e.givre = maxf(e.givre, 1.4)
-		salle.zone(p, 96.0, 8.5 * float(d["f"]), 0, {"echo": true, "doux": true, "c": Color("a8e8ff")})
+		salle.zone(p, 96.0, 8.5 * float(d["f"]), 0, {"echo": true, "fus": true, "doux": true, "c": Color("a8e8ff")})
 		var a := randf() * TAU
 		var q := salle.borne(p + Vector2(cos(a), sin(a) * 0.7) * randf_range(10, 84), 3.0, true)
-		_ajoute({"k": "pic", "p": q, "r": 14.0, "h": randf_range(16, 30), "deg": 14.0 * float(d["f"]), "dur": 0.9, "inc": randf_range(-0.3, 0.3)})
+		ajoute({"k": "pic", "p": q, "r": 14.0, "h": randf_range(16, 30), "deg": 14.0 * float(d["f"]), "dur": 0.9, "inc": randf_range(-0.3, 0.3)})
 
 
 func _oeil(d: Dictionary, dt: float, debut: bool) -> void:
@@ -331,7 +359,7 @@ func _oeil(d: Dictionary, dt: float, debut: bool) -> void:
 	if fmod(float(d["t"]), 0.09) < dt: # des arcs courent sur l'anneau
 		var a := float(d["t"]) * 7.0 + 2.1 * (randi() % 3)
 		salle.fxl.foudre([p + Vector2(cos(a), sin(a) * 0.62) * 92.0 - Vector2(0, 10), p + Vector2(cos(a + 0.75), sin(a + 0.75) * 0.62) * 92.0 - Vector2(0, 18)], Color("ffe25a"))
-	if _bat(d, 0.2):
+	if bat(d, 0.2):
 		var viv: Array = salle.ennemis.filter(func(x: Ennemi) -> bool: return x.pv > 0.0 and x.position.distance_to(p) < 125.0)
 		if not viv.is_empty():
 			colonne((viv[randi() % viv.size()] as Ennemi).position, 15.0 * float(d["f"]), 20.0)
@@ -347,15 +375,15 @@ func _prison(d: Dictionary, dt: float, debut: bool) -> void:
 		salle.tremble(6.0)
 		for i in 11:
 			var a := TAU * i / 11.0 + float(d["g"])
-			_ajoute({"k": "pic", "p": p + Vector2(cos(a), sin(a) * 0.7) * 44.0, "r": 4.0, "h": 34.0 + 12.0 * sin(i * 2.6), "deg": 0.0, "retard": 0.02 * i, "dur": 1.12 - 0.02 * i, "inc": cos(a) * 0.35, "prison": true})
-	_aspire(p, 90.0, 120.0 if float(d["t"]) < 0.5 else 0.0, dt)
+			ajoute({"k": "pic", "p": p + Vector2(cos(a), sin(a) * 0.7) * 44.0, "r": 4.0, "h": 34.0 + 12.0 * sin(i * 2.6), "deg": 0.0, "retard": 0.02 * i, "dur": 1.12 - 0.02 * i, "inc": cos(a) * 0.35, "prison": true})
+	aspire(p, 90.0, 120.0 if float(d["t"]) < 0.5 else 0.0, dt)
 	for e in salle.ennemis:
 		if e.position.distance_to(p) < 52.0 + e.r:
 			e.givre = maxf(e.givre, 0.8)
-	if float(d["t"]) > 0.35 and float(d["t"]) < 1.1 and _bat(d, 0.13):
+	if float(d["t"]) > 0.35 and float(d["t"]) < 1.1 and bat(d, 0.13):
 		var a := randf() * TAU
 		salle.fxl.foudre([p + Vector2(cos(a), sin(a) * 0.7) * 44.0 - Vector2(0, 28), p + Vector2(randf_range(-14, 14), -randf() * 20.0), p - Vector2(cos(a), sin(a) * 0.7) * 44.0 - Vector2(0, 28)], Color("b8e0ff"))
-		salle.zone(p, 46.0, 6.0 * float(d["f"]), 0, {"echo": true, "doux": true, "c": Color("ffe25a")})
+		salle.zone(p, 46.0, 6.0 * float(d["f"]), 0, {"echo": true, "fus": true, "doux": true, "c": Color("ffe25a")})
 	if float(d["t"]) > 1.12 and not d.has("boum"):
 		d["boum"] = true
 		Son.joue("barrier_break", -1.0, 0.8)
@@ -366,7 +394,7 @@ func _prison(d: Dictionary, dt: float, debut: bool) -> void:
 		salle.fxl.halo(p, 130, Color(0.5, 0.8, 1.0), 0.45)
 		salle.fx.eclats(p - Vector2(0, 14), 50, [Color("ffffff"), Color("a8e8ff"), Color("5aa0e0"), Color("ffe25a")], 260, 0.8, 240)
 		colonne(p, 1.0, 30.0)
-		salle.zone(p, 74.0, 46.0 * float(d["f"]), 180, {"echo": true, "c": Color("a8e8ff")})
+		salle.zone(p, 74.0, 46.0 * float(d["f"]), 180, {"echo": true, "fus": true, "c": Color("a8e8ff")})
 
 
 # ---------------------------------------------------------------- dessin
@@ -395,7 +423,7 @@ func _dessine_sol() -> void:
 	var tex: Texture2D = preload("res://assets/images/halo.png")
 	var g := h.gestes
 	if g.charge() or (g.tenu >= 0 and g.t > 0.1):
-		var c: Color = RUNES[Jeu.sorts[g.tenu]]["c"]
+		var c: Color = Jeu.runes[Jeu.sorts[g.tenu]]["c"]
 		var n := g.palier()
 		var r: float = [17.0, 25.0, 35.0][n] + 1.5 * sin(_t * 12.0)
 		cercle(sol, h.position, r, Color(c, 0.9), _t * (2.0 + n * 1.6), 3 + n)
@@ -406,7 +434,7 @@ func _dessine_sol() -> void:
 		var k := minf(1.0, g.t_roue * 8.0)
 		cercle(sol, h.position, 48.0 * k, Color(0.55, 0.32, 0.9, 0.85), g.t_roue * 0.9, 4)
 		for i in 4:
-			var c2: Color = RUNES[ORDRE[i]]["c"]
+			var c2: Color = Jeu.runes[Jeu.roue_runes()[i]]["c"]
 			var q := h.position + Vector2.from_angle(-PI * 0.5 + i * PI * 0.5) * P72 * 48.0 * k
 			sol.draw_texture_rect(tex, Rect2(q - Vector2(26, 18), Vector2(52, 36)), false, Color(c2, 1.0 if g.choix == i else 0.45))
 	for d in z:
@@ -415,10 +443,13 @@ func _dessine_sol() -> void:
 		var p: Vector2 = d["p"]
 		var t := float(d["t"])
 		var fin := clampf((float(d["dur"]) - t) / 0.4, 0.0, 1.0) * minf(1.0, t * 6.0)
+		if d.has("sol"):
+			(d["sol"] as Callable).call(sol, d, fin)
+			continue
 		match str(d["k"]):
 			"vague":
 				var r := float(d["r"]) * 1.7
-				sol.draw_texture_rect(tex, Rect2(p - Vector2(r, r * 0.7), Vector2(r, r * 0.7) * 2.0), false, Color(1.0, 0.45, 0.12, 0.8 * fin))
+				sol.draw_texture_rect(tex, Rect2(p - Vector2(r, r * 0.7), Vector2(r, r * 0.7) * 2.0), false, Color(Jeu.ELEMENTS[d["el"]]["c"], 0.8 * fin))
 			"tornade":
 				sol.draw_texture_rect(tex, Rect2(p - Vector2(96, 62), Vector2(192, 124)), false, Color(1.0, 0.42, 0.1, 0.9 * fin))
 				cercle(sol, p, 48.0, Color(1.0, 0.55, 0.2, 0.55 * fin), t * 4.0, 5)
@@ -441,35 +472,20 @@ func _pic_dessin(d: Dictionary) -> void:
 	var a := clampf((float(d["dur"]) - t) / 0.25, 0.0, 1.0)
 	if d.has("prison"):
 		a = 1.0
-	var p: Vector2 = d["p"]
-	var h := float(d["h"]) * e
-	for j: Array in [[-0.38, 0.55, -5.0], [0.42, 0.62, 5.0], [0.0, 1.0, 0.0]]:
-		var inc := float(d["inc"]) + float(j[0])
-		var b := p + Vector2(float(j[2]), 0)
-		var hh := h * float(j[1])
-		var w := 3.0 + hh * 0.13
-		var s := b + Vector2(sin(inc), -cos(inc)) * hh
-		var m := b.lerp(s, 0.62)
-		var n := (s - b).orthogonal().normalized()
-		matiere.draw_colored_polygon(PackedVector2Array([b - n * (w + 1.2), m - n * (w + 1.6), s + (s - b).normalized() * 2.0, m + n * (w + 1.6), b + n * (w + 1.2)]), Color(0.08, 0.14, 0.32, a))
-		matiere.draw_colored_polygon(PackedVector2Array([b - n * w * 0.8, m - n * w, s, m]), Color(Color("4a98dc"), a) if n.x > 0 else Color(Color("d8f6ff"), a))
-		matiere.draw_colored_polygon(PackedVector2Array([b + n * w * 0.8, m + n * w, s, m]), Color(Color("d8f6ff"), a) if n.x > 0 else Color(Color("4a98dc"), a))
-		matiere.draw_line(b, s, Color(1, 1, 1, 0.8 * a), 1.0)
+	Objets.pic(matiere, d["p"], float(d["h"]) * e, float(d["inc"]), str(d.get("m", "glace")), a)
 
 
 func _dessine_matiere() -> void:
-	var l: Array = z.filter(func(d: Dictionary) -> bool: return str(d["k"]) in ["pic", "eclat"] and float(d.get("retard", 0.0)) <= 0.0)
+	var l: Array = z.filter(func(d: Dictionary) -> bool: return (d.has("mat") or str(d["k"]) in ["pic", "eclat"]) and float(d.get("retard", 0.0)) <= 0.0)
 	l.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["p"] as Vector2).y < (b["p"] as Vector2).y)
 	for d: Dictionary in l:
+		if d.has("mat"):
+			(d["mat"] as Callable).call(matiere, d, clampf((float(d["dur"]) - float(d["t"])) / 0.3, 0.0, 1.0))
+			continue
 		if str(d["k"]) == "pic":
 			_pic_dessin(d)
 			continue
-		var p := (d["p"] as Vector2) - Vector2(0, 9)
-		var s: Vector2 = d["s"]
-		var n := s.orthogonal() * 3.4
-		matiere.draw_colored_polygon(PackedVector2Array([p - s * 10.0, p + n * 1.35, p + s * 13.5, p - n * 1.35]), Color("14305c"))
-		matiere.draw_colored_polygon(PackedVector2Array([p - s * 8.5, p + n, p + s * 11.5]), Color("5aa8e8"))
-		matiere.draw_colored_polygon(PackedVector2Array([p - s * 8.5, p - n, p + s * 11.5]), Color("e0f8ff"))
+		Objets.trace(matiere, str(d.get("m", "glace")), (d["p"] as Vector2) - Vector2(0, 9), (d["s"] as Vector2).angle(), 0.9, Jeu.ELEMENTS[d["el"]]["c"])
 
 
 func _draw() -> void:
@@ -480,23 +496,28 @@ func _draw() -> void:
 		var p: Vector2 = d["p"]
 		var t := float(d["t"])
 		var fin := clampf((float(d["dur"]) - t) / 0.35, 0.0, 1.0)
+		if d.has("lum"):
+			(d["lum"] as Callable).call(self, d, fin)
+			continue
 		match str(d["k"]):
 			"vague":
 				var a := (d["s"] as Vector2).angle()
 				var r := float(d["r"])
 				var q := p - (d["s"] as Vector2) * r * 0.7 - Vector2(0, 7)
+				var cv: Color = Jeu.ELEMENTS[d["el"]]["c"]
+				var pal: Array = [Color("d8301c"), Color("ff7a24"), Color("ffc84c"), Color("fff6d0")] if str(d["el"]) == "feu" else [cv.darkened(0.3), cv, cv.lightened(0.45), cv.lightened(0.85)]
 				for j in 4:
 					var rr := r * (1.12 - 0.13 * j) * (1.0 + 0.05 * sin(t * 40.0 + j))
-					Effets.lune(self, q, rr, a, 1.25 - 0.10 * j, rr * (0.52 - 0.05 * j), Color([Color("d8301c"), Color("ff7a24"), Color("ffc84c"), Color("fff6d0")][j], [0.55, 0.6, 0.65, 0.8][j] * fin))
+					Effets.lune(self, q, rr, a, 1.25 - 0.10 * j, rr * (0.52 - 0.05 * j), Color(pal[j], [0.55, 0.6, 0.65, 0.8][j] * fin))
 				for j in 7: # langues de feu sur la crête
 					var b := a + lerpf(-1.1, 1.1, j / 6.0)
 					var o := q + Vector2(cos(b), sin(b) * 0.8) * r
 					var hh := (7.0 + 5.0 * sin(t * 31.0 + j * 2.1)) * (0.6 + r / 40.0)
-					draw_colored_polygon(PackedVector2Array([o + Vector2(-3, 1), o + Vector2(sin(t * 20 + j) * 2.0, -hh), o + Vector2(3, 1)]), Color(1.0, 0.6, 0.2, 0.7 * fin))
+					draw_colored_polygon(PackedVector2Array([o + Vector2(-3, 1), o + Vector2(sin(t * 20 + j) * 2.0, -hh), o + Vector2(3, 1)]), Color(pal[2], 0.6 * fin))
 			"eclat":
-				draw_texture_rect(tex, Rect2(p - Vector2(15, 24), Vector2(30, 30)), false, Color(0.4, 0.8, 1.0, 0.6))
+				draw_texture_rect(tex, Rect2(p - Vector2(15, 24), Vector2(30, 30)), false, Color(Jeu.ELEMENTS[d["el"]]["c"], 0.6))
 			"pic":
-				draw_texture_rect(tex, Rect2(p - Vector2(22, 34), Vector2(44, 48)), false, Color(0.25, 0.55, 0.9, 0.45 * fin))
+				draw_texture_rect(tex, Rect2(p - Vector2(22, 34), Vector2(44, 48)), false, Color((Jeu.ELEMENTS[d.get("el", "givre")]["c"] as Color).darkened(0.2), 0.45 * fin))
 			"tornade":
 				var nv := minf(1.0, t * 3.0) * fin
 				for i in 20:

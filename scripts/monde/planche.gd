@@ -27,7 +27,7 @@ static func de(nom: String) -> Planche:
 	p.mat = ShaderMaterial.new()
 	p.mat.shader = _shader
 	p.material = p.mat
-	if Jeu.hd:
+	if Jeu.hd or not _meta.has(nom): # les images ajoutées après le premier chapitre n'existent qu'en fin
 		if _meta_hd.is_empty():
 			_meta_hd = Jeu._json("res://data/personnages_hd.json")
 		if _meta_hd.has(nom):
@@ -41,6 +41,11 @@ static func de(nom: String) -> Planche:
 	p.offset = Vector2(-int(p.m["w"]) / 2, -(int(p.m["h"]) - int(p.m["sol"])))
 	p.montre(str((p.m["anims"] as Dictionary).keys()[0]), 0)
 	return p
+
+
+## Planche d'une classe ; l'Épéiste sert de secours si l'image manque.
+static func classe(id: String) -> String:
+	return id if id != "epeiste" and ResourceLoader.exists("res://assets/images/%s_hd.png" % id) else "heros"
 
 
 ## Direction (0 à 7) d'un angle à l'écran.

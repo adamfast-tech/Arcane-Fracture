@@ -61,6 +61,7 @@ func _process(dt: float) -> void:
 	if Jeu.salle != _salle:
 		_note()
 		_salle = Jeu.salle
+		_depense()
 	if s.fige:
 		Entrees.robot_dir = Vector2.ZERO
 		Entrees.robot_attaque = false
@@ -88,12 +89,25 @@ func _process(dt: float) -> void:
 				e = x
 		if e != null:
 			var v := e.position - h.position
-			if v.length() > e.r + 24.0:
+			var tireur := str(h.coups[0][0]) == "tir"
+			if tireur:
+				if v.length() > 165.0:
+					but = v
+				elif v.length() < 85.0:
+					but = -v + v.orthogonal() * 0.8 * _cote
+					if Salle.bord(h.position) > 0.86:
+						but = v.orthogonal() * _cote
+				elif randf() < 0.02:
+					_cote = -_cote
+				Entrees.robot_attaque = v.length() < 215.0
+			elif v.length() > e.r + 24.0:
 				but = v
 			elif randf() < 0.03:
 				_cote = -_cote
-			if v.length() < e.r + 42.0:
+			if not tireur and v.length() < e.r + 42.0:
 				Entrees.robot_attaque = true
+			if Jeu.ult >= 100.0 and v.length() < 170.0 and randf() < 0.05:
+				Entrees.appuie("ultime")
 			if h.gestes.ouverte:
 				Entrees.glisse = Vector2.from_angle(randi() % 4 * PI * 0.5) * 60.0
 			elif v.length() < 150.0 and h.gestes.tenu < 0 and Entrees._releve.is_empty():
@@ -151,8 +165,18 @@ func _note() -> void:
 	_journal.append("s%d %s %ds pv%d/%d" % [Jeu.salle, Jeu.genre, int(Jeu.temps), int(Jeu.pv), int(Jeu.pv_max)])
 
 
+## Dépense les points au hasard, comme un joueur pressé.
+func _depense() -> void:
+	while Jeu.points_attr() > 0:
+		Jeu.prend_attr(Jeu.ATTRIBUTS.keys()[randi() % 5])
+	for essai in 60:
+		if Jeu.points_comp() <= 0:
+			return
+		Jeu.prend_comp("%d_%s" % [randi() % 3, ["0", "1", "2", "3", "4", "5", "6", "c"][randi() % 8]])
+
+
 func _bilan(r: String) -> void:
 	_fini = true
 	_note()
-	print("ESSAI %s fusions=%d graine=%s salle=%d temps=%s tues=%d sceaux=%d | %s | %s" % [r, _fus, jeu._args.get("graine", "?"), Jeu.salle, Jeu.chrono(Jeu.temps), Jeu.tues, Jeu.sceaux, " > ".join(_journal), ",".join(Jeu.echos.keys())])
+	print("ESSAI %s %s niv=%d fusions=%d graine=%s salle=%d temps=%s tues=%d sceaux=%d | %s | %s" % [r, Jeu.classe, int(Jeu.prog()["niv"]), _fus, jeu._args.get("graine", "?"), Jeu.salle, Jeu.chrono(Jeu.temps), Jeu.tues, Jeu.sceaux, " > ".join(_journal), ",".join(Jeu.echos.keys())])
 	get_tree().quit(1 if r == "BLOQUE" else 0)

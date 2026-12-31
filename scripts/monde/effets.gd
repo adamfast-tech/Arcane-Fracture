@@ -75,6 +75,8 @@ func halo(p: Vector2, r: float, c: Color, dur: float = 0.25) -> void:
 
 
 func texte(p: Vector2, s: String, c: Color, gros: bool = false) -> void:
+	if not Jeu.chiffres and s.trim_prefix("+").trim_prefix("-").is_valid_int():
+		return
 	_ajoute({"k": "texte", "p": p + Vector2(randf_range(-5, 5), 0), "v": Vector2(randf_range(-12, 12), -52 if gros else -38), "g": 90.0, "dur": 0.85 if gros else 0.6, "s": s, "c": c, "gros": gros})
 
 
@@ -95,6 +97,11 @@ func etoile(p: Vector2, r: float, c: Color, dur: float = 0.18) -> void:
 
 func fumee(p: Vector2, v: Vector2, r: float, dur: float) -> void:
 	_ajoute({"k": "fumee", "p": p, "v": v, "frein": 3.4, "g": -14.0, "r": r, "c": Color("eaf4ff"), "dur": dur})
+
+
+## Fumée teintée : poison, sable, brume.
+func fumee_c(p: Vector2, v: Vector2, r: float, dur: float, c: Color) -> void:
+	_ajoute({"k": "fumee_c", "p": p, "v": v, "frein": 1.6, "g": -8.0, "r": r, "c": c, "dur": dur})
 
 
 static func arc_plat(o: Node2D, c: Vector2, r0: float, r1: float, a0: float, a1: float, col: Color, pas: int = 14, eff: float = 0.0) -> void:
@@ -153,6 +160,12 @@ func _draw() -> void:
 				draw_circle(p + Vector2(0, 2), rf, Color(0.52, 0.60, 0.78, 0.30 * af))
 				draw_circle(p, rf * 0.86, Color(0.80, 0.87, 0.98, 0.34 * af))
 				draw_circle(p - Vector2(rf, rf) * 0.22, rf * 0.5, Color(1, 1, 1, 0.42 * af))
+			"fumee_c":
+				var rg := float(d["r"]) * (0.6 + 0.8 * k)
+				var ag := (1.0 - k) * minf(1.0, k * 8.0)
+				draw_circle(p + Vector2(0, 2), rg, Color(c.darkened(0.45), 0.22 * ag))
+				draw_circle(p, rg * 0.8, Color(c, 0.26 * ag))
+				draw_circle(p - Vector2(rg, rg) * 0.22, rg * 0.42, Color(c.lightened(0.5), 0.26 * ag))
 			"anneau":
 				var r := lerpf(float(d["r0"]), float(d["r1"]), 1.0 - pow(1.0 - k, 3.0))
 				var e := float(d["ep"]) * (1.0 - k)

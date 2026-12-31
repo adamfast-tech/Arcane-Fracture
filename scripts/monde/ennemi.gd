@@ -19,6 +19,10 @@ var feu := 0.0
 var feu_d := 0.0
 var sang := 0.0
 var sang_d := 0.0
+var marque := 0.0 ## désigné par la lumière : +15 % de dégâts reçus
+var venin := 0.0
+var venin_d := 0.0
+var _sonne := 0.0 ## étourdissement restant
 var eclair := 0.0
 var _tic := 0.0
 var _phase := 0.0
@@ -50,6 +54,11 @@ func lourd() -> bool:
 
 func tick(dt: float) -> void:
 	if not _effets(dt):
+		return
+	if _sonne > 0.0:
+		_sonne -= dt
+		v = v.lerp(Vector2.ZERO, minf(1.0, dt * 7.0))
+		position = salle.borne(position + v * dt, r, bool(d.get("vole", false)))
 		return
 	var k := dt * (0.5 if givre > 0.0 else 1.0)
 	t += k
@@ -87,20 +96,27 @@ func _effets(dt: float) -> bool:
 	givre = maxf(0.0, givre - dt)
 	feu = maxf(0.0, feu - dt)
 	sang = maxf(0.0, sang - dt)
+	marque = maxf(0.0, marque - dt)
+	venin = maxf(0.0, venin - dt)
+	if venin <= 0.0:
+		venin_d = 0.0
 	if givre > 0.0:
 		sp.teinte(Color("8fe0ff"), 0.55)
+	elif venin > 0.0 and feu <= 0.0:
+		sp.teinte(Color("7ae04a"), 0.34)
 	elif feu > 0.0:
 		sp.teinte(Color("ff8a3a"), 0.4 + 0.15 * sin(_phase * 20.0))
 	elif sang > 0.0:
 		sp.teinte(Color("e0304a"), 0.3)
 	else:
 		sp.teinte(Color.WHITE, 0.0)
-	if feu > 0.0 or sang > 0.0:
+	if feu > 0.0 or sang > 0.0 or venin > 0.0:
 		_tic -= dt
 		if _tic <= 0.0:
 			_tic = 0.5
-			var q := (feu_d if feu > 0.0 else 0.0) * 0.5 + (sang_d if sang > 0.0 else 0.0) * 0.5
-			var c := Color("ff9a4a") if feu > 0.0 else Color("ff5a6e")
+			var q := (feu_d if feu > 0.0 else 0.0) * 0.5 + (sang_d if sang > 0.0 else 0.0) * 0.5 + venin_d * 0.5
+			q *= salle.heros.force({"echo": true, "doux": true}, self)
+			var c := Color("ff9a4a") if feu > 0.0 else (Color("ff5a6e") if sang > 0.0 else Color("9ae06a"))
 			pv -= q
 			salle.fx.texte(position - Vector2(0, 24 if self != salle.boss else 60), str(maxi(1, roundi(q))), c)
 			salle.fx.eclats(position - Vector2(0, 10), 4, [c, c.lightened(0.4)], 50, 0.4, -60 if feu > 0.0 else 160)
@@ -281,6 +297,17 @@ func subit(deg: float, dr: Vector2, recul: float) -> float:
 	if pv <= 0.0:
 		fini()
 	return deg
+
+
+## Poison : les doses s'ajoutent jusqu'à trois fois la première.
+func poison(dur: float, deg: float) -> void:
+	venin = maxf(venin, dur)
+	venin_d = minf(maxf(venin_d, deg) * 1.0 + (deg * 0.5 if venin_d > 0.0 else 0.0), deg * 3.0)
+
+
+## Les grands corps résistent aux étourdissements.
+func etourdit(duree: float) -> void:
+	_sonne = maxf(_sonne, duree * (0.25 if lourd() else 1.0) if self != salle.boss else 0.0)
 
 
 func repousse(dr: Vector2, k: float) -> void:
