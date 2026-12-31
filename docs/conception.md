@@ -10,7 +10,8 @@
 - **La vérité** (à ne pas dire trop tôt) : le Porteur d'Arcane Surge a gagné, et il est rentré. Le héros est la copie que le temps a
   gardée. L'enfant perdu dans le bois et le vieux Tobin du village sont la même personne.
 - **Quatre fins** : refermer la Fracture, garder la seconde, prendre la couronne (deux pactes avec la Voix), ou poser deux
-  mains sur l'aiguille (avoir épargné la Sylvarche, Gharok et l'Hydre). Chaque fin ouvre une boucle plus dure.
+  mains sur l'aiguille (avoir épargné la Sylvarche, Gharok et l'Hydre). Chaque fin ouvre une boucle de plus (9 au plus),
+  choisie au départ : vie des ennemis +30 %, coups +20 %, XP et éclats +25 % par boucle (`Jeu.tour()`).
 
 On reprend un genre (roguelike d'action par salles) ; les clins d'œil (gâteau, borne, tuyau vert, code au titre…) restent des
 allusions écrites à notre façon : jamais les noms, les personnages, l'art ou les textes d'un jeu existant.
@@ -114,6 +115,8 @@ Dans les deux cas, le temps tombe à 10 % pendant que la roue est ouverte. Code 
 - Impacts : secousse dans le sens du coup, au carré de ce qui reste, la même à 60 et à 120 images par seconde (`tremble()`, `salle.gd`).
   Arrêt sur image à 60 i/s : 50 ms coup simple, 67 ms critique, 83 ms coup lourd, 100 ms critique lourd. L'épée seule arrête l'image sur
   un critique, pas les Échos : sinon le jeu paraît ramer. Hauteur des sons de contact : ±8 %.
+- Difficulté par région : `Jeu.durete()` (vie) et `Jeu.danger()` (coups). Repères au robot : adresse 0,6 depuis le niveau 1, 1 à 3
+  victoires sur 7 classes ; niveau 30, toutes en surface, environ la moitié en boucle 3, aucune en boucle 8 (`--boucle=3`).
 - Équilibrage dans `data/ennemis.json`, `data/echos.json`, et `COUPS` dans `heros.gd`.
 - **Images** : l'Épéiste et Morvaen sortent du modèle en volume d'Arcane Surge (`tools/art/heros_atlas.gd`, à lancer
   dans ce dépôt-là, avec `W = 60` et `H = 56` dans `hero_model.gd`). Créatures, décor et sols : sculptés en Python

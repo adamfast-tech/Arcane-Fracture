@@ -667,7 +667,8 @@ func mat_funeste(n: Node2D, d: Dictionary, fin: float) -> void:
 	for i in 12:
 		var a := TAU * i / 12.0
 		var q := p - Vector2(0, 8) + Vector2(cos(a), sin(a) * 0.7) * 16.0 * m
-		n.draw_colored_polygon(PackedVector2Array([q + Vector2(-2, 0), q + (p - Vector2(0, 8) - q) * 0.5, q + Vector2(2, 1)]), Color("fff6e0", fin))
+		var base := (p - Vector2(0, 8) - q).normalized().orthogonal() * 2.0
+		n.draw_colored_polygon(PackedVector2Array([q - base, q + (p - Vector2(0, 8) - q) * 0.5, q + base]), Color("fff6e0", fin))
 
 
 func sol_funeste(n: Node2D, d: Dictionary, fin: float) -> void:

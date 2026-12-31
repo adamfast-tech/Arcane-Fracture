@@ -170,6 +170,9 @@ func _ready() -> void:
 		r.adresse = float(_args["robot"])
 		Entrees.robot = true
 		seed(int(_args.get("graine", 1)))
+		if _args.has("boucle"): # essais : --boucle=3
+			Jeu.profil["boucle"] = int(_args["boucle"])
+			Jeu.profil["tour"] = int(_args["boucle"])
 		add_child(r)
 	if _args.has("village"):
 		_essai_classe()
