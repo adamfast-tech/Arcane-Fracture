@@ -1,10 +1,11 @@
 # Arcane Fracture
 
-Roguelike d'action en pixel art, dans une ligne temporelle alternative d'[Arcane Surge](https://github.com/adamfast-tech/Arcane-Surge).
-Ici, Morvaen n'a jamais brisé le temps : c'est toi, le Porteur d'Écho. À chaque mort, le Sceau te ramène à l'entrée
-du bois, et le bois s'est réassemblé autrement.
+Roguelike d'action en pixel art, suite parallèle d'[Arcane Surge](https://github.com/adamfast-tech/Arcane-Surge).
+Quelqu'un est tombé du Cœur du Surge dans une Fracture du temps. Ici, il est toujours 5 h 59. À chaque mort, le fil remonte,
+le monde se réassemble autrement, et tes choix, eux, restent.
 
-**État : prototype.** Une classe (Épéiste), une zone (Bois des Lucioles), 5 salles et un boss (la Sylvarche).
+**Contenu** : 7 classes, 56 runes, 28 fusions, 7 ultimes, 30 niveaux, 21 branches de compétences ; 4 régions, 5 boss (et une
+volaille) ; un village à rebâtir, 18 quêtes, 18 rencontres à choix, 4 fins.
 
 ## Jouer
 
@@ -16,11 +17,15 @@ du bois, et le bois s'est réassemblé autrement.
 | Sorts 1 et 2 : court = faible, tenu = moyen puis fort | Deux boutons de rune | K et L (ou E et R) |
 | Roue, « Double appui » (de base) | Deux appuis rapides sur un sort, le second tenu, glisser, relâcher | Pareil sur K ou L |
 | Roue, « Bouton grimoire » (Paramètres) | Bouton Grimoire tenu, glisser, relâcher | G + direction |
+| Ultime (jauge pleine) | Petit bouton de droite | U ou F |
+| Parler, toucher | Grand bouton, près de quelqu'un | J |
+| Grimoire : compétences, attributs, runes, quêtes | Le livre, en haut à droite | C |
 | Pause | En haut à droite | Échap ou P |
 
-- **Échos** : 20 améliorations en 8 écoles, une au choix après chaque salle. Elles se combinent.
-- **Portails** : Écho, Source (soin), Tumulte (plus d'ennemis, Écho rare), Grand Cerf (gardien, Écho rare et PV).
-- **Retour d'Écho** : une fois par partie, un coup mortel fait reculer le temps de 3 secondes.
+- **Échos** : une amélioration au choix après chaque salle ; elles se combinent et durent une partie.
+- **Portails** : Écho, Source (soin), Tumulte (plus d'ennemis, Écho rare), Gardien (Écho rare et PV), Rencontre (un choix).
+- **Orbe d'Écho** : un coup mortel la brise et fait reculer le temps de 3 secondes.
+- **Éclats** : ils rebâtissent Havre-Aube, dont les bâtiments aident pour toujours.
 
 ## Développer
 
@@ -35,4 +40,5 @@ python3 tools/art/hd_heros.py <dossier>            # images fines ; hd_creatures
 <godot> --path . -- --salle=3 --demo=roue1 --roue=1  # films de comparaison : roue1, roue2, persos
 ```
 
-Accès direct dans le navigateur : `?salle=6` (boss), `?salle=3&genre=elite`, `&echos=echo_jumeau,riposte`, `&graine=7`.
+Accès direct dans le navigateur : `?zone=2&salle=6` (boss d'une région), `?salle=3&genre=elite`, `?village=1`,
+`&echos=echo_jumeau,riposte`, `&graine=7`, `&classe=mage&niveau=12`.

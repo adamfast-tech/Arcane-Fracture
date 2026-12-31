@@ -328,7 +328,7 @@ func _prepare(boss_ici: bool) -> void:
 		if qui != "hydre":
 			ennemis.append(boss)
 		if qui == "sylvarche":
-			obstacles.append({"p": boss.position + Vector2(0, -6), "r": 30.0})
+			obstacles.append({"p": boss.position + Vector2(0, -6), "r": 30.0, "boss": true})
 		return
 	var s := Jeu.salle
 	var especes: Array = region["especes"][clampi(s - 1, 0, (region["especes"] as Array).size() - 1)]
@@ -769,6 +769,7 @@ func meurt(e: Ennemi) -> void:
 	if e == boss:
 		vaincu = boss as Boss
 		boss = null
+		obstacles = obstacles.filter(func(o: Dictionary) -> bool: return not o.has("boss")) # son tronc barrait le portail
 		for x in ennemis.duplicate():
 			x.pv = 0.0
 			x.fini()

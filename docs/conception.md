@@ -2,35 +2,72 @@
 
 ## Histoire
 
-- **Ligne alternative.** Morvaen, resté humain, est le guide. Le joueur est celui qui a fracturé le temps.
-- **La boucle.** Mourir, c'est remonter le temps : les salles changent, Morvaen se souvient (`data/textes.json`).
-- **But.** Dix éclats du temps, un par zone. La Sylvarche garde le premier.
-- **Antagoniste.** Le héros d'Arcane Surge, capuche bleue, venu d'une ligne où Morvaen est le monstre. Il apparaît à la
-  fin du prototype ; il est prévu comme boss final.
+- **Où on est.** Au fond du Cœur du Surge, à la fin d'Arcane Surge, le temps s'est fendu et quelqu'un est tombé dedans. Ce monde
+  est un **Écho** : une seconde de l'ancien monde, coincée à 5 h 59. Mourir, c'est remonter le fil. L'**Orbe d'Écho** garde
+  les trois dernières secondes : elle se brise, on revient en arrière.
+- **L'Horloge du monde** a perdu ses trois aiguilles, tombées en éclats : Hier (la Sylvarche, Bois des Lucioles),
+  Aujourd'hui (Gharok, Collines d'Ambre), Demain (l'Hydre, Marais Murmurants). Au Cœur de l'Écho attend l'Autre Porteur.
+- **La vérité** (à ne pas dire trop tôt) : le Porteur d'Arcane Surge a gagné, et il est rentré. Le héros est la copie que le temps a
+  gardée. L'enfant perdu dans le bois et le vieux Tobin du village sont la même personne.
+- **Quatre fins** : refermer la Fracture, garder la seconde, prendre la couronne (deux pactes avec la Voix), ou poser deux
+  mains sur l'aiguille (avoir épargné la Sylvarche, Gharok et l'Hydre). Chaque fin ouvre une boucle plus dure.
 
-On reprend un genre (roguelike d'action par salles), jamais les noms, les personnages, l'art ou les textes d'un jeu existant.
+On reprend un genre (roguelike d'action par salles) ; les clins d'œil (gâteau, borne, tuyau vert, code au titre…) restent des
+allusions écrites à notre façon : jamais les noms, les personnages, l'art ou les textes d'un jeu existant.
 
 ## Boucle d'une partie
 
-Salle (2 à 4 vagues) → cristal (1 Écho parmi 3 ou 4) ou source (soin) → 2 portails au choix → … → salle 5 → boss.
+Havre-Aube → la Fracture → 4 régions. Une région : 5 salles puis un boss. Salle (2 à 4 vagues) → cristal (1 Écho parmi 3 ou 4) ou
+source → portails au choix. Après un boss : une décision, une halte au feu, la région suivante. Région 4 : le boss, tout de suite.
 
 | Portail | Salle | Récompense |
 |---|---|---|
 | Écho | normale | 1 Écho parmi 3 |
 | Source | normale | 45 % des PV |
 | Tumulte | une vague de plus | 1 Écho parmi 4, rares garantis |
-| Grand Cerf | gardien (une fois par partie) | 1 Écho rare et +15 PV max |
+| Gardien | Grand Cerf, Ogre ou Sorcière (une fois par région) | 1 Écho rare et +15 PV max |
+| Rencontre | pas de combat (salles 2 et 4) | un choix, souvent un fil du temps |
 
-## Épéiste
+La partie est gardée à chaque portail (`profil.partie`) : on peut fermer le jeu et reprendre.
 
-- **Combo** : 10, 11, puis 21 dégâts. Le 3e coup repousse et interrompt. La visée va seule vers l'ennemi le plus proche,
-  de préférence dans la direction du joystick.
-- **Esquive** : 0,27 s d'invincibilité, recharge 0,85 s. voir les sorts ci-dessous.
-- **Retour d'Écho** : rejoue à l'envers les 3 dernières secondes et rend les PV de ce moment (45 % au moins).
+## Fils du temps
+
+Un choix noue un **fil** (`destin.gd`), gardé d'une partie à l'autre, lu par les scènes, les boss et le village. Exemples : moitié de
+l'éclat laissée à la Sylvarche → elle combat à contrecœur, donne une graine, et glisse une racine dans le cadran au dernier
+combat. Hache volée → Gharok frappe moins fort, court plus vite. Lapin « récolté » → tous les lapins-épines sont plus coriaces.
+Stèle brisée → les Fractures s'embrasent pendant le prochain boss. Liste montrée au joueur : `data/fils.json`.
+
+| Fichier | Contenu |
+|---|---|
+| `data/dialogues.json` | scènes (répliques, conditions `si`, `choix`, effets `e`, suites) et habitants (`gens`) |
+| `data/rencontres.json` | qui, quel décor, quelle scène, dans quelles régions, à quelle condition |
+| `data/quetes.json`, `data/chroniques.json` | 18 quêtes (certaines donnent un bonus pour toujours), 25 chroniques |
+| `data/village.json` | bâtiments, prix en éclats, effets par niveau |
+| `data/regions.json` | décor, sols, ennemis par salle, gardien, boss, teinte de la nuit |
+
+Effets possibles dans un choix : voir `Destin.applique()`. Conditions : `fil`, `!fil`, `fil=valeur`, `compteur>2`, `classe=mage`.
+
+## Classes
+
+Sept classes, huit runes chacune (quatre connues au départ, une de plus tous les trois niveaux, quatre dans la roue), 28 fusions
+communes avec l'accent de chaque classe, un ultime (jauge remplie en combattant).
+
+| Classe | Don | Ultime |
+|---|---|---|
+| Épéiste | Lame vive. Ton 3e coup touché retire 0,5 s à toutes les recharges. | Mille lames. Vingt lames spectrales traversent tout ce qui respire autour de toi. |
+| Mage | Résonance. Tes fusions frappent 25 % plus fort et rendent la moitié de la recharge des deux runes. | Météore arcanique. Un météore déchire le ciel de l'Écho et tombe où tu regardes. |
+| Archer | Œil du chasseur. Plus la cible est loin, plus tu frappes fort : jusqu'à +40 %. | Pluie d'étoiles. Seize étoiles tombent sur tes ennemis. Fais un vœu. |
+| Clerc | Grâce. Les soins en trop deviennent un bouclier, et chaque fusion te rend 6 PV. | Jugement solaire. Un pilier de lumière brûle tes ennemis et te rend 35 PV. |
+| Nécromancien | Moisson. Un ennemi vaincu sur quatre se relève en squelette à ton service (3 au plus). | Armée des morts. Une onde d'ombre, puis six squelettes se lèvent ensemble. |
+| Chevalier | Bastion. Armure de 18 %. Une esquive au dernier moment donne 12 de bouclier. | Rempart sacré. Une onde repousse tout, et 60 de bouclier t'enveloppent. |
+| Berserker | Fureur. Jusqu'à +60 % de dégâts quand ta vie baisse. Chaque ennemi vaincu te rend 2 PV. | Déchaînement. Un choc de titan, puis 8 s de frénésie. |
+
+**Niveaux** : 1 à 30 par classe. Chaque niveau donne 2 points d'attribut et 1 de compétence. Trois branches par classe, sept nœuds
+et une clé de voûte chacune (13 points dans la branche ; deux clés au plus). Données : `data/classes.json`, `data/competences.json`.
 
 ## Sorts
 
-Quatre runes, deux équipées à la fois. Trois puissances selon la durée d'appui : court (faible), 0,28 s (moyen), 0,8 s (fort).
+Trois puissances selon la durée d'appui : court (faible), 0,28 s (moyen), 0,8 s (fort). Runes de l'Épéiste au départ :
 
 | Rune | Sort | Faible / moyen / fort | Recharge |
 |---|---|---|---|
@@ -50,21 +87,23 @@ Dans les deux cas, le temps tombe à 10 % pendant que la roue est ouverte. Code 
 
 ## Créatures
 
-| Créature | Rôle | Réponse |
-|---|---|---|
-| Champignon sauteur | bondit après s'être tassé | esquive de côté |
-| Lapin-épine | rapide, zigzague | combo |
-| Feu-follet | éventail de 3 orbes | se glisser entre, Moulinet |
-| Pixie sombre | 3 aiguilles rapides, garde ses distances | Fente |
-| Dryade flétrie | soigne, ou fait jaillir des racines | la viser d'abord |
-| Grand Cerf | charge ; étourdi s'il percute un obstacle | l'attirer contre un rocher |
+| Région | Créatures | Gardien | Boss |
+|---|---|---|---|
+| Bois des Lucioles | champignon, lapin-épine, feu-follet, pixie, dryade | Grand Cerf | la Sylvarche |
+| Collines d'Ambre | gobelin, archer gobelin, loup d'ambre, chaman, brute | Ogre | Gharok, le Possédé |
+| Marais Murmurants | crapaud, vipère, noyé, feu-follet | Sorcière | l'Hydre des Brumes |
+| Cœur de l'Écho | tes Reflets : les classes que tu as jouées | | l'Autre Porteur |
 
-**La Sylvarche** : (1) racines, balayage, pétales, sbires ; (2) écorce à 10 % de dégâts tant que vivent ses 3
-Fleurs-sèves, puis 5 s de vulnérabilité (+50 %) ; (3) les Fractures lumineuses du sol s'embrasent : ne pas rester dessus.
+- **La Sylvarche** : racines, balayage, pétales ; écorce tant que vivent ses 3 Fleurs-sèves ; Fractures qui s'embrasent.
+- **Gharok** : balayage, saut, tourbillon, crevasses ; à genoux à la fin, le héros décide.
+- **L'Hydre** : trois têtes, une seule barre ; chaque tête vaincue rend les autres plus rapides.
+- **L'Autre Porteur** : il fusionne, il esquive, et il a sa propre Orbe d'Écho.
+- **Sa Majesté le Roi-Poule** : frapper cinq fois une poule du village, puis insister.
 
 ## Technique
 
-- `scripts/principal.gd` : enchaînement des écrans. `scripts/monde/salle.gd` : une salle, tout avance par `tick()`
+- `scripts/principal.gd` : enchaînement des écrans. `jeu.gd` : partie, niveaux, sauvegarde. `destin.gd` : fils, quêtes, village.
+  `recit.gd` joue les scènes, `monde/lieux.gd` plante village, haltes et rencontres, `monde/boss.gd` est la base des boss. `scripts/monde/salle.gd` : une salle, tout avance par `tick()`
   (pause, arrêt sur image, ralenti). Pas de moteur physique : cercles et bord en superellipse.
 - Monde rendu dans un SubViewport à part, interface par-dessus.
 - Graphismes fins (les anciens restent avec `?hd=0`) : mêmes sculptures, deux fois plus fines, dégradés et lignes intérieures
@@ -85,7 +124,7 @@ Fleurs-sèves, puis 5 s de vulnérabilité (+50 %) ; (3) les Fractures lumineuse
 - Éclairs : plasma, trois filaments recalculés à chaque image (`scripts/monde/foudre.gd`) ; ils éclairent la salle. Pour les revoir
   tous : `--salle=2 --graine=5 --demo=eclairs`.
 - Musiques originales écrites par code (`tools/son/musique.py`), jouées avec la banque FluidR3 GM (Frank Wen, licence MIT) : titre,
-  boss, et trois combats (`combat_1` guitares, `combat_2` électronique, `combat_3` tambours), chacun avec sa version calme
+  boss, village (`havre`), boss final (`final`), et trois combats (`combat_1` guitares, `combat_2` électronique, `combat_3` tambours), chacun avec sa version calme
   (`calme_N`, même tempo) dès que la salle est vidée. Playlist de base : le morceau change à l'entrée d'une salle s'il a duré
   au moins 40 s, dans le désordre, sans répétition.
 - Lames, impacts, morts et esquives : `tools/son/effets.py`, du bruit et des chocs, jamais de note tenue. Contact de l'épée : quatre
@@ -94,8 +133,5 @@ Fleurs-sèves, puis 5 s de vulnérabilité (+50 %) ; (3) les Fractures lumineuse
 - Paramètres : volumes général, musique et effets ; « Options avancées » : contact de l'épée et musique de combat, avec essai
   immédiat. `?contact=1` à `4`, `?morceau=0` à `3` et `?sansmusique=1` pour les essais.
 
-## Suite prévue
-
-1. Les 6 autres classes (Mage, Archer, Clerc, Nécromancien, Chevalier, Berserker), avec leurs grimoires.
-2. Havre-Aube : améliorations permanentes entre les parties.
-3. Zones 2 à 10, leurs boss, et le Porteur de l'autre ligne en boss final.
+- Essais : `--zone=1..4 --salle=6 --dote=1`, `--genre=rencontre --rencontre=lapin`, `--genre=halte`, `--genre=poules`, `--village=1`,
+  `--classe=mage --niveau=12 --comp=0_c,1_3`. Photos dans n'importe quel état : `tools/capture.gd`.
