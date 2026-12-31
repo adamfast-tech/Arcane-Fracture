@@ -92,6 +92,8 @@ func _ready() -> void:
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(FICHIER))
 		if d is Dictionary:
 			profil.merge(d, true)
+			if not (d as Dictionary).has("classes"): # d'avant l'histoire et les classes : tout commence, réglages gardés
+				profil.merge({"parties": 0, "victoires": 0, "record": 0.0, "salle_max": 0}, true)
 			if not bool(profil.get("son", true)): # ancien bouton « Son : non »
 				profil["vol"] = 0.0
 			profil.erase("son")
