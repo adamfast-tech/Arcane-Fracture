@@ -9,7 +9,7 @@ const VIE := 0.12 ## part de la vie max rendue par un petit cœur
 const VIE_G := 0.3
 const PLAQUE := 0.15 ## bouclier d'une petite plaque, en part de la vie max
 const PLAQUE_G := 0.32
-const AIMANT := 54.0
+const AIMANT := 46.0
 const ROUGE := Color("ff5a72")
 const ACIER := Color("cfd9e8")
 
@@ -76,9 +76,9 @@ func tick(dt: float) -> void:
 		var t := float(d["t"])
 		if t < 0.42:
 			sp.position = (d["de"] as Vector2).lerp(d["a"], t / 0.42)
-		elif t > 0.5:
+		elif t > 1.0: # le temps de le voir
 			var l := sp.position.distance_to(h.position)
-			if salle.finie and t > 0.8 or l < AIMANT and _utile(d):
+			if salle.finie or l < AIMANT and _utile(d):
 				d["v"] = minf(340.0, float(d["v"]) + 620.0 * dt)
 				sp.position = sp.position.move_toward(h.position, float(d["v"]) * dt)
 				if l < 11.0:
