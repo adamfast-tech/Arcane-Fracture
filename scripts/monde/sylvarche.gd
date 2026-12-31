@@ -1,17 +1,14 @@
 class_name Sylvarche
-extends Ennemi
+extends Boss
 ## Le boss du bois, en trois phases. 1 : racines, balayage, pétales. 2 : écorce dure tant que vivent ses trois
 ## Fleurs-sèves. 3 : les Fractures du sol s'embrasent.
 
-var phase := 1
-var ecorce := false
-var vulnerable := 0.0
-var _suivant := 1.6
-var _dernier := ""
-var _anim := "repos"
-var _ta := 0.0
-var _file: Array[Dictionary] = [] ## actions à venir : {t, fait}
-var _reveil := 0.0
+
+func _ready() -> void:
+	super._ready()
+	nom = "La Sylvarche"
+	seuils = [0.36, 0.66]
+	couleur = Color("d8408a")
 
 
 func tick(dt: float) -> void:
@@ -19,22 +16,13 @@ func tick(dt: float) -> void:
 		return
 	_phase += dt
 	_ta += dt
-	_reveil += dt
 	vulnerable = maxf(0.0, vulnerable - dt)
 	if ecorce:
 		sp.teinte(Color("9a8f86"), 0.75)
 	elif vulnerable > 0.0:
 		sp.teinte(Color("ffe08a"), 0.35 + 0.2 * sin(_phase * 14.0))
 	_joue_anim()
-	var i := 0
-	while i < _file.size():
-		_file[i]["t"] = float(_file[i]["t"]) - dt
-		if float(_file[i]["t"]) <= 0.0:
-			var f: Callable = _file[i]["fait"]
-			_file.remove_at(i)
-			f.call()
-			continue
-		i += 1
+	_deroule(dt)
 	if vulnerable > 0.0:
 		return
 	if phase == 1 and pv < pv_max * 0.66:
@@ -63,15 +51,6 @@ func _joue_anim() -> void:
 				_pose("repos")
 		_:
 			sp.montre("repos", int(_phase / 0.17) % 6)
-
-
-func _pose(a: String) -> void:
-	_anim = a
-	_ta = 0.0
-
-
-func _apres(s: float, f: Callable) -> void:
-	_file.append({"t": s, "fait": f})
 
 
 func _choisit() -> void:

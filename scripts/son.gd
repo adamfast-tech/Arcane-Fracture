@@ -2,7 +2,7 @@ extends Node
 ## Sons et musiques. Autoload « Son ». Trois volumes réglables, gardés dans le profil : général, musique, effets.
 
 const VOIX := 16
-const NIVEAU := {"titre": -7.0, "combat": -8.5, "calme": -5.5, "boss": -8.0} ## niveau de chaque genre de musique, en dB
+const NIVEAU := {"titre": -7.0, "combat": -8.5, "calme": -5.5, "boss": -8.0, "havre": -6.0, "final": -8.0} ## niveau de chaque genre de musique, en dB
 const MARGE := -3.0 ## place laissée pour que plusieurs effets à la fois ne saturent pas
 const MORCEAUX := ["Guitares", "Électronique", "Tambours"] ## combats 1 à 3 ; combat_N et calme_N sont le même morceau joué deux façons
 const DUREE := 40000 ## playlist : temps minimal d'un morceau, en ms

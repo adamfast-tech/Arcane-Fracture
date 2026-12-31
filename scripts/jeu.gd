@@ -22,7 +22,8 @@ const STATS := {"att": "+%s %% de dégâts d'attaque", "rune": "+%s %% de dégâ
 	"regen": "+%s PV à chaque salle vidée", "bouc": "+%s de bouclier au début de chaque salle", "inv": "+%s %% de dégâts des alliés", "invn": "+%s allié", "ult": "+%s %% de charge d'ultime",
 	"ultd": "+%s %% de dégâts d'ultime", "zone": "+%s %% d'étendue des sorts", "proj": "+%s projectile", "ecl": "+%s %% d'éclats", "xp": "+%s %% d'expérience", "e_feu": "+%s %% de dégâts de feu",
 	"e_givre": "+%s %% de dégâts de givre", "e_foudre": "+%s %% de dégâts de foudre", "e_vent": "+%s %% de dégâts de vent", "e_lumiere": "+%s %% de dégâts de lumière",
-	"e_ombre": "+%s %% de dégâts d'ombre", "e_nature": "+%s %% de dégâts de nature", "e_terre": "+%s %% de dégâts de terre"}
+	"e_ombre": "+%s %% de dégâts d'ombre", "e_nature": "+%s %% de dégâts de nature", "e_terre": "+%s %% de dégâts de terre",
+	"orbe": "+%s Orbe d'Écho au départ", "relance": "+%s relance des Échos par partie", "carte": "+%s Écho proposé"}
 const NIVEAU_MAX := 30
 const SEUILS := [0, 0, 3, 3, 6, 6, 10] ## points à avoir dans la branche pour chaque nœud ; la clé en demande 13
 const SEUIL_CLE := 13
@@ -46,13 +47,20 @@ var _st: Dictionary = {} ## statistiques cumulées : compétences, attributs, vi
 var _cles: Array[String] = []
 signal niveau_gagne(niv: int)
 
+var zone := 1 ## 1 : bois, 2 : collines, 3 : marais, 4 : Cœur de l'Écho
 var salle := 1 ## 1 à SALLES, puis SALLES + 1 : le boss
-var genre := "echo" ## genre de la salle en cours : echo, source, tumulte, elite, boss
+var regions: Array = []
+var genre := "echo" ## genre de la salle en cours : voir Salle.PORTAILS, plus « village »
 var pv := 100.0
 var pv_max := 100.0
 var sceaux := 1 ## Retours d'Écho restants
 var echos: Dictionary = {}
 var elite_vue := false
+var rencontre := "" ## la rencontre de la salle en cours
+var boni := 0.0 ## bonus de dégâts gagné en route, jusqu'à la fin de la partie
+var relances := 0
+var pari := false
+var saut := 0 ## salles à sauter (ou à refaire) au prochain portail
 var usages: Dictionary = {} ## ce qui ne sert qu'une fois par partie
 var temps := 0.0
 var tues := 0
@@ -139,6 +147,7 @@ func nouvelle(graine: int = -1) -> void:
 		rng.seed = graine
 	else:
 		rng.randomize()
+	zone = 1
 	salle = 1
 	genre = "echo"
 	choisit_classe(classe)
@@ -150,23 +159,74 @@ func nouvelle(graine: int = -1) -> void:
 	gains = {"xp": 0, "eclats": 0, "niveaux": 0}
 	usages = {}
 	elite_vue = false
+	boni = 0.0
+	saut = 0
+	pari = false
+	relances = int(st("relance"))
+	Destin.denoue("pari")
 	temps = 0.0
 	tues = 0
 
 
 func fin(gagne: bool) -> void:
+	profil.erase("partie")
 	profil["parties"] = int(profil["parties"]) + 1
 	profil["salle_max"] = maxi(int(profil["salle_max"]), salle)
+	profil["avancee"] = maxi(int(profil.get("avancee", 0)), (zone - 1) * (SALLES + 1) + salle)
+	profil["dernier"] = classe
+	Destin.compte_unique("classes", classe)
 	if gagne:
 		profil["victoires"] = int(profil["victoires"]) + 1
+		prog()["victoires"] = int(prog()["victoires"]) + 1
 		if float(profil["record"]) <= 0.0 or temps < float(profil["record"]):
 			profil["record"] = temps
+	if Destin.a("graine_plantee"):
+		Destin.compte("arbre_age")
 	sauve()
 
 
-# ---------------------------------------------------------------- classe, niveaux, compétences
+## La tombe du héros : elle sera au village, et parfois sur son chemin.
+func tombe(par: String) -> void:
+	if not profil.has("morts"):
+		profil["morts"] = []
+	var m: Array = profil["morts"]
+	m.append({"classe": classe, "niv": int(prog()["niv"]), "par": par, "ou": str(region()["nom"])})
+	profil["nb_morts"] = int(profil.get("nb_morts", 0)) + 1
+	while m.size() > 12:
+		m.pop_front()
 
-## Progression enregistrée d'une classe.
+
+## La partie en cours, gardée à chaque portail : on peut fermer le jeu et reprendre.
+func photo() -> void:
+	profil["partie"] = {"zone": zone, "salle": salle, "genre": genre, "rencontre": rencontre, "classe": classe, "pv": pv, "pv_max": pv_max, "sceaux": sceaux, "echos": echos.duplicate(), "ult": ult, "gains": gains.duplicate(),
+		"usages": usages.duplicate(true), "elite_vue": elite_vue, "temps": temps, "tues": tues, "boni": boni, "relances": relances, "graine": str(rng.seed), "etat": str(rng.state)}
+	sauve()
+
+
+func reprend() -> bool:
+	var p: Dictionary = profil.get("partie", {})
+	if p.is_empty() or not classes_db.has(str(p["classe"])):
+		return false
+	choisit_classe(str(p["classe"]))
+	for k: String in ["zone", "salle", "sceaux", "tues", "relances"]:
+		set(k, int(p[k]))
+	for k: String in ["pv", "pv_max", "ult", "temps", "boni"]:
+		set(k, float(p[k]))
+	for k: String in ["genre", "rencontre"]:
+		set(k, str(p[k]))
+	echos = {}
+	for id: String in p["echos"]:
+		if echos_db.has(id):
+			echos[id] = int(p["echos"][id])
+	gains = p["gains"]
+	usages = p["usages"]
+	elite_vue = bool(p["elite_vue"])
+	saut = 0
+	rng.seed = str(p["graine"]).to_int()
+	rng.state = str(p["etat"]).to_int()
+	return true
+
+
 func prog(id: String = "") -> Dictionary:
 	if id == "":
 		id = classe
@@ -425,9 +485,29 @@ func tirage(combien: int, rang_min: int = 0) -> Array[String]:
 
 
 ## Genres des portails qui s'ouvrent après la salle en cours.
+func region() -> Dictionary:
+	if regions.is_empty():
+		regions = _json("res://data/regions.json")["r"]
+	return regions[4 if genre == "village" else clampi(zone - 1, 0, 3)]
+
+
+## Vie des ennemis selon la région : le héros, lui, a gagné des Échos et des niveaux.
+func durete() -> float:
+	return [1.0, 1.0, 1.25, 1.35][clampi(zone - 1, 0, 3)] * (1.0 + 0.12 * int(profil.get("boucle", 0)))
+
+
+## Avancée dans la partie, de 0 à 1.
+func avancee() -> float:
+	return clampf(((zone - 1) * (SALLES + 1) + salle - 1) / 19.0, 0.0, 1.0)
+
+
 func portails() -> Array[String]:
+	if zone == 4:
+		return ["boss"]
 	if salle >= SALLES:
 		return ["boss"]
+	if salle in [2, 4]: # une rencontre par moitié de région
+		return ["echo" if rng.randf() < 0.6 else "tumulte", "rencontre"]
 	var choix: Array[String] = ["echo"]
 	var autres: Array[String] = ["tumulte"]
 	if salle >= 2:

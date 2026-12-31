@@ -1,6 +1,7 @@
 class_name Ennemi
 extends Node2D
-## Créature du bois. Approche ou garde ses distances, s'arme (alerte visible), frappe, se repose.
+## Créature. Approche ou garde ses distances, s'arme (alerte visible), frappe, se repose. Son « mode » (data/ennemis.json)
+## décide de sa façon de frapper ; le Grand Cerf, la dryade, le feu-follet et la pixie ont la leur.
 
 var salle: Salle
 var genre := "champignon"
@@ -31,17 +32,33 @@ var _touche := false
 var _biais := 1.0
 var _n := 0
 var _cri_fait := false
+var mode := ""
+var nom_image := ""
+var _but := Vector2.ZERO
+var _depart := Vector2.ZERO
 
 
 func _ready() -> void:
 	d = Jeu.ennemis_db[genre]
-	pv_max = float(d["pv"]) * (1.0 + 0.13 * (Jeu.salle - 1) if genre not in ["sylvarche", "cerf"] else 1.0)
+	mode = str(d.get("mode", ""))
+	pv_max = float(d["pv"]) * (1.0 + 0.13 * (Jeu.salle - 1) if int(d["cout"]) < 99 and genre != "hydre_tete" else 1.0) * Jeu.durete()
+	if genre == "lapin" and Destin.a("lapin_mort"): # effet papillon : ils se souviennent
+		pv_max *= 1.4
+	if genre == "sylvarche" and Destin.a("sylvarche_partage") or genre == "gharok" and Destin.a("gharok_averti"):
+		pv_max *= 0.85
+	if genre == "gharok" and Destin.a("hache_volee"):
+		d = d.duplicate()
+		d["deg"] = float(d["deg"]) * 0.75
+		d["vit"] = float(d["vit"]) * 1.2
 	pv = pv_max
 	r = float(d["r"])
 	vit_max = float(d["vit"])
-	sp = Planche.de(genre)
+	nom_image = str(d.get("image", genre))
+	if mode == "reflet":
+		nom_image = Planche.classe(salle.reflet())
+	sp = Planche.de(nom_image)
 	if salle.ecl != null:
-		salle.ecl.acteur(sp, genre)
+		salle.ecl.acteur(sp, nom_image)
 	add_child(sp)
 	_biais = 1.0 if randf() < 0.5 else -1.0
 	_pause = randf_range(0.2, 0.9)
@@ -73,15 +90,22 @@ func tick(dt: float) -> void:
 		"frappe":
 			_frappe(k)
 		"repos":
-			sp.montre("marche", int(_phase / 0.16) % sp.nb("marche"), Planche.dir_de(sens))
+			sp.montre(_a("marche"), int(_phase / 0.16) % sp.nb(_a("marche")), Planche.dir_de(sens))
 			if t > float(d.get("repos", 1.0)):
 				_etat("marche")
 		"sonne":
-			sp.montre("marche", 0)
+			sp.montre(_a("marche"), 0)
 			if t > _pause:
 				_pause = 0.2
 				_etat("marche")
 	position = salle.borne(position, r, bool(d.get("vole", false)))
+
+
+## Les Reflets portent l'image d'un héros : leurs mouvements s'appellent autrement.
+func _a(n: String) -> String:
+	if mode == "reflet":
+		return {"marche": "course", "charge": "charge", "bond": "taille1"}[n]
+	return n
 
 
 func _etat(e: String) -> void:
@@ -109,7 +133,9 @@ func _effets(dt: float) -> bool:
 	elif sang > 0.0:
 		sp.teinte(Color("e0304a"), 0.3)
 	else:
-		sp.teinte(Color.WHITE, 0.0)
+		sp.teinte(Color(str(d.get("teinte", "ffffff"))), 0.42 if d.has("teinte") else 0.0)
+	if mode == "reflet" and givre <= 0.0:
+		sp.teinte(Color("7fb0ff"), 0.6)
 	if feu > 0.0 or sang > 0.0 or venin > 0.0:
 		_tic -= dt
 		if _tic <= 0.0:
@@ -136,28 +162,77 @@ func _marche(dt: float) -> void:
 		m = u * clampf((l - ecart) / 30.0, -1.0, 1.0) + u.orthogonal() * _biais * 0.55
 		if t > 2.2 and randf() < dt * 0.5:
 			_biais = -_biais
-	elif genre == "lapin":
+	elif genre == "lapin" or d.has("sinue"):
 		m = u.rotated(sin(_phase * 5.0) * 0.8)
+	elif d.has("flanc") and l > 60.0: # le loup tourne autour avant de bondir
+		m = u.rotated(_biais * (1.15 if l < 150.0 else 0.4))
+	elif mode == "poule" and not salle.colere:
+		m = Vector2.from_angle(floorf(_phase * 0.6 + _biais * 3.0) * 2.4) * (0.5 if fmod(_phase, 3.4) < 1.6 else 0.0)
 	elif genre == "cerf":
 		m = u.rotated(_biais * 0.5) if l < 90.0 else u
 	else:
 		m = u.rotated(sin(_phase * 1.3 + _biais) * 0.35)
 	# Les bonds avancent par à-coups.
 	var saut := genre in ["champignon", "lapin"]
-	var img := int(_phase / (0.1 if not saut else 0.09)) % sp.nb("marche")
+	var img := int(_phase / (0.1 if not saut else 0.09)) % sp.nb(_a("marche"))
 	var f := (1.7 if img in [1, 2, 3] else 0.15) if saut else 1.0
 	position += m.limit_length(1.0) * vit_max * f * dt
 	sens = u if ecart > 0.0 else (m.normalized() if m != Vector2.ZERO else sens)
-	sp.montre("marche", img, Planche.dir_de(sens))
+	sp.montre(_a("marche"), img if m != Vector2.ZERO else 0, Planche.dir_de(sens))
 	_pause -= dt
+	if mode == "poule" and not salle.colere:
+		return
 	if _pause <= 0.0 and l < float(d["portee"]) and salle.heros.etat != "mort":
 		_debut_arme(u, l)
 
 
-func _debut_arme(u: Vector2, _l: float) -> void:
+func _debut_arme(u: Vector2, l: float) -> void:
 	sens = u
 	_etat("arme")
 	_n += 1
+	var hp := salle.heros.position
+	match mode:
+		"fleche":
+			salle.alerte({"forme": "ligne", "p": position, "a": u.angle(), "l": 330.0, "w": 7.0, "dur": float(d["arme"]), "src": self, "c": Color("ffb050")})
+			Son.joue("telegraph", -16.0, 1.7)
+			return
+		"chaman":
+			Son.joue("ombre_cast", -10.0, 1.2)
+			if _n % 3 == 1 and salle.ennemis.size() < 7:
+				return
+			for i in 3:
+				var q := hp + Vector2.from_angle(TAU * i / 3.0 + randf()) * (0.0 if i == 0 else 38.0)
+				salle.alerte({"forme": "cercle", "p": q, "r": 19.0, "dur": 0.8 + 0.16 * i, "deg": float(d["deg"]), "src": self, "c": Color("e060ff"), "fait": salle.impact.bind(q, 19.0, Color("e060ff"))})
+			return
+		"brute":
+			if l > 60.0 and _n % 2 == 0:
+				_but = salle.borne(hp - u * 12.0, r)
+				salle.alerte({"forme": "cercle", "p": _but, "r": 52.0, "dur": 0.9, "deg": float(d["deg"]), "src": self, "fait": _atterrit})
+			else:
+				_but = position
+				var q2 := position + u * 34.0
+				salle.alerte({"forme": "cercle", "p": q2, "r": 50.0, "dur": float(d["arme"]), "deg": float(d["deg"]), "src": self, "fait": _ecrase.bind(q2, u.angle())})
+			Son.joue("telegraph", -8.0, 0.8)
+			return
+		"saut":
+			_depart = position
+			_but = salle.borne(hp, r)
+			salle.alerte({"forme": "cercle", "p": _but, "r": 30.0, "dur": float(d["arme"]) + float(d["frappe"]), "deg": float(d["deg"]), "src": self, "c": Color("b0e060"), "fait": salle.impact.bind(_but, 30.0, Color("a8d06a"))})
+			Son.joue("roar_small", -16.0, 0.6)
+			return
+		"fiole":
+			for i in (1 if _n % 2 else 3):
+				var q3 := hp + (Vector2.ZERO if i == 0 else Vector2.from_angle(randf() * TAU) * 52.0)
+				salle.lance_fiole(position, q3, 0.95 + 0.15 * i, self, float(d["deg"]))
+			return
+		"lanterne":
+			Son.joue("telegraph", -17.0, 0.9)
+			return
+		"reflet":
+			Son.joue("telegraph", -14.0, 1.3)
+			if Jeu.classes_db[salle.reflet()]["coups"][0][0] == "taille" or l < 70.0:
+				salle.alerte({"forme": "ligne", "p": position, "a": u.angle(), "l": 120.0, "w": 26.0, "dur": float(d["arme"]), "src": self, "c": Color("6fa8ff")})
+			return
 	match genre:
 		"cerf":
 			if not _cri_fait and pv < pv_max * 0.55:
@@ -187,10 +262,10 @@ func _debut_arme(u: Vector2, _l: float) -> void:
 
 
 func _arme(_dt: float) -> void:
-	var n := sp.nb("charge")
+	var n := sp.nb(_a("charge"))
 	var dur := float(d["arme"])
-	sp.montre("charge", int(t / dur * n), Planche.dir_de(sens))
-	if genre in ["champignon", "lapin"] and t < dur * 0.6:
+	sp.montre(_a("charge"), int(t / dur * n), Planche.dir_de(sens))
+	if (mode in ["bond", "poule"] or mode == "lanterne") and t < dur * 0.6:
 		sens = (salle.heros.position - position).normalized()
 	eclair = maxf(eclair, 0.3 * float(int(t * 18.0) % 2) * float(t > dur * 0.45))
 	if t >= dur:
@@ -198,8 +273,8 @@ func _arme(_dt: float) -> void:
 		_touche = false
 		_tic_tir = 0.0
 		_salve = 0
-		if genre in ["champignon", "lapin"]:
-			Son.joue("roar_small", -17.0, 1.4 if genre == "lapin" else 1.0)
+		if mode in ["bond", "reflet"]:
+			Son.joue("roar_small" if mode == "bond" else "lame_0", -17.0, {"lapin": 1.4, "loup_ambre": 0.75, "vipere": 1.9, "gobelin": 1.25}.get(genre, 1.0))
 		elif genre == "dryade":
 			_soin()
 
@@ -210,8 +285,59 @@ var _salve := 0
 
 func _frappe(dt: float) -> void:
 	var dur := float(d["frappe"])
-	sp.montre("bond", int(t / 0.09) % maxi(1, sp.nb("bond")), Planche.dir_de(sens))
+	var nb := maxi(1, sp.nb(_a("bond")))
+	sp.montre(_a("bond"), int(t / 0.09) % nb if mode == "" else mini(nb - 1, int(t / dur * nb)), Planche.dir_de(sens))
 	var h := salle.heros
+	match mode:
+		"bond", "poule", "reflet":
+			if mode == "reflet" and Jeu.classes_db[salle.reflet()]["coups"][0][0] == "tir":
+				_tic_tir -= dt
+				if _tic_tir <= 0.0 and _salve < 3:
+					_tic_tir = 0.11
+					_salve += 1
+					salle.tir(position, (h.position - position).normalized().rotated((_salve - 2) * 0.16) * 190.0, float(d["deg"]), Color("8fc0ff"), 4.0)
+			else:
+				position += sens * float(d["elan"]) * dt * (1.0 - 0.6 * t / dur)
+				if not _touche and position.distance_to(h.position) < r + 8.0:
+					_touche = h.recoit(float(d["deg"]), position)
+					if _touche and d.has("venin"):
+						h.empoisonne(3.0)
+			if randf() < dt * 30.0 and mode != "poule":
+				salle.fx.fumee(position, -sens * 30.0, 5.0, 0.35)
+		"fleche":
+			if _salve == 0:
+				_salve = 1
+				salle.tir(position, sens * 340.0, float(d["deg"]), Color("ffc070"), 3.0, 1.6)
+				Son.joue("sw_air", -9.0, 1.4)
+		"chaman":
+			if _salve == 0:
+				_salve = 1
+				if _n % 3 == 1 and salle.ennemis.size() < 7:
+					salle.invoque("gobelin", salle.borne(position + sens.orthogonal() * 34.0, 8.0), 0.6)
+				else:
+					for i in 5:
+						salle.tir(position, sens.rotated((i - 2) * 0.34) * 84.0, float(d["deg"]) * 0.8, Color("e060ff"), 4.5)
+		"saut":
+			var k := minf(1.0, t / dur)
+			position = _depart.lerp(_but, k)
+			sp.position.y = -sin(k * PI) * 46.0
+			if t >= dur:
+				sp.position.y = 0.0
+				if randf() < 0.6:
+					for i in 6:
+						salle.tir(position, Vector2.from_angle(TAU * i / 6.0 + 0.3) * 92.0, 8.0, Color("c8e860"), 4.0, 1.5)
+		"fiole":
+			pass
+		"lanterne":
+			if _salve == 0:
+				_salve = 1
+				for i in 2:
+					salle.tir(position, sens.rotated(0.8 * (1 - 2 * i)) * 78.0, float(d["deg"]), Color("70f0e0"), 5.0, 5.0)
+					salle.tirs[-1]["chasse"] = 1.5
+				Son.joue("ombre_cast", -13.0, 1.5)
+		"brute":
+			if _but != position and _n % 2 == 0 and _depart != Vector2.ZERO:
+				pass
 	match genre:
 		"champignon", "lapin":
 			position += sens * float(d["elan"]) * dt
@@ -252,6 +378,23 @@ func _frappe(dt: float) -> void:
 				Son.joue("shot_hit", -14.0, 1.6)
 	if t >= dur:
 		_etat("repos")
+
+
+## Bond de la brute : elle est déjà dans la zone annoncée quand l'alerte se referme.
+func _atterrit() -> void:
+	salle.fxl.trait_(position - Vector2(0, 14), _but - Vector2(0, 14), Color("ff70f0"), 0.25, 8.0)
+	position = _but
+	salle.impact(_but, 52.0, Color("ff9ad0"))
+	salle.tremble(8.0)
+	_etat("repos")
+
+
+func _ecrase(q: Vector2, a: float) -> void:
+	salle.impact(q, 50.0, Color("ff9ad0"))
+	salle.tremble(7.0)
+	for i in 3:
+		var b := a + (i - 1) * 0.6
+		salle.alerte({"forme": "ligne", "p": q, "a": b, "l": 180.0, "w": 16.0, "dur": 0.4, "deg": float(d["deg"]) * 0.7, "src": self, "fait": salle.crevasse.bind(q, b, 180.0)})
 
 
 func _pietine() -> void:
@@ -320,6 +463,7 @@ func repousse(dr: Vector2, k: float) -> void:
 ## Mort : retiré de la salle, le corps se dissout.
 func fini() -> void:
 	pv = 0.0
+	sp.position.y = 0.0
 	salle.meurt(self)
 	Son.joue(str(d["cri"]), -9.0)
 	salle.fx.eclats(position - Vector2(0, 10), 14, [Color(str(d["sang"])), Salle.VIOLET, Color.WHITE], 120, 0.6, 60)

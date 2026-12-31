@@ -1,0 +1,479 @@
+{
+ "r": [
+  {
+   "nom": "Bois des Lucioles",
+   "sous": "Le premier éclat",
+   "sols": [
+    0,
+    1,
+    2
+   ],
+   "sol_boss": 3,
+   "musique": "bois",
+   "arbres": [
+    [
+     "arbre_0",
+     0.24
+    ],
+    [
+     "arbre_1",
+     0.46
+    ],
+    [
+     "arbre_2",
+     0.62
+    ],
+    [
+     "sapin_0",
+     0.84
+    ],
+    [
+     "sapin_1",
+     1
+    ]
+   ],
+   "lisiere": [
+    "buisson_0",
+    "buisson_1",
+    "rocher_1",
+    "buisson_0",
+    "lumignon_0",
+    "souche"
+   ],
+   "obstacles": [
+    [
+     "rocher_0",
+     13
+    ],
+    [
+     "souche",
+     11
+    ],
+    [
+     "lumignon_0",
+     11
+    ],
+    [
+     "lumignon_1",
+     11
+    ],
+    [
+     "stele",
+     9
+    ],
+    [
+     "rocher_1",
+     8
+    ]
+   ],
+   "semis": [],
+   "especes": [
+    [
+     "champignon"
+    ],
+    [
+     "champignon",
+     "lapin",
+     "feu_follet"
+    ],
+    [
+     "lapin",
+     "feu_follet",
+     "pixie",
+     "champignon"
+    ],
+    [
+     "pixie",
+     "dryade",
+     "champignon",
+     "lapin"
+    ],
+    [
+     "dryade",
+     "feu_follet",
+     "pixie",
+     "lapin",
+     "champignon"
+    ]
+   ],
+   "petit": "champignon",
+   "elite": "cerf",
+   "elite_nom": "Grand Cerf",
+   "boss": "sylvarche",
+   "boss_nom": "La Sylvarche",
+   "vers": "Le cœur du bois t'attend",
+   "lucioles": [
+    "ffe08a",
+    "8ff0ff",
+    "d9a0ff"
+   ],
+   "nuit": [
+    0.68,
+    0.72,
+    0.82
+   ]
+  },
+  {
+   "nom": "Collines d'Ambre",
+   "sous": "Le deuxième éclat",
+   "sols": [
+    4,
+    5
+   ],
+   "sol_boss": 6,
+   "musique": "collines",
+   "arbres": [
+    [
+     "erable_0",
+     0.3
+    ],
+    [
+     "erable_1",
+     0.55
+    ],
+    [
+     "erable_2",
+     0.8
+    ],
+    [
+     "menhir_0",
+     0.88
+    ],
+    [
+     "sapin_1",
+     1
+    ]
+   ],
+   "lisiere": [
+    "buisson_a",
+    "ble",
+    "palissade",
+    "roche_0",
+    "buisson_a",
+    "brasero"
+   ],
+   "obstacles": [
+    [
+     "roche_0",
+     13
+    ],
+    [
+     "menhir_0",
+     9
+    ],
+    [
+     "menhir_1",
+     7
+    ],
+    [
+     "totem",
+     8
+    ],
+    [
+     "tente_0",
+     20
+    ],
+    [
+     "tente_1",
+     20
+    ],
+    [
+     "brasero",
+     8
+    ]
+   ],
+   "semis": [
+    "ble",
+    "ble",
+    "buisson_a"
+   ],
+   "especes": [
+    [
+     "gobelin",
+     "loup_ambre"
+    ],
+    [
+     "gobelin",
+     "gobelin_archer",
+     "loup_ambre"
+    ],
+    [
+     "gobelin",
+     "gobelin_archer",
+     "chaman"
+    ],
+    [
+     "loup_ambre",
+     "gobelin_archer",
+     "chaman",
+     "gobelin"
+    ],
+    [
+     "gobelin",
+     "chaman",
+     "loup_ambre",
+     "gobelin_archer"
+    ]
+   ],
+   "petit": "gobelin",
+   "elite": "brute",
+   "elite_nom": "Brute possédée",
+   "boss": "gharok",
+   "boss_nom": "Gharok",
+   "vers": "Des tambours. Gharok sait que tu es là",
+   "lucioles": [
+    "ffd070",
+    "ff9a5a",
+    "ffe8b0"
+   ],
+   "nuit": [
+    0.84,
+    0.7,
+    0.66
+   ]
+  },
+  {
+   "nom": "Marais Murmurants",
+   "sous": "Le troisième éclat",
+   "sols": [
+    7,
+    8
+   ],
+   "sol_boss": 9,
+   "musique": "marais",
+   "arbres": [
+    [
+     "saule_0",
+     0.32
+    ],
+    [
+     "saule_1",
+     0.6
+    ],
+    [
+     "mort_0",
+     0.78
+    ],
+    [
+     "mort_1",
+     0.92
+    ],
+    [
+     "champi_m",
+     1
+    ]
+   ],
+   "lisiere": [
+    "buisson_m",
+    "roseaux",
+    "roseaux",
+    "champi_m",
+    "nenuphar",
+    "lanterne_m"
+   ],
+   "obstacles": [
+    [
+     "idole",
+     11
+    ],
+    [
+     "champi_m",
+     11
+    ],
+    [
+     "mort_1",
+     8
+    ],
+    [
+     "lanterne_m",
+     6
+    ],
+    [
+     "roche_0",
+     13
+    ],
+    [
+     "stele",
+     9
+    ]
+   ],
+   "semis": [
+    "roseaux",
+    "nenuphar",
+    "nenuphar"
+   ],
+   "especes": [
+    [
+     "crapaud",
+     "vipere"
+    ],
+    [
+     "crapaud",
+     "vipere",
+     "noye"
+    ],
+    [
+     "noye",
+     "sorciere",
+     "vipere"
+    ],
+    [
+     "sorciere",
+     "crapaud",
+     "noye",
+     "vipere"
+    ],
+    [
+     "noye",
+     "sorciere",
+     "vipere",
+     "crapaud"
+    ]
+   ],
+   "petit": "vipere",
+   "elite": "ogre",
+   "elite_nom": "Ogre des tourbières",
+   "boss": "hydre",
+   "boss_nom": "Hydre des brumes",
+   "vers": "L'eau s'est tue. Quelque chose respire dessous",
+   "lucioles": [
+    "70f0e0",
+    "c0ff90",
+    "a0c8ff"
+   ],
+   "nuit": [
+    0.56,
+    0.74,
+    0.86
+   ]
+  },
+  {
+   "nom": "Cœur de l'Écho",
+   "sous": "Là où l'horloge s'est arrêtée",
+   "sols": [
+    11
+   ],
+   "sol_boss": 11,
+   "musique": "echo",
+   "arbres": [
+    [
+     "colonne_0",
+     0.3
+    ],
+    [
+     "colonne_1",
+     0.5
+    ],
+    [
+     "colonne_2",
+     0.72
+    ],
+    [
+     "cristal_g",
+     0.86
+    ],
+    [
+     "cristal_c",
+     1
+    ]
+   ],
+   "lisiere": [
+    "colonne_1",
+    "cristal_g",
+    "cristal_c",
+    "sablier"
+   ],
+   "obstacles": [
+    [
+     "colonne_1",
+     10
+    ],
+    [
+     "sablier",
+     11
+    ]
+   ],
+   "semis": [],
+   "especes": [
+    [
+     "reflet"
+    ]
+   ],
+   "petit": "reflet",
+   "elite": "brute",
+   "elite_nom": "",
+   "boss": "porteur",
+   "boss_nom": "L'Autre Porteur",
+   "vers": "Au centre du cadran, quelqu'un t'attend",
+   "lucioles": [
+    "c0a0ff",
+    "80e8ff",
+    "ffffff"
+   ],
+   "nuit": [
+    0.7,
+    0.66,
+    0.92
+   ]
+  },
+  {
+   "nom": "Havre-Aube",
+   "sous": "Le village entre deux secondes",
+   "sols": [
+    10
+   ],
+   "sol_boss": 10,
+   "musique": "havre",
+   "arbres": [
+    [
+     "arbre_0",
+     0.35
+    ],
+    [
+     "arbre_1",
+     0.6
+    ],
+    [
+     "erable_2",
+     0.8
+    ],
+    [
+     "sapin_0",
+     1
+    ]
+   ],
+   "lisiere": [
+    "buisson_0",
+    "fleurs",
+    "barriere",
+    "fleurs",
+    "tonneaux",
+    "buisson_a"
+   ],
+   "obstacles": [],
+   "semis": [
+    "fleurs",
+    "fleurs"
+   ],
+   "especes": [
+    []
+   ],
+   "petit": "",
+   "elite": "",
+   "elite_nom": "",
+   "boss": "",
+   "boss_nom": "",
+   "vers": "",
+   "lucioles": [
+    "ffe08a",
+    "fff4c0",
+    "ffd0e8"
+   ],
+   "nuit": [
+    0.92,
+    0.9,
+    0.92
+   ]
+  }
+ ]
+}

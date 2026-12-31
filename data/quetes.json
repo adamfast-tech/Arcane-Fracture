@@ -1,1 +1,267 @@
-{}
+{
+ "premiers_pas": {
+  "nom": "Un pas après l'autre",
+  "qui": "morvaen",
+  "desc": "Vide 6 salles de la Fracture.",
+  "compte": "salles",
+  "n": 6,
+  "prix": {
+   "eclats": 20
+  },
+  "d": "Commence petit. Six salles. Si tu meurs entre deux, elles comptent quand même.",
+  "f": "Six salles. Tu marches déjà moins comme quelqu'un qui tombe."
+ },
+ "hier": {
+  "nom": "L'aiguille d'Hier",
+  "qui": "morvaen",
+  "desc": "Vaincs la Sylvarche, au bout du Bois des Lucioles.",
+  "si": "eclat_hier",
+  "ouvre": "parties>0",
+  "prix": {
+   "eclats": 40,
+   "xp": 50
+  },
+  "d": "La Sylvarche a poussé autour de la première aiguille. Elle ne la rendra pas de bon cœur.",
+  "f": "Hier est à sa place."
+ },
+ "aujourdhui": {
+  "nom": "L'aiguille d'Aujourd'hui",
+  "qui": "morvaen",
+  "desc": "Vaincs Gharok, dans les Collines d'Ambre.",
+  "si": "eclat_auj",
+  "ouvre": "eclat_hier",
+  "prix": {
+   "eclats": 60,
+   "xp": 80
+  },
+  "d": "Un chef gobelin a ouvert une pierre violette. Il croit la tenir. C'est l'inverse.",
+  "f": "Aujourd'hui aussi. Elle est encore chaude."
+ },
+ "demain": {
+  "nom": "L'aiguille de Demain",
+  "qui": "morvaen",
+  "desc": "Vaincs l'Hydre, au fond des Marais Murmurants.",
+  "si": "eclat_demain",
+  "ouvre": "eclat_auj",
+  "prix": {
+   "eclats": 80,
+   "xp": 120
+  },
+  "d": "Trois têtes gardent Demain. Elles l'ont déjà lu. Ne les laisse pas te raconter la fin.",
+  "f": "Tu tiens l'heure entière."
+ },
+ "gardiens": {
+  "nom": "De l'acier, du vrai",
+  "qui": "brann",
+  "desc": "Vaincs 3 gardiens.",
+  "compte": "gardiens",
+  "n": 3,
+  "prix": {
+   "eclats": 25
+  },
+  "bonus": {
+   "att": 4
+  },
+  "d": "Les gardiens ont des bois, des cornes, des massues. Trois, ça suffira pour un alliage. Vise les portails roses.",
+  "f": "Regarde-moi ce grain ! Donne ta lame. … Voilà. Elle ronronne."
+ },
+ "tranchant": {
+  "nom": "La pierre à aiguiser",
+  "qui": "brann",
+  "desc": "Vaincs 150 ennemis.",
+  "compte": "tues",
+  "n": 150,
+  "remise": true,
+  "ouvre": "victoires>0",
+  "prix": {
+   "eclats": 40
+  },
+  "bonus": {
+   "crit": 2
+  },
+  "d": "Une lame, ça se rode. Cent cinquante. Compte pas, je compterai.",
+  "f": "Cent cinquante et un. Y en a un qui s'est jeté dessus tout seul."
+ },
+ "petit": {
+  "nom": "Cinq ans et demi",
+  "qui": "maelle",
+  "desc": "Retrouve l'enfant perdu dans le Bois des Lucioles.",
+  "si": "enfant_sauve",
+  "prix": {
+   "eclats": 30
+  },
+  "bonus": {
+   "pv": 10
+  },
+  "d": "Cherche un portail doré, une « rencontre ». Il suit toujours ce qui brille.",
+  "f": "Merci. Je n'ai pas d'autre mot. J'ai cherché."
+ },
+ "clemences": {
+  "nom": "La main ouverte",
+  "qui": "maelle",
+  "desc": "Épargne ou aide 5 fois quelqu'un.",
+  "compte": "clemences",
+  "n": 5,
+  "ouvre": "enfant_sauve",
+  "prix": {
+   "eclats": 40
+  },
+  "bonus": {
+   "bouc": 10
+  },
+  "d": "L'Ordre dit que la clémence se compte. Je trouve ça laid. Mais comptons, pour voir.",
+  "f": "Cinq. Tu vois ? Ça n'a rien coûté. Si ? Oui. Un peu."
+ },
+ "arbre": {
+  "nom": "Ce qui gêne le passage",
+  "qui": "sylwen",
+  "desc": "Plante la graine de la Sylvarche au village.",
+  "si": "graine_plantee",
+  "prix": {
+   "eclats": 20
+  },
+  "bonus": {
+   "regen": 2
+  },
+  "d": "La Sylvarche peut faire naître une fille, si on ne lui prend pas tout. Laisse-lui la moitié de l'éclat.",
+  "f": "Voilà. Maintenant, il y a un demain à arroser."
+ },
+ "esquives": {
+  "nom": "Comme une feuille",
+  "qui": "sylwen",
+  "desc": "Esquive 60 coups au dernier moment.",
+  "compte": "esquives",
+  "n": 60,
+  "prix": {
+   "eclats": 30
+  },
+  "bonus": {
+   "vit": 4
+  },
+  "d": "Traverse les coups au lieu de les fuir. Soixante fois. Après, on n'y pense plus.",
+  "f": "Tu bouges comme si le vent te devait quelque chose."
+ },
+ "intouchable": {
+  "nom": "Sans une égratignure",
+  "qui": "krag",
+  "desc": "Vide 5 salles sans être touché.",
+  "compte": "parfaites",
+  "n": 5,
+  "prix": {
+   "eclats": 35
+  },
+  "bonus": {
+   "critd": 12
+  },
+  "d": "Cinq salles sans saigner ! Krag n'y arrive pas. Krag dit que c'est exprès.",
+  "f": "CINQ ! Krag a tout vu. Krag a pleuré. C'était de la poussière."
+ },
+ "voies": {
+  "nom": "Changer de peau",
+  "qui": "krag",
+  "desc": "Joue 4 classes différentes.",
+  "compte": "classes",
+  "n": 4,
+  "prix": {
+   "eclats": 40
+  },
+  "bonus": {
+   "xp": 10
+  },
+  "d": "Un guerrier qui connaît une seule colère est un guerrier triste. Essaies-en quatre. Le sablier, là-bas, sert à ça.",
+  "f": "Quatre colères ! Laquelle tu préfères ? Non, ne dis rien. C'est la mienne."
+ },
+ "fusions": {
+  "nom": "Hérésies appliquées",
+  "qui": "ignara",
+  "desc": "Découvre 12 fusions différentes.",
+  "compte": "fusions_vues",
+  "n": 12,
+  "prix": {
+   "eclats": 40
+  },
+  "bonus": {
+   "fusion": 6
+  },
+  "d": "Deux runes, moins d'une seconde. Je veux douze mélanges différents, et des notes. Pas de notes ? Des cris, alors.",
+  "f": "Douze ! J'ai les sourcils qui repoussent d'émotion."
+ },
+ "grimoire": {
+  "nom": "Vingt-huit façons d'exploser",
+  "qui": "ignara",
+  "desc": "Découvre les 28 fusions.",
+  "compte": "fusions_vues",
+  "n": 28,
+  "ouvre": "fusions_vues>11",
+  "prix": {
+   "eclats": 120
+  },
+  "bonus": {
+   "fusion": 12
+  },
+  "d": "Il y en a vingt-huit. Personne ne les a toutes vues. Personne d'entier.",
+  "f": "TOUTES. Je t'inscris au tableau d'honneur. Il est en cendres, mais tu y es."
+ },
+ "os": {
+  "nom": "Rendre les lanternes",
+  "qui": "nyx",
+  "desc": "Libère 20 Noyés des Marais.",
+  "compte": "tue_noye",
+  "n": 20,
+  "ouvre": "eclat_auj",
+  "prix": {
+   "eclats": 40
+  },
+  "bonus": {
+   "inv": 10
+  },
+  "d": "Les Noyés cherchent la sortie avec une lanterne. Elle ne les éclaire pas : elle les attache. Aide-les. Fort.",
+  "f": "Vingt lanternes éteintes. Tu entends ce silence ? C'est de la gratitude."
+ },
+ "reflets": {
+  "nom": "Se battre soi-même",
+  "qui": "nyx",
+  "desc": "Vaincs 6 Reflets.",
+  "compte": "tue_reflet",
+  "n": 6,
+  "ouvre": "eclat_demain",
+  "prix": {
+   "eclats": 60
+  },
+  "bonus": {
+   "arm": 4
+  },
+  "d": "Tes anciens toi errent au Cœur de l'Écho. C'est gênant, ils racontent des choses.",
+  "f": "Ils dorment. L'un d'eux m'a dit que tu chantes faux."
+ },
+ "archives": {
+  "nom": "La moitié d'une bibliothèque",
+  "qui": "ssareth",
+  "desc": "Réunis 12 chroniques.",
+  "compte": "chroniques",
+  "n": 12,
+  "prix": {
+   "eclats": 40
+  },
+  "bonus": {
+   "relance": 1
+  },
+  "d": "Stèles, horloges, gens qui parlent seuls : tout est un livre. Rapporte-m'en douze.",
+  "f": "Douze. J'ai retrouvé la section « regrets ». Elle est très fournie."
+ },
+ "poules": {
+  "nom": "Affaire classée",
+  "qui": "ancien",
+  "desc": "Découvre ce que cachent les poules.",
+  "si": "roi_poule",
+  "ouvre": "panneau",
+  "prix": {
+   "eclats": 40
+  },
+  "bonus": {
+   "ecl": 8
+  },
+  "d": "Je t'ai DIT de ne pas y toucher. Bon. Puisque tu vas le faire quand même : cinq fois, et ensuite, le panneau.",
+  "f": "Alors c'est vrai. Il porte une couronne. Je n'étais pas fou. Pas pour ça, en tout cas."
+ }
+}

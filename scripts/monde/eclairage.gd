@@ -3,9 +3,9 @@ extends RefCounted
 ## Éclairage réaliste (Jeu.lumiere) : choisit les huit lampes les plus fortes, les donne aux shaders, et dessine ombres
 ## portées et reflets. Chaque halo lancé par un sort devient une vraie lampe : rien à déclarer ailleurs.
 
-const NUIT := Vector3(0.68, 0.72, 0.82) ## clair de lune
 const LUNE := Vector2(0.62, -0.36) ## ombre portée par unité de hauteur
-const SOUPLES := {"arbre_0": 0.010, "arbre_1": 0.010, "arbre_2": 0.010, "sapin_0": 0.013, "sapin_1": 0.013, "buisson_0": 0.022, "buisson_1": 0.022}
+const SOUPLES := {"arbre_0": 0.010, "arbre_1": 0.010, "arbre_2": 0.010, "sapin_0": 0.013, "sapin_1": 0.013, "buisson_0": 0.022, "buisson_1": 0.022,
+	"erable_0": 0.010, "erable_1": 0.010, "erable_2": 0.010, "saule_0": 0.014, "saule_1": 0.014, "roseaux": 0.03, "ble": 0.03, "fleurs": 0.02, "buisson_a": 0.022, "buisson_m": 0.022}
 
 var salle: Salle
 var ombres := Node2D.new() ## personnages, redessinées à chaque image
@@ -168,7 +168,8 @@ func tick() -> void:
 		else:
 			a1.append(Vector4(0, 0, 0, 1))
 			a2.append(Vector4.ZERO)
-	var am := NUIT * (1.0 - 0.52 * salle._sombre)
+	var nu: Array = salle.region["nuit"]
+	var am := Vector3(float(nu[0]), float(nu[1]), float(nu[2])) * (1.0 - 0.52 * salle._sombre)
 	for m in _mats:
 		m.set_shader_parameter("lampes", a1)
 		m.set_shader_parameter("teintes", a2)
@@ -195,8 +196,14 @@ func _silhouette(o: Node2D, s: Sprite2D, p: Vector2, u: Vector2, a: float) -> vo
 func _acteurs() -> Array:
 	var l: Array = [[salle.heros.sp, salle.heros.position]]
 	for e in salle.ennemis:
-		if e.genre != "sylvarche":
+		if e.genre != "sylvarche" and e.sp.visible:
 			l.append([e.sp, e.position])
+	for g in salle.gens:
+		l.append([g.sp, g.position])
+	for a in salle.allies:
+		l.append([a.sp, a.position])
+	if salle.vaincu != null and is_instance_valid(salle.vaincu) and salle.vaincu.genre in ["gharok", "porteur"]:
+		l.append([salle.vaincu.sp, salle.vaincu.position])
 	return l
 
 

@@ -14,11 +14,14 @@ var commandes: Commandes
 var dialogue: Dialogue
 var choix: ChoixEcho
 var voile: ShaderMaterial
-var titre: Control
+var titre: Titre
 var pause: Control
 var b_pause: Button
 var fin_ecran: Control
 var parametres: Parametres
+var recit: Recit
+var carnet: Carnet
+var voies: ChoixClasse
 var tourne: Label
 var en_jeu := false
 var en_pause := false
@@ -95,12 +98,22 @@ func _ready() -> void:
 	add_child(choix)
 	dialogue = Dialogue.new()
 	add_child(dialogue)
+	recit = Recit.new()
+	recit.dialogue = dialogue
+	add_child(recit)
+	Destin.fil_noue.connect(ath.noue)
+	Destin.quete_finie.connect(func(n: String) -> void: ath.noue("Quête accomplie : " + n))
+	Jeu.niveau_gagne.connect(_niveau)
 	_construit_titre()
 	_construit_pause()
 	fin_ecran = Control.new()
 	fin_ecran.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	fin_ecran.visible = false
 	add_child(fin_ecran)
+	voies = ChoixClasse.new()
+	add_child(voies)
+	carnet = Carnet.new()
+	add_child(carnet)
 	parametres = Parametres.new()
 	add_child(parametres)
 	var vo := ColorRect.new()
@@ -135,7 +148,10 @@ func _ready() -> void:
 		Entrees.robot = true
 		seed(int(_args.get("graine", 1)))
 		add_child(r)
-	if _args.has("salle"):
+	if _args.has("village"):
+		_essai_classe()
+		_village()
+	elif _args.has("salle"):
 		_partie(int(_args["salle"]))
 		if _args.has("demo") and ResourceLoader.exists("res://tools/demo.gd"):
 			var dm: Control = load("res://tools/demo.gd").new()
@@ -166,49 +182,18 @@ func vers_ecran(p: Vector2) -> Vector2:
 # ---------------------------------------------------------------- écrans
 
 func _construit_titre() -> void:
-	titre = Control.new()
-	titre.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	titre.mouse_filter = MOUSE_FILTER_IGNORE
+	titre = Titre.new()
 	add_child(titre)
-	var a := Style.label("ARCANE", 64, Color("cfe0ff"), true)
-	var b := Style.label("FRACTURE", 118, Color("f0a8ff"), true)
-	for l: Label in [a, b]:
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.anchor_right = 1.0
-		l.add_theme_constant_override("outline_size", 14)
-		titre.add_child(l)
-	a.offset_top = 52
-	b.offset_top = 92
-	var j := Style.bouton("Entrer dans le bois", 30)
-	j.name = "Jouer"
-	j.anchor_left = 0.5
-	j.anchor_right = 0.5
-	j.anchor_top = 1.0
-	j.anchor_bottom = 1.0
-	j.offset_left = -140
-	j.offset_right = 140
-	j.offset_top = -118
-	j.offset_bottom = -58
-	j.pressed.connect(_joue)
-	titre.add_child(j)
-	var g := Style.bouton("Paramètres", 22, Color("6a8ad8"))
-	g.name = "Parametres"
-	g.custom_minimum_size = Vector2(150, 46)
-	g.set_anchors_preset(PRESET_BOTTOM_RIGHT)
-	g.offset_left = -176
-	g.offset_right = -26
-	g.offset_top = -72
-	g.offset_bottom = -26
-	g.pressed.connect(func() -> void: parametres.ouvre())
-	titre.add_child(g)
-	var s := Style.label("", 20, Style.DOUX)
-	s.name = "Bilan"
-	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	s.anchor_right = 1.0
-	s.anchor_top = 1.0
-	s.anchor_bottom = 1.0
-	s.offset_top = -46
-	titre.add_child(s)
+	titre.joue.connect(_joue)
+	titre.options.connect(func() -> void: parametres.ouvre())
+	titre.grimoire.connect(func() -> void: carnet.ouvre())
+	titre.village.connect(func() -> void:
+		Jeu.profil.erase("partie")
+		_joue())
+	titre.code.connect(func() -> void:
+		if not Destin.a("code"):
+			await recit.joue("code")
+			Jeu.sauve())
 
 
 func _construit_pause() -> void:
@@ -216,59 +201,101 @@ func _construit_pause() -> void:
 	pause.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	pause.visible = false
 	add_child(pause)
+
+
+## Reconstruit à chaque ouverture : ce qu'on peut faire dépend du lieu.
+func _remplit_pause() -> void:
+	for x in pause.get_children():
+		x.queue_free()
 	var f := ColorRect.new()
 	f.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	f.color = Color(0.03, 0.03, 0.09, 0.72)
+	f.color = Color(0.03, 0.03, 0.09, 0.78)
 	pause.add_child(f)
 	var c := CenterContainer.new()
 	c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	pause.add_child(c)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 46)
+	c.add_child(h)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
-	c.add_child(v)
+	v.add_theme_constant_override("separation", 10)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(v)
 	var t := Style.label("Pause", 48, Style.OR, true)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
-	var r := Style.bouton("Reprendre")
-	r.pressed.connect(_pause.bind(false))
-	v.add_child(r)
-	var s := Style.bouton("Paramètres", 26, Color("6a8ad8"))
-	s.pressed.connect(func() -> void: parametres.ouvre())
-	v.add_child(s)
-	var q := Style.bouton("Abandonner", 26, Color("d8506a"))
-	q.pressed.connect(func() -> void:
-		_pause(false)
-		_vers_accueil())
-	v.add_child(q)
+	var au_village := Jeu.genre == "village"
+	var pts := Jeu.points_attr() + Jeu.points_comp()
+	var l: Array = [["Reprendre", Style.VIOLET, _pause.bind(false)],
+		["Grimoire" + (" (%d)" % pts if pts > 0 else ""), Style.OR if pts > 0 else Style.VIOLET, func() -> void: carnet.ouvre()],
+		["Paramètres", Color("6a8ad8"), func() -> void: parametres.ouvre()]]
+	if au_village:
+		l.append(["Écran titre", Color("6a8ad8"), func() -> void:
+			_pause(false)
+			_vers_accueil()])
+	else:
+		l.append(["Quitter et garder", Color("6a8ad8"), func() -> void:
+			_pause(false)
+			_vers_accueil()])
+		l.append(["Abandonner", Color("d8506a"), func() -> void:
+			_pause(false)
+			Jeu.fin(false)
+			_occupe = true
+			await _ferme()
+			_occupe = false
+			_village()])
+	for x: Array in l:
+		var b := Style.bouton(str(x[0]), 25, x[1])
+		b.custom_minimum_size = Vector2(240, 50)
+		b.pressed.connect(x[2])
+		v.add_child(b)
+	if not au_village and not Jeu.echos.is_empty():
+		var d := VBoxContainer.new()
+		d.add_theme_constant_override("separation", 5)
+		d.alignment = BoxContainer.ALIGNMENT_CENTER
+		h.add_child(d)
+		d.add_child(Style.label("Tes Échos", 28, Style.OR, true))
+		for id: String in Jeu.echos.keys().slice(-9):
+			var e: Dictionary = Jeu.echos_db[id]
+			var li := Style.label("%s%s : %s" % [e["nom"], " ×%d" % Jeu.n(id) if Jeu.n(id) > 1 else "", e["desc"]], 18, (Jeu.ECOLES[e["ecole"]] as Color).lerp(Style.TEXTE, 0.4))
+			li.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			li.custom_minimum_size.x = 420
+			d.add_child(li)
 
 
 func _pause(on: bool) -> void:
-	if on and (_occupe or not en_jeu or choix.visible or dialogue.visible):
+	if on and (_occupe or not en_jeu or choix.visible or dialogue.visible or voies.visible or carnet.visible):
 		return
 	en_pause = on
+	if on:
+		_remplit_pause()
+	else:
+		carnet.ferme()
 	pause.visible = on
 	parametres.ferme()
 	commandes.lache()
 
 
 func _accueil() -> void:
-	Jeu.nouvelle()
 	en_jeu = false
 	fin_ecran.visible = false
+	var garde: Variant = Jeu.profil.get("partie") # le décor du titre est le village : on ne touche pas à la partie gardée
+	Jeu.nouvelle()
+	Jeu.genre = "village"
 	_salle()
-	salle.vagues.clear()
-	salle.finie = true
+	if garde != null:
+		Jeu.profil["partie"] = garde
 	salle.fige = true
-	salle.heros.position = Salle.CENTRE + Vector2(0, 44)
+	salle.vitrine = true
+	salle.lieux.clear()
+	salle.heros.position = Salle.CENTRE + Vector2(0, 40)
 	salle.heros.sp.montre("repos", 0, 0)
 	salle.cam_pos = Salle.CENTRE
 	ath.visible = false
 	commandes.actif = false
 	b_pause.visible = false
 	titre.visible = true
-	var p := Jeu.profil
-	var bilan: Label = titre.get_node("Bilan")
-	bilan.text = "" if int(p["parties"]) == 0 else "Parties : %d     Victoires : %d%s" % [p["parties"], p["victoires"], ("     Record : " + Jeu.chrono(float(p["record"]))) if float(p["record"]) > 0.0 else ""]
+	titre.montre()
 	Son.musique("titre")
 	_ouvre()
 
@@ -276,10 +303,144 @@ func _accueil() -> void:
 func _joue() -> void:
 	if _occupe or en_jeu:
 		return
+	if (Jeu.profil.get("partie", {}) as Dictionary).size() > 0:
+		_occupe = true
+		await _ferme()
+		_occupe = false
+		if Jeu.reprend():
+			_entre_salle()
+			return
+	if int(Jeu.profil["parties"]) == 0:
+		if not bool(Jeu.profil.get("voie_choisie", false)) and not _args.has("robot"):
+			titre.visible = false
+			await voies.demande()
+			Jeu.profil["voie_choisie"] = true
+			Jeu.sauve()
+		_occupe = true
+		await _ferme()
+		_occupe = false
+		_partie(int(_args.get("salle", 1)))
+		return
 	_occupe = true
 	await _ferme()
 	_occupe = false
-	_partie(int(_args.get("salle", 1)))
+	_village()
+
+
+## Le village : entre deux parties, on y parle, on y bâtit, on y change de classe.
+func _village() -> void:
+	Jeu.nouvelle()
+	Jeu.genre = "village"
+	en_jeu = true
+	titre.visible = false
+	fin_ecran.visible = false
+	_salle()
+	_ouvre()
+	Son.musique("havre")
+	if not Destin.d()["vus"].has("village_1"):
+		salle.fige = true
+		await _attend(1.0)
+		await _dialogue(func() -> void: await recit.habitant("morvaen"))
+	ath.lieu("Havre-Aube", str(Jeu.region()["sous"]))
+
+
+## Lance une scène en arrêtant le monde, puis le rend au joueur.
+func _dialogue(f: Callable) -> void:
+	var s := salle
+	s.fige = true
+	commandes.lache()
+	commandes.visible = false
+	b_pause.visible = false
+	await f.call()
+	commandes.visible = true
+	b_pause.visible = en_jeu
+	Entrees.vide()
+	if is_instance_valid(s) and s == salle:
+		s.fige = false
+		for g in s.gens:
+			g.signe = Recit.signe(g.id) if Jeu.genre == "village" else ""
+	Jeu.sauve()
+
+
+func _interagit(l: Dictionary) -> void:
+	if _occupe or dialogue.visible:
+		return
+	var s := salle
+	var id := str(l["id"])
+	var arg := id.get_slice(":", 1)
+	match id.get_slice(":", 0):
+		"pnj":
+			await _dialogue(func() -> void: await recit.habitant(arg))
+		"objet":
+			await _dialogue(func() -> void: await recit.joue(arg))
+		"poule":
+			await _dialogue(func() -> void: await recit.joue("poule_menu"))
+		"tombe":
+			var m: Dictionary = Jeu.profil["morts"][int(arg)]
+			await _dialogue(func() -> void: await recit.joue([["", "« Ci-gît %s de niveau %d. %s, %s. %s »" % [_article(str(m["classe"])), int(m["niv"]), "Vaincu par " + str(m["par"]), str(m["ou"]), EPITAPHES[int(arg) * 7 % EPITAPHES.size()]]]]))
+		"classe":
+			s.fige = true
+			ath.visible = false
+			commandes.visible = false
+			await voies.demande()
+			commandes.visible = true
+			_transition(_village)
+			return
+		"borne":
+			await _dialogue(func() -> void: await recit.joue("o_borne"))
+			var i := -1
+			await _dialogue(func() -> void:
+				i = await dialogue.demande([{"t": "Insérer une pièce : le défi du jour", "n": "Même classe, même bois pour tout le monde"}, {"t": "Garder sa pièce"}])
+				dialogue.ferme())
+			if i == 0:
+				_transition(_defi)
+				return
+		"scene":
+			s.lieux.clear()
+			s.proche = {}
+			await _dialogue(func() -> void: await recit.joue(arg))
+			if salle == s:
+				s.ouvre_portails()
+				_pv_avant = Jeu.pv
+	if salle != s:
+		return
+	match recit.suite:
+		"poules":
+			_transition(func() -> void:
+				Jeu.nouvelle()
+				Jeu.genre = "poules"
+				Jeu.pv_max += 60.0
+				Jeu.pv = Jeu.pv_max
+				_entre_salle())
+		"rebatir": # le chantier devient un bâtiment
+			var p := s.heros.position
+			_transition(func() -> void:
+				Jeu.genre = "village"
+				_salle()
+				salle.heros.position = p
+				salle.cam_pos = p
+				_ouvre())
+		"carnet":
+			carnet.ouvre()
+	recit.suite = ""
+
+
+const EPITAPHES := ["Au moins, il était mignon.", "Il avait presque esquivé.", "Il disait : « je gère ».", "Le bouton d'esquive marchait très bien.", "Repose en pièces.", "Encore une petite salle, qu'il disait.", "Il a appuyé sur tout.", "Mort comme il a vécu : de travers.", "C'était la manette."]
+
+
+func _article(c: String) -> String:
+	var n := str(Jeu.classes_db.get(c, {"nom": c})["nom"])
+	return ("un " if c not in [] else "") + n
+
+
+## Rideau, changement de décor, rideau.
+func _transition(f: Callable) -> void:
+	if _occupe:
+		return
+	_occupe = true
+	await _ferme()
+	_occupe = false
+	f.call()
 
 
 func _vers_accueil() -> void:
@@ -290,6 +451,38 @@ func _vers_accueil() -> void:
 	await _ferme()
 	_occupe = false
 	_accueil()
+
+
+## Le défi du jour : graine et classe tirées de la date.
+func _defi() -> void:
+	var j := Time.get_date_dict_from_system()
+	var g := int(j["year"]) * 10000 + int(j["month"]) * 100 + int(j["day"])
+	Jeu.choisit_classe(Jeu.classes_db.keys()[g % 7])
+	_partie(1, g)
+	ath.noue("Défi du %02d/%02d : %s" % [j["day"], j["month"], Jeu.cl["nom"]])
+
+
+## La Fracture du village : par quelle région commencer ?
+func _depart() -> void:
+	var z := 1
+	var max_z := clampi(int(Jeu.profil.get("avancee", 0)) / (Jeu.SALLES + 1) + 1, 1, 3)
+	if max_z > 1 and not _args.has("robot"):
+		var o: Array = []
+		for i in max_z:
+			o.append({"t": str(Jeu.regions[i]["nom"]) if not Jeu.regions.is_empty() else "Région %d" % (i + 1), "n": "Depuis le début" if i == 0 else "%d Échos offerts, record non compté" % (4 * i)})
+		o.append({"t": "Rester encore un peu"})
+		var c := [0]
+		await _dialogue(func() -> void:
+			c[0] = await dialogue.demande(o)
+			dialogue.ferme())
+		if c[0] >= max_z:
+			salle.heros.position = Salle.CENTRE + Vector2(0, -104)
+			for p in salle.portails:
+				p["t"] = -0.6
+			return
+		z = c[0] + 1
+		salle.fige = true
+	_transition(func() -> void: _partie(1, -1, z))
 
 
 ## Réglages d'essai : ?classe=mage&niveau=12&comp=0_c,1_3
@@ -305,14 +498,29 @@ func _essai_classe() -> void:
 		Jeu.prog()["boutons"] = (Jeu.prog()["roue"] as Array).slice(0, 2)
 
 
-func _partie(n: int) -> void:
+func _partie(n: int, graine: int = -1, z: int = 1) -> void:
 	_essai_classe()
-	Jeu.nouvelle(int(_args.get("graine", -1)))
+	Jeu.nouvelle(int(_args.get("graine", graine)))
 	for id in str(_args.get("echos", "")).split(",", false):
 		if Jeu.echos_db.has(id):
 			Jeu.prend(id)
+	Jeu.zone = clampi(int(_args.get("zone", z)), 1, 4)
+	if z > 1 or _args.has("dote"):
+		for i in 4 * (Jeu.zone - 1):
+			Jeu.prend(Jeu.tirage(1, int(i % 4 == 3))[0])
+		Jeu.usages["raccourci"] = true
 	Jeu.salle = n
 	Jeu.genre = str(_args.get("genre", "boss" if n > Jeu.SALLES else "echo"))
+	Jeu.rencontre = str(_args.get("rencontre", ""))
+	if Jeu.genre == "rencontre" and Jeu.rencontre == "":
+		Jeu.rencontre = Lieux.tire()
+	if Jeu.genre == "echo" and n == 1:
+		Jeu.photo()
+	_entre_salle()
+
+
+## Met en place la salle de Jeu (zone, salle, genre) et annonce le lieu.
+func _entre_salle() -> void:
 	en_jeu = true
 	titre.visible = false
 	fin_ecran.visible = false
@@ -320,17 +528,21 @@ func _partie(n: int) -> void:
 	_pv_avant = Jeu.pv
 	ath._pv = Jeu.pv
 	_ouvre()
-	if n == 1:
-		salle.fige = true
-		await _attend(0.7)
-		if int(Jeu.profil["parties"]) == 0:
-			await _parle(Jeu.textes["prologue"])
-		else:
-			var r: Array = Jeu.textes["retours"]
-			await _parle([["morvaen", r[(int(Jeu.profil["parties"]) - 1) % r.size()][0]]])
-		salle.fige = false
-		commandes.actif = true
-		ath.annonce("Le Bois des Lucioles")
+	if Jeu.genre in ["boss", "poules"]:
+		return
+	if Jeu.salle == 1 and Jeu.genre == "echo":
+		if int(Jeu.profil["parties"]) == 0 and Jeu.zone == 1 and not Destin.a("arrivee"):
+			salle.fige = true
+			await _attend(0.7)
+			Destin.noue("arrivee")
+			await _dialogue(func() -> void: await recit.joue("prologue"))
+		ath.lieu(str(Jeu.region()["nom"]), str(Jeu.region()["sous"]))
+	elif Jeu.genre == "halte":
+		ath.lieu(str(Jeu.region()["nom"]), "Une halte")
+	elif Jeu.genre == "rencontre":
+		ath.annonce("Quelqu'un est là")
+	else:
+		ath.annonce("Salle %d : %s" % [Jeu.salle, Salle.PORTAILS[Jeu.genre][0] if Jeu.genre != "elite" else Jeu.region()["elite_nom"]])
 
 
 func _parle(l: Array) -> void:
@@ -361,6 +573,10 @@ func _salle() -> void:
 	salle.portail_pris.connect(_portail)
 	salle.heros_mort.connect(_mort)
 	salle.boss_vaincu.connect(_victoire)
+	salle.interagit.connect(_interagit)
+	salle.videe.connect(_videe)
+	salle.voix.connect(ath.radio)
+	salle.ultime.connect(ath.ultime)
 	salle.message.connect(ath.annonce)
 	salle.onde.connect(_onde)
 	salle.fusion.connect(ath.fusion)
@@ -371,12 +587,15 @@ func _salle() -> void:
 	commandes.lache()
 	commandes.actif = true
 	b_pause.visible = true
-	if en_jeu and Jeu.genre == "boss":
-		Son.musique("boss")
-	elif en_jeu:
-		Son.combat()
-	if Jeu.genre == "boss" and en_jeu:
+	if not en_jeu:
+		return
+	if Jeu.genre in ["boss", "poules"]:
+		Son.musique("final" if Jeu.zone == 4 and Jeu.genre == "boss" else "boss")
 		_entree_boss()
+	elif salle.paisible:
+		Son.musique("havre" if Jeu.genre == "village" else "calme")
+	else:
+		Son.combat()
 
 
 func _onde(p: Vector2, f: float, c: Color) -> void:
@@ -389,12 +608,53 @@ func _onde(p: Vector2, f: float, c: Color) -> void:
 
 func _entree_boss() -> void:
 	salle.fige = true
-	salle.cam_pos = salle.boss.position - Vector2(0, 30)
+	var b := salle.boss as Boss
+	salle.cam_pos = b.position - Vector2(0, 30)
+	var qui := b.genre
 	await _attend(0.8)
-	Son.joue("roar_tree", -2.0)
+	Son.joue("mort_1" if qui == "roi_poule" else ("roar_tree" if qui == "sylvarche" else "roar_stag"), -2.0, 0.6 if qui != "sylvarche" else 1.0)
 	salle.tremble(8.0)
-	await _parle(Jeu.textes["boss" if int(Jeu.profil["salle_max"]) <= Jeu.SALLES else "boss_retour"])
-	salle.fige = false
+	var sc: Variant = [["poule", "COT."], ["", "L'ombre d'une couronne s'étend sur la paille."]]
+	var vus: Dictionary = Destin.d()["vus"]
+	match qui:
+		"sylvarche":
+			sc = "b_sylvarche_p" if Destin.a("sylvarche_partage") else ("b_sylvarche_x" if Destin.a("eclat_pris") else ("b_sylvarche_r" if vus.has("b_sylvarche") else "b_sylvarche"))
+		"gharok":
+			sc = "b_gharok_h" if Destin.a("hache_volee") else ("b_gharok_a" if Destin.a("gharok_averti") and not vus.has("b_gharok_a") else ("b_gharok_r" if vus.has("b_gharok") else "b_gharok"))
+		"hydre", "porteur":
+			sc = "b_%s_r" % qui if vus.has("b_" + qui) else "b_" + qui
+	if sc is String:
+		vus[sc] = true
+		vus["b_" + qui] = true
+	ath.presente(b.nom)
+	await _dialogue(func() -> void: await recit.joue(sc))
+
+
+## Salle nettoyée : soin de la serre, compteurs, pari de Krag.
+func _videe() -> void:
+	Destin.compte("salles")
+	if Jeu.genre == "elite":
+		Destin.compte("gardiens")
+	if salle.coups_recus == 0:
+		Destin.compte("parfaites")
+		ath.noue("Sans une égratignure")
+		Jeu.gagne_xp(8.0)
+	if Jeu.st("regen") > 0.0:
+		salle.heros.soigne(Jeu.st("regen"))
+	if Destin.a("pari"):
+		var ok := salle.coups_recus == 0
+		await _attend(0.9)
+		if en_jeu and salle.finie:
+			await _dialogue(func() -> void: await recit.joue("pari_gagne" if ok else "pari_perdu"))
+
+
+func _niveau(n: int) -> void:
+	ath.niveau(n)
+	Son.joue("level_up", -1.0)
+	if salle != null and en_jeu:
+		salle.fxl.halo(salle.heros.position - Vector2(0, 12), 100, Color(1.0, 0.85, 0.45), 0.7)
+		salle.fxl.anneau(salle.heros.position, 8, 90, Style.OR, 0.6, 8)
+		salle.heros.soigne(Jeu.pv_max * 0.15)
 
 
 func _cristal(rang_min: int, combien: int) -> void:
@@ -404,7 +664,8 @@ func _cristal(rang_min: int, combien: int) -> void:
 	await _attend(0.35)
 	if salle != s or not en_jeu:
 		return
-	choix.ouvre(Jeu.tirage(combien, rang_min))
+	combien += int(Jeu.st("carte"))
+	choix.ouvre(Jeu.tirage(combien, rang_min), rang_min)
 
 
 func _echo_choisi(id: String) -> void:
@@ -416,24 +677,47 @@ func _echo_choisi(id: String) -> void:
 
 
 func _portail(g: String) -> void:
+	if g == "fracture":
+		_depart()
+		return
 	var s := salle
 	_occupe = true
 	await _ferme()
 	_occupe = false
 	if salle != s or not en_jeu:
 		return
-	Jeu.salle += 1
+	if g == "village":
+		_village()
+		return
+	if g == "halte":
+		Jeu.zone += 1
+		Jeu.salle = 0
+		Jeu.elite_vue = false
+	else:
+		Jeu.salle = clampi(Jeu.salle + 1 + Jeu.saut, 1, Jeu.SALLES + 1 if g == "boss" else Jeu.SALLES)
+		Jeu.saut = 0
 	Jeu.genre = g
-	_salle()
-	_ouvre()
-	if g != "boss":
-		ath.annonce("Salle %d : %s" % [Jeu.salle, Salle.PORTAILS[g][0]])
+	if g == "elite":
+		Jeu.elite_vue = true
+	if g == "rencontre":
+		Jeu.rencontre = Lieux.tire()
+	Jeu.photo()
+	_entre_salle()
 
 
 func _mort() -> void:
 	commandes.lache()
 	commandes.actif = false
 	Son.musique("")
+	if Jeu.genre == "poules":
+		await _attend(2.0)
+		_transition(_village)
+		return
+	var pres: Ennemi = salle.boss
+	for e in salle.ennemis:
+		if pres == null or salle.boss == null and e.position.distance_to(salle.heros.position) < pres.position.distance_to(salle.heros.position):
+			pres = e
+	Jeu.tombe(str(pres.d["nom"]) if pres != null else "le temps qui passe")
 	Jeu.fin(false)
 	var s := salle
 	await _attend(1.9)
@@ -443,19 +727,53 @@ func _mort() -> void:
 
 func _victoire() -> void:
 	commandes.lache()
-	Son.musique("titre")
-	Jeu.fin(true)
+	Son.musique("titre" if Jeu.genre != "poules" else "havre")
 	var s := salle
-	await _attend(3.4)
+	var qui := s.vaincu.genre
+	await _attend(3.0 if qui in ["sylvarche", "hydre"] else 1.8)
 	if salle != s or not en_jeu:
 		return
-	salle.fige = true
-	await _parle(Jeu.textes["victoire"])
+	Destin.compte("boss")
+	if qui == "roi_poule":
+		await _dialogue(func() -> void: await recit.joue("poules_vaincu"))
+		Jeu.sauve()
+		s.ouvre_portails(["village"] as Array[String])
+		return
+	Jeu.profil["avancee"] = maxi(int(Jeu.profil.get("avancee", 0)), Jeu.zone * (Jeu.SALLES + 1))
+	await _dialogue(func() -> void: await recit.joue("v_" + qui))
+	Destin.denoue("stele_brisee")
+	if qui == "gharok" and is_instance_valid(s.vaincu):
+		if Destin.a("gharok_mort"):
+			Jeu.boni += 0.1
+		s.vaincu.disparait(Color("ffb050"))
+	if qui == "porteur":
+		_epilogue()
+		return
+	s.heros.soigne(Jeu.pv_max * 0.3)
+	Jeu.sauve()
+	s.ouvre_portails(["halte"] as Array[String])
+
+
+## Une des quatre fins : l'horloge sonne, ou pas. Puis tout recommence, un peu plus dur.
+func _epilogue() -> void:
+	var f := "fin_refermer"
+	for x: String in ["fin_aube", "fin_couronne", "fin_rester", "fin_refermer"]:
+		if recit.dialogue != null and str(Destin.fil("derniere_fin")) == x:
+			f = x
+	Destin.noue("finie")
+	Destin.compte_unique("fins", f)
+	Jeu.profil["boucle"] = int(Jeu.profil.get("boucle", 0)) + 1
+	Jeu.fin(true)
+	salle.fxl.halo(Salle.CENTRE, 400, {"fin_aube": Color(1.0, 0.8, 0.45), "fin_couronne": Color(0.6, 0.1, 0.8), "fin_rester": Color(0.4, 0.6, 1.0)}.get(f, Color(0.9, 0.9, 1.0)), 3.0)
 	Son.joue("victory", -3.0)
-	_fin(true)
+	await _attend(1.6)
+	_fin(true, f)
 
 
-func _fin(gagne: bool) -> void:
+const FINS := {"fin_refermer": ["La dernière seconde", Color("cfe0ff")], "fin_rester": ["La soupe reste chaude", Color("ffd98a")], "fin_couronne": ["Le Roi Éclipsé", Color("d060ff")], "fin_aube": ["6 h 00", Color("ffb870")]}
+
+
+func _fin(gagne: bool, laquelle: String = "") -> void:
 	en_jeu = false
 	commandes.actif = false
 	b_pause.visible = false
@@ -463,7 +781,7 @@ func _fin(gagne: bool) -> void:
 		c.queue_free()
 	var f := ColorRect.new()
 	f.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	f.color = Color(0.03, 0.03, 0.09, 0.78)
+	f.color = Color(0.03, 0.03, 0.09, 0.82)
 	fin_ecran.add_child(f)
 	var c := CenterContainer.new()
 	c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -471,32 +789,47 @@ func _fin(gagne: bool) -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	c.add_child(v)
-	var ou := "La Sylvarche" if Jeu.salle > Jeu.SALLES else "Salle %d sur %d" % [Jeu.salle, Jeu.SALLES]
-	for l: Array in [["Premier éclat retrouvé" if gagne else "Le temps se referme", 60, Style.OR if gagne else Color("ff7a8a"), true],
-			["%s     Temps : %s     Ennemis vaincus : %d" % [ou, Jeu.chrono(Jeu.temps), Jeu.tues], 24, Style.TEXTE, false]]:
-		var lb := Style.label(l[0], l[1], l[2], l[3])
+	var ou := "%s, %s" % [Jeu.region()["nom"], "face à " + str(Jeu.region()["boss_nom"]) if Jeu.genre == "boss" else "salle %d" % Jeu.salle]
+	var t: Array = FINS[laquelle] if gagne else ["Le temps se referme", Color("ff7a8a")]
+	var l: Array = [[t[0], 64, t[1], true], ["%s     %s     %d ennemis vaincus" % [ou, Jeu.chrono(Jeu.temps), Jeu.tues], 23, Style.TEXTE, false]]
+	if gagne:
+		l.append(["Fins vues : %d sur 4. La boucle recommence, plus dure et plus généreuse." % int(Destin.valeur("fins")), 21, Style.DOUX, false])
+	else:
+		var r: Array = Jeu.textes["retours"]
+		l.append(["« %s »" % r[int(Jeu.profil["parties"]) % r.size()][0], 21, Color("c79aff"), false])
+	l.append(["+%d XP     +%d éclats%s" % [int(Jeu.gains["xp"]), int(Jeu.gains["eclats"]), "     %d niveau%s gagné%s" % [Jeu.gains["niveaux"], "x" if int(Jeu.gains["niveaux"]) > 1 else "", "s" if int(Jeu.gains["niveaux"]) > 1 else ""] if int(Jeu.gains["niveaux"]) > 0 else ""], 28, Style.OR, true])
+	for x: Array in l:
+		var lb := Style.label(str(x[0]), x[1], x[2], x[3])
 		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lb.custom_minimum_size.x = 760
 		v.add_child(lb)
 	if not Jeu.echos.is_empty():
 		var noms := PackedStringArray()
 		for id: String in Jeu.echos:
 			noms.append(str(Jeu.echos_db[id]["nom"]) + (" ×%d" % Jeu.n(id) if Jeu.n(id) > 1 else ""))
-		var le := Style.label("Échos : " + ", ".join(noms), 20, Style.DOUX)
+		var le := Style.label("Échos : " + ", ".join(noms), 18, Style.DOUX)
 		le.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		le.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		le.custom_minimum_size.x = 640
+		le.custom_minimum_size.x = 700
 		v.add_child(le)
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_theme_constant_override("separation", 16)
+	h.add_theme_constant_override("separation", 14)
 	v.add_child(h)
-	var r := Style.bouton("Recommencer")
-	r.pressed.connect(func() -> void:
+	var r2 := Style.bouton("Havre-Aube")
+	r2.name = "Village"
+	r2.pressed.connect(func() -> void: _transition(_village))
+	h.add_child(r2)
+	var pts := Jeu.points_attr() + Jeu.points_comp()
+	var g := Style.bouton("Grimoire" + (" (%d)" % pts if pts > 0 else ""), 26, Style.OR if pts > 0 else Color("6a8ad8"))
+	g.pressed.connect(func() -> void: carnet.ouvre())
+	h.add_child(g)
+	var a := Style.bouton("Repartir", 26, Color("6a8ad8"))
+	a.name = "Repartir"
+	a.pressed.connect(func() -> void:
 		_args.erase("salle")
-		_joue())
-	h.add_child(r)
-	var a := Style.bouton("Accueil", 26, Color("6a8ad8"))
-	a.pressed.connect(_vers_accueil)
+		_transition(func() -> void: _partie(1)))
 	h.add_child(a)
 	fin_ecran.modulate.a = 0.0
 	fin_ecran.visible = true
@@ -532,7 +865,7 @@ func _process(dt: float) -> void:
 	salle.taille_vue(Vector2(sv.size) * vue.stretch_shrink / ZOOM - Vector2(DEBORD, DEBORD))
 	if not en_pause and not tourne.visible:
 		salle.tick(dt)
-	if en_jeu and salle.finie and Jeu.genre != "boss":
+	if en_jeu and salle.finie and not salle.paisible and Jeu.genre not in ["boss", "poules"]:
 		Son.musique("calme")
 	vue.position = Vector2(-DEBORD, -DEBORD) + ((salle.cam.position - salle.cam_vue) * ZOOM).clamp(Vector2(-DEBORD, -DEBORD), Vector2(DEBORD, DEBORD))
 	if Jeu.pv < _pv_avant:
@@ -557,8 +890,6 @@ func _process(dt: float) -> void:
 	while os.size() < 3:
 		os.append(Vector4(0, 0, -1, 0))
 	filtre.set_shader_parameter("ondes", os)
-	if titre.visible:
-		(titre.get_child(1) as Label).modulate = Color.WHITE.lerp(Color(1.25, 1.1, 1.3), 0.5 + 0.5 * sin(_t * 2.2))
 
 
 func _unhandled_key_input(ev: InputEvent) -> void:
@@ -568,7 +899,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 				parametres.retour()
 		elif ev.physical_keycode in [KEY_ESCAPE, KEY_P]:
 			_pause(not en_pause)
-		elif titre.visible and ev.physical_keycode in [KEY_ENTER, KEY_SPACE]:
+		elif titre.visible and not dialogue.visible and not carnet.visible and not voies.visible and ev.physical_keycode in [KEY_ENTER, KEY_SPACE]:
 			_joue()
 
 

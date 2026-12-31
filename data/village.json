@@ -1,1 +1,184 @@
-{}
+{
+ "forge": {
+  "nom": "La Forge",
+  "qui": "brann",
+  "desc": "Des lames qui se souviennent de leur tranchant.",
+  "prix": [
+   25,
+   50,
+   90,
+   150,
+   230
+  ],
+  "effets": [
+   {
+    "att": 5
+   },
+   {
+    "att": 5
+   },
+   {
+    "att": 5
+   },
+   {
+    "att": 5
+   },
+   {
+    "att": 5
+   }
+  ],
+  "decor": "forge"
+ },
+ "chapelle": {
+  "nom": "La Chapelle de l'Aube",
+  "qui": "maelle",
+  "desc": "Un toit, des lampes, du thé.",
+  "prix": [
+   25,
+   50,
+   90,
+   150,
+   230
+  ],
+  "effets": [
+   {
+    "pv": 8
+   },
+   {
+    "pv": 8
+   },
+   {
+    "pv": 8
+   },
+   {
+    "pv": 8
+   },
+   {
+    "pv": 8
+   }
+  ],
+  "decor": "chapelle"
+ },
+ "college": {
+  "nom": "Le Collège",
+  "qui": "ignara",
+  "desc": "Les runes frappent plus fort, les vitres un peu moins longtemps.",
+  "prix": [
+   30,
+   60,
+   100,
+   160,
+   240
+  ],
+  "effets": [
+   {
+    "rune": 4,
+    "fusion": 2
+   },
+   {
+    "rune": 4,
+    "fusion": 2
+   },
+   {
+    "rune": 4,
+    "fusion": 2
+   },
+   {
+    "rune": 4,
+    "fusion": 2
+   },
+   {
+    "rune": 4,
+    "fusion": 2
+   }
+  ],
+  "decor": "college"
+ },
+ "atelier": {
+  "nom": "L'Atelier de l'Orbe",
+  "qui": "ssareth",
+  "desc": "Une Orbe d'Écho de plus au départ de chaque partie.",
+  "prix": [
+   120,
+   320
+  ],
+  "effets": [
+   {
+    "orbe": 1
+   },
+   {
+    "orbe": 1
+   }
+  ],
+  "decor": "atelier"
+ },
+ "serre": {
+  "nom": "La Serre aux Veines",
+  "qui": "sylwen",
+  "desc": "Des simples et des baumes : un peu de vie à chaque salle vidée.",
+  "prix": [
+   35,
+   80,
+   150
+  ],
+  "effets": [
+   {
+    "regen": 3
+   },
+   {
+    "regen": 3
+   },
+   {
+    "regen": 3
+   }
+  ],
+  "decor": "serre"
+ },
+ "tour": {
+  "nom": "La Tour du Croissant",
+  "qui": "morvaen",
+  "desc": "Morvaen y relit la trame : tu peux relancer les Échos proposés.",
+  "prix": [
+   40,
+   110,
+   220
+  ],
+  "effets": [
+   {
+    "relance": 1
+   },
+   {
+    "relance": 1
+   },
+   {
+    "carte": 1
+   }
+  ],
+  "decor": "tour"
+ },
+ "arene": {
+  "nom": "La Cour de Krag",
+  "qui": "krag",
+  "desc": "Se fâcher, mais correctement.",
+  "prix": [
+   40,
+   90,
+   160
+  ],
+  "effets": [
+   {
+    "ultd": 15,
+    "ult": 10
+   },
+   {
+    "ultd": 15,
+    "ult": 10
+   },
+   {
+    "ultd": 15,
+    "ult": 10
+   }
+  ],
+  "decor": ""
+ }
+}

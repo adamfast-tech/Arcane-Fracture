@@ -12,6 +12,8 @@ var _cartes: Dictionary = {} ## roue -> bouton
 var _reglettes: Dictionary = {} ## volume -> [curseur, pourcentage]
 var _lum: Button
 var _essai: Tween
+var _conf: Dictionary = {} ## confort : réglage -> boutons
+var _diff: Label
 var _pages: Array[Control] = [] ## réglages, options avancées du son
 var _choix: Dictionary = {} ## réglage du son -> {valeur -> bouton}
 
@@ -49,13 +51,48 @@ func _ready() -> void:
 		Jeu.regle_lumiere(not Jeu.lumiere_voulue)
 		_montre())
 	d.add_child(_lum)
-	d.add_child(_centre(Style.label("L'éclairage change à la salle suivante.", 19, Style.DOUX)))
+	var cf := Style.bouton("Difficulté et confort", 24, Color("6a8ad8"))
+	cf.name = "Confort"
+	cf.pressed.connect(_ouvre_page.bind(2))
+	d.add_child(cf)
 	_retour(v)
 	v = _page("Options avancées du son")
 	_ligne(v, "Contact de l'épée", "contact", Son.CONTACTS, 1)
 	_ligne(v, "Musique de combat", "morceau", ["Playlist"] + Son.MORCEAUX, 0)
 	v.add_child(_centre(Style.label("Playlist : les trois morceaux se relaient de salle en salle.", 19, Style.DOUX)))
 	_retour(v)
+	v = _page("Difficulté et confort")
+	var nd: Array = Jeu.DIFFICULTES.map(func(x: Array) -> String: return str(x[0]))
+	_rangee(v, "Difficulté", "difficulte", nd, func(n: int) -> void: Jeu.profil["difficulte"] = n)
+	_diff = _centre(Style.label("", 19, Style.DOUX))
+	v.add_child(_diff)
+	_rangee(v, "Secousses de l'écran", "secousses", ["Aucune", "Légères", "Fortes"], func(n: int) -> void:
+		Jeu.secousses = n * 0.5
+		Jeu.profil["secousses"] = Jeu.secousses)
+	_rangee(v, "Chiffres des dégâts", "chiffres", ["Cachés", "Montrés"], func(n: int) -> void:
+		Jeu.chiffres = n == 1
+		Jeu.profil["chiffres"] = Jeu.chiffres)
+	v.add_child(_centre(Style.label("L'éclairage réaliste change à la salle suivante.", 19, Style.DOUX)))
+	_retour(v)
+
+
+func _rangee(v: Control, t: String, cle: String, noms: Array, fait: Callable) -> void:
+	v.add_child(_centre(Style.label(t, 24)))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(h)
+	_conf[cle] = []
+	for i in noms.size():
+		var b := Style.bouton(str(noms[i]), 23)
+		b.name = "%s%d" % [cle, i]
+		b.custom_minimum_size = Vector2(180, 50)
+		b.pressed.connect(func() -> void:
+			fait.call(i)
+			Jeu.sauve()
+			_montre())
+		h.add_child(b)
+		(_conf[cle] as Array).append(b)
 
 
 func _page(t: String) -> VBoxContainer:
@@ -180,6 +217,11 @@ func _montre() -> void:
 		(_reglettes[cle][0] as Reglette).valeur = x
 		(_reglettes[cle][0] as Reglette).queue_redraw()
 		(_reglettes[cle][1] as Label).text = "%d %%" % roundi(x * 100.0)
+	_diff.text = str(Jeu.DIFFICULTES[int(Jeu.profil.get("difficulte", 1))][2])
+	var val := {"difficulte": int(Jeu.profil.get("difficulte", 1)), "secousses": roundi(Jeu.secousses * 2.0), "chiffres": int(Jeu.chiffres)}
+	for cle: String in _conf:
+		for i in (_conf[cle] as Array).size():
+			_marque(_conf[cle][i], i == int(val[cle]))
 	for r: int in _cartes:
 		_marque(_cartes[r], Jeu.roue == r)
 	for cle: String in _choix:
@@ -207,7 +249,7 @@ func ferme() -> void:
 
 ## Bouton Retour ou Échap : des options avancées aux réglages, puis dehors.
 func retour() -> void:
-	if _pages[1].visible:
+	if _pages[1].visible or _pages[2].visible:
 		_ouvre_page(0)
 	else:
 		ferme()

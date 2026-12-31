@@ -1,1 +1,127 @@
-{}
+{
+ "echo": {
+  "nom": "L'Écho",
+  "cat": "Histoire",
+  "txt": "Quand un Porteur remonte le temps une fois de trop, la seconde se casse et le morceau tombe. Tout ce qui s'y trouvait continue : les arbres, les gens, la soupe. Mais rien ne passe plus. On appelle ça un Écho. Tu marches dedans."
+ },
+ "orbe": {
+  "nom": "Les Orbes d'Écho",
+  "cat": "Histoire",
+  "txt": "Du verre soufflé autour d'un instant. Quand tu tombes, l'orbe se brise et te rend les dernières secondes. Le Sceau de l'autre monde faisait pareil, sans jamais se casser. C'est bien ce qui a tout abîmé."
+ },
+ "havre": {
+  "nom": "Havre-Aube",
+  "cat": "Lieux",
+  "txt": "Citadelle-refuge dans ton souvenir. Ici, trois maisons, une horloge et des poules, prises entre 5 h 59 et 6 h 00. Les bougies ne fondent pas. Les gens, si, un peu."
+ },
+ "aiguilles": {
+  "nom": "Les trois aiguilles",
+  "cat": "Histoire",
+  "txt": "L'Horloge du monde en avait trois : Hier, Aujourd'hui, Demain. À la Fracture, elles sont tombées. Hier a pris racine. Aujourd'hui a pris les armes. Demain a pris l'eau."
+ },
+ "morvaen": {
+  "nom": "Morvaen, l'homme",
+  "cat": "Habitants",
+  "txt": "Dans l'autre histoire, archimage, puis Roi Éclipsé, puis légende. Ici, un homme qui range des livres et sursaute quand on rit. Il n'a pas brisé ce monde-ci. Il s'en excuse quand même."
+ },
+ "iselle": {
+  "nom": "Iselle",
+  "cat": "Habitants",
+  "txt": "Sept ans. Donnait aux poules des noms de ministres. Morte un matin, à 5 h 59, il y a trois cents ans, dans une histoire que presque personne ne connaît."
+ },
+ "porteur": {
+  "nom": "L'Autre Porteur",
+  "cat": "Habitants",
+  "txt": "Capuche bleue, ta voix, ta façon de poser le pied. Il a gagné au Cœur du Surge. Il dit que ça ne se voit pas de l'intérieur."
+ },
+ "verite": {
+  "nom": "La vérité des trois sœurs",
+  "cat": "Histoire",
+  "txt": "Personne n'est tombé. Quelqu'un est rentré, et le temps a gardé une copie. La copie, c'est toi. Voilà pourquoi tu reviens quand tu meurs : on ne rejoue pas les gens, on rejoue les échos. Relis ça lentement."
+ },
+ "sylvarche": {
+  "nom": "La Sylvarche",
+  "cat": "Bestiaire",
+  "txt": "Mère du Bois des Lucioles. Elle a poussé autour d'Hier, et depuis elle se souvient de tout : chaque feu, chaque hache, chaque pique-nique."
+ },
+ "gharok": {
+  "nom": "Gharok",
+  "cat": "Bestiaire",
+  "txt": "Seigneur des gobelins des Collines. Cuisine bien. A ouvert une pierre qui parlait avec une voix d'ami. Sa hache s'appelle Brunehilde ; c'était le nom de sa mère, ou l'inverse."
+ },
+ "hydre": {
+  "nom": "L'Hydre des Brumes",
+  "cat": "Bestiaire",
+  "txt": "Trois sœurs, noyées le même soir, à trois heures d'écart. Demain les a cousues ensemble. Elles finissent les phrases les unes des autres, et parfois les tiennes."
+ },
+ "tobin": {
+  "nom": "Tobin, et Tobin",
+  "cat": "Habitants",
+  "txt": "Un enfant de cinq ans et demi perdu dans un bois. Un vieillard qui s'est perdu dans un bois quand il était enfant. Le temps, ici, sert les plats dans le désordre."
+ },
+ "marchand": {
+  "nom": "Le Marchand des Heures",
+  "cat": "Habitants",
+  "txt": "Achète des étés, revend des lundis. Personne ne l'a jamais vu regarder une montre."
+ },
+ "runistes": {
+  "nom": "Les Runistes",
+  "cat": "Histoire",
+  "txt": "Nains et elfes, il y a mille ans, ont bâti les Portes pour canaliser la magie. Ils ont tout prévu, sauf qu'elle ait envie de rester."
+ },
+ "horloge": {
+  "nom": "L'horloge dans l'herbe",
+  "cat": "Curiosités",
+  "txt": "Elle n'est reliée à rien et n'a jamais donné l'heure juste. On l'a quand même remise à l'heure quarante et une fois. Toujours la même personne."
+ },
+ "feu": {
+  "nom": "Le feu à l'épée",
+  "cat": "Lieux",
+  "txt": "On en trouve un après chaque grand combat. Personne ne les allume. Un inconnu en armure y reste assis, dans une autre histoire, et n'a toujours pas trouvé la sortie."
+ },
+ "voix": {
+  "nom": "La Voix",
+  "cat": "Histoire",
+  "txt": "Une couronne sans personne dessous. Elle propose toujours la même chose : moins de doute, plus de force. Elle ne ment jamais. C'est ce qui la rend dangereuse."
+ },
+ "oubli": {
+  "nom": "Le souvenir vendu",
+  "cat": "Histoire",
+  "txt": "Brann t'a tendu la main comme au premier jour. Il y avait un rire dans ce souvenir, une odeur de bière. Quelqu'un l'a dans un bocal."
+ },
+ "arche": {
+  "nom": "La Porte éteinte",
+  "cat": "Lieux",
+  "txt": "Elle mène à Valdrune, à la vraie. On y entend une foule. Elle acclame quelqu'un qui te ressemble trait pour trait."
+ },
+ "curieux": {
+  "nom": "Objets tombés d'ailleurs",
+  "cat": "Curiosités",
+  "txt": "Un tuyau vert. Une machine à pièces. Un gâteau. La Fracture ne trie pas : elle laisse passer des morceaux de mondes qui n'ont rien à voir. Certains semblent très amusants."
+ },
+ "poules": {
+  "nom": "Le peuple des poules",
+  "cat": "Curiosités",
+  "txt": "Elles ont une cour, un roi, une mémoire. Elles ne pardonnent pas, mais elles récompensent. Cot."
+ },
+ "fin_refermer": {
+  "nom": "Fin : la dernière seconde",
+  "cat": "Fins",
+  "txt": "Tu as refermé la Fracture. Un monde a guéri. Un village s'est éteint poliment. Tu te souviens d'avoir gagné."
+ },
+ "fin_rester": {
+  "nom": "Fin : la soupe reste chaude",
+  "cat": "Fins",
+  "txt": "Tu as gardé la seconde. Rien ne finit, rien ne commence, et l'on s'habitue à tout. Surtout à la soupe."
+ },
+ "fin_couronne": {
+  "nom": "Fin : le Roi Éclipsé",
+  "cat": "Fins",
+  "txt": "Tu as pris la couronne. Trois cents ans plus tôt, un archimage nommé Morvaen… Non. Pas Morvaen. Toi. Ça a toujours été toi."
+ },
+ "fin_aube": {
+  "nom": "Fin : six heures",
+  "cat": "Fins",
+  "txt": "Deux mains sur la même aiguille. Un écho qui choisit, ça s'appelle quelqu'un. Il est six heures, et il fait jour."
+ }
+}

@@ -1,1 +1,2728 @@
-{}
+{
+ "prologue": [
+  [
+   "",
+   "Le Cœur du Surge. Le dernier coup. Tu te souviens d'avoir gagné. Presque."
+  ],
+  [
+   "",
+   "Puis un Retour d'Écho de trop. Le sol s'est ouvert. Pas la pierre : l'instant."
+  ],
+  [
+   "morvaen",
+   "Doucement. Ne respire pas trop vite, l'air est vieux ici."
+  ],
+  [
+   "morvaen",
+   "Tu es tombé dans une Fracture du temps. Ce bois, ce ciel, cette nuit : un Écho. Une seule seconde, coincée, qui se répète depuis que tu l'as brisée."
+  ],
+  [
+   "morvaen",
+   "Je m'appelle Morvaen. Oui, ce Morvaen-là. Dans ton histoire, c'est moi qui ai cassé le monde. Dans celle-ci… c'est toi."
+  ],
+  {
+   "choix": [
+    {
+     "t": "« Je ne te crois pas. »",
+     "e": {
+      "fil": "mefiance"
+     },
+     "l": [
+      [
+       "morvaen",
+       "Parfait. Dans douze versions de cette discussion, celles qui me croient tout de suite finissent mal."
+      ]
+     ]
+    },
+    {
+     "t": "« Comment je rentre ? »",
+     "e": {
+      "fil": "presse"
+     },
+     "l": [
+      [
+       "morvaen",
+       "Trois aiguilles sont tombées de l'Horloge du monde. Rapporte-les, et on parlera de rentrer."
+      ]
+     ]
+    },
+    {
+     "t": "« Joli chapeau. »",
+     "si": "!chapeau",
+     "e": {
+      "fil": "chapeau"
+     },
+     "l": [
+      [
+       "morvaen",
+       "… Je n'ai pas de chapeau."
+      ],
+      [
+       "morvaen",
+       "Dans quelle version avais-je un chapeau ?"
+      ]
+     ]
+    }
+   ]
+  },
+  [
+   "morvaen",
+   "Tu portes une Orbe d'Écho. Si tu tombes, elle se brise à ta place, et le temps recule de quelques secondes. Une seconde chance. Rarement une troisième."
+  ],
+  [
+   "morvaen",
+   "La Sylvarche garde l'aiguille d'Hier, au bout de ce bois. Va. Et méfie-toi des lapins."
+  ],
+  {
+   "e": {
+    "codex": "echo"
+   }
+  }
+ ],
+ "village_1": [
+  [
+   "morvaen",
+   "Tu es mort. Ça arrive. Ici, ça arrive même souvent, et toujours à la même heure."
+  ],
+  [
+   "morvaen",
+   "Bienvenue à Havre-Aube. Ou plutôt dans ce qu'il en reste : un village entre deux secondes. L'horloge marque 5 h 59. Elle marquera 5 h 59 demain."
+  ],
+  [
+   "morvaen",
+   "Les éclats que tu ramènes sont du temps solide. Donne-les aux gens d'ici, ils en feront des murs, des lames, des jours."
+  ],
+  [
+   "brann",
+   "Et des bières ! Il a oublié les bières."
+  ],
+  [
+   "morvaen",
+   "Quand tu voudras repartir, la Fracture est au nord. Le bois se sera réassemblé. Rien ne sera à sa place, sauf ce que tu auras choisi."
+  ],
+  {
+   "e": {
+    "codex": "havre",
+    "quete": "premiers_pas"
+   }
+  }
+ ],
+ "morvaen_sylvarche": [
+  [
+   "morvaen",
+   "L'aiguille d'Hier. Tu l'as vraiment ramenée. Je la croyais plus grande."
+  ],
+  [
+   "morvaen",
+   "Les Collines d'Ambre viennent de se rallumer sur la carte. Un seigneur gobelin y garde Aujourd'hui, et je crois qu'il ne le garde plus de son plein gré."
+  ],
+  {
+   "si": "sylvarche_partage",
+   "l": [
+    [
+     "morvaen",
+     "Tu as laissé la moitié de l'éclat à un arbre. Je t'en aurais empêché. J'aurais eu tort."
+    ]
+   ]
+  },
+  {
+   "si": "eclat_pris",
+   "l": [
+    [
+     "morvaen",
+     "Le bois s'est tu cette nuit. Entièrement. Tu entends ? Moi non plus."
+    ]
+   ]
+  },
+  {
+   "e": {
+    "codex": "aiguilles"
+   }
+  }
+ ],
+ "morvaen_gharok": [
+  [
+   "morvaen",
+   "Deux aiguilles. L'horloge a fait un bruit, tout à l'heure. Un seul. Tobin a pleuré."
+  ],
+  [
+   "morvaen",
+   "Il reste Demain, au fond des Marais. Je n'aime pas les marais : on y entend ce qu'on n'a pas dit."
+  ],
+  {
+   "e": {
+    "codex": "morvaen"
+   }
+  }
+ ],
+ "morvaen_hydre": [
+  [
+   "morvaen",
+   "Hier, Aujourd'hui, Demain. Tu tiens l'heure entière dans ta poche."
+  ],
+  [
+   "morvaen",
+   "Au-delà du marais s'ouvre le Cœur de l'Écho. L'endroit exact où tu es tombé. Quelqu'un t'y attend depuis le début."
+  ],
+  [
+   "morvaen",
+   "Je le connais. Il a une capuche bleue. Il a ta voix."
+  ],
+  {
+   "e": {
+    "codex": "porteur"
+   }
+  }
+ ],
+ "morvaen_doute": [
+  [
+   "morvaen",
+   "Je vais te dire une chose que je n'ai jamais dite à voix haute."
+  ],
+  [
+   "morvaen",
+   "Je n'ai pas remonté le temps par ambition. J'ai remonté le temps parce qu'une enfant riait, et qu'un matin elle n'a plus ri."
+  ],
+  {
+   "choix": [
+    {
+     "t": "« Comment s'appelait-elle ? »",
+     "e": {
+      "fil": "nom_enfant",
+      "codex": "iselle"
+     },
+     "l": [
+      [
+       "morvaen",
+       "Iselle. … Merci. Personne n'avait posé la question."
+      ]
+     ]
+    },
+    {
+     "t": "« Ça n'excuse rien. »",
+     "l": [
+      [
+       "morvaen",
+       "Non. Ça explique. C'est moins utile, mais ça tient chaud."
+      ]
+     ]
+    },
+    {
+     "t": "Ne rien dire.",
+     "l": [
+      [
+       "morvaen",
+       "Oui. C'est aussi ce que répond le silence, d'habitude."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "morvaen_boucle": [
+  [
+   "morvaen",
+   "Tu es revenu. Après tout ça. L'horloge a sonné, je l'ai entendue, et puis… 5 h 59."
+  ],
+  [
+   "morvaen",
+   "Le temps est un vieux chien. On lui ouvre la porte, il fait le tour du jardin, et il revient dormir au même endroit."
+  ],
+  [
+   "morvaen",
+   "Mais il se souvient. Les choses sont plus dures, cette fois. Toi aussi."
+  ]
+ ],
+ "b_sylvarche": [
+  [
+   "sylvarche",
+   "Petit Porteur… tu as planté des éclairs dans mes racines. Viens les reprendre."
+  ]
+ ],
+ "b_sylvarche_r": [
+  [
+   "sylvarche",
+   "Encore toi. Mes anneaux comptent tes morts. J'en suis à un très grand arbre."
+  ]
+ ],
+ "b_sylvarche_p": [
+  [
+   "sylvarche",
+   "Toi. Une moitié de moi se souvient de ta main ouverte. L'autre a encore mal."
+  ],
+  [
+   "sylvarche",
+   "Je retiendrai mes branches. Un peu."
+  ]
+ ],
+ "b_sylvarche_x": [
+  [
+   "sylvarche",
+   "Tu avais tout pris. Regarde ce qu'il reste quand on prend tout : la colère."
+  ]
+ ],
+ "v_sylvarche": [
+  [
+   "sylvarche",
+   "Mes branches… je sens de nouveau la lumière. L'aiguille d'Hier est à toi."
+  ],
+  [
+   "",
+   "L'éclat bat dans ta paume. La Sylvarche tremble : sans lui, elle ne passera pas l'hiver. S'il y a un hiver."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Prendre l'éclat entier.",
+     "n": "+35 éclats",
+     "e": {
+      "fil": "eclat_pris",
+      "defait": "sylvarche_partage",
+      "eclats": 35,
+      "texte": "Le bois s'en souviendra."
+     },
+     "l": [
+      [
+       "sylvarche",
+       "Alors ce bois sera un cimetière d'arbres debout. Marche doucement en sortant."
+      ]
+     ]
+    },
+    {
+     "t": "Lui en laisser la moitié.",
+     "n": "Soin complet, une graine",
+     "e": {
+      "fil": "sylvarche_partage",
+      "defait": "eclat_pris",
+      "pv": 999,
+      "compte": "clemences",
+      "texte": "Quelque chose vient de prendre racine."
+     },
+     "l": [
+      [
+       "sylvarche",
+       "Personne n'avait jamais… Tiens. Une graine. Plante-la où tu veux que demain existe."
+      ],
+      {
+       "si": "!graine_plantee",
+       "e": {
+        "fil": "graine"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "e": {
+    "fil": "eclat_hier",
+    "codex": "sylvarche"
+   }
+  }
+ ],
+ "b_gharok": [
+  [
+   "gharok",
+   "PETIT PORTEUR ! La pierre violette m'a promis la guerre. La vraie. Celle qui ne finit pas."
+  ],
+  [
+   "gharok",
+   "Elle parle avec ta voix, tu sais ?"
+  ]
+ ],
+ "b_gharok_r": [
+  [
+   "gharok",
+   "Je t'ai déjà tué. Ou l'inverse. La pierre mélange tout. ENCORE !"
+  ]
+ ],
+ "b_gharok_a": [
+  [
+   "gharok",
+   "Toi… tu m'avais prévenu. Au feu de camp. « N'ouvre pas la pierre. »"
+  ],
+  [
+   "gharok",
+   "J'ai tenu trois jours. Frappe fort. Je vais… essayer… de frapper moins bien."
+  ]
+ ],
+ "b_gharok_h": [
+  [
+   "gharok",
+   "MA HACHE ! Tu as volé ma hache ! Tu sais combien de temps il faut pour nommer une hache ?!"
+  ]
+ ],
+ "v_gharok": [
+  [
+   "",
+   "La lueur violette quitte ses yeux. Il reste un vieux gobelin à genoux, très fatigué."
+  ],
+  [
+   "gharok",
+   "Ma tribu… Combien j'en ai envoyé ? Non. Ne réponds pas."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Achever ce que la pierre a commencé.",
+     "n": "+30 éclats, +10 % de dégâts",
+     "e": {
+      "fil": "gharok_mort",
+      "defait": "gharok_epargne",
+      "eclats": 30,
+      "texte": "Les tambours se taisent. Pour toujours."
+     },
+     "l": [
+      [
+       "gharok",
+       "Bien. Un chef ne devrait pas survivre à ses ordres."
+      ]
+     ]
+    },
+    {
+     "t": "Lui tendre la main.",
+     "n": "Il s'en souviendra",
+     "si": "!hache_volee",
+     "e": {
+      "fil": "gharok_epargne",
+      "defait": "gharok_mort",
+      "compte": "clemences",
+      "texte": "Un tambour de plus battra pour toi."
+     },
+     "l": [
+      [
+       "gharok",
+       "Tu es soit très bon, soit très bête. Chez nous, c'est le même mot."
+      ],
+      [
+       "gharok",
+       "J'ai une dette. Je n'oublie pas les dettes. J'oublie les anniversaires, mais pas les dettes."
+      ]
+     ]
+    },
+    {
+     "t": "Lui rendre sa hache.",
+     "n": "Il s'en souviendra",
+     "si": "hache_volee",
+     "e": {
+      "fil": "gharok_epargne",
+      "defait": "gharok_mort,hache_volee",
+      "compte": "clemences",
+      "texte": "Un tambour de plus battra pour toi."
+     },
+     "l": [
+      [
+       "gharok",
+       "Brunehilde… Tu l'as même aiguisée."
+      ],
+      [
+       "gharok",
+       "Va. Si un jour tu entends des tambours, ne cours pas. Ce sera nous."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "e": {
+    "fil": "eclat_auj",
+    "codex": "gharok"
+   }
+  }
+ ],
+ "b_hydre": [
+  [
+   "hydre",
+   "Nous étions trois sœurs. Demain nous a avalées. Nous sommes trois gorges."
+  ],
+  [
+   "hydre",
+   "Approche, Écho. Nous savons ce que tu es. Tu ne vas pas aimer."
+  ]
+ ],
+ "b_hydre_r": [
+  [
+   "hydre",
+   "L'Écho revient. L'Écho revient toujours. C'est même à cela qu'on le reconnaît."
+  ]
+ ],
+ "v_hydre": [
+  [
+   "",
+   "Trois têtes reposent sur la vase. Elles respirent encore. L'une d'elles murmure."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Trancher. Elles ont assez parlé.",
+     "n": "+45 éclats",
+     "e": {
+      "fil": "hydre_morte",
+      "defait": "hydre_liberee",
+      "eclats": 45,
+      "texte": "Une vérité coule au fond du marais."
+     },
+     "l": [
+      [
+       "hydre",
+       "Alors demande-lui, à lui. Il te doit la moitié d'un nom."
+      ]
+     ]
+    },
+    {
+     "t": "Se pencher, et écouter.",
+     "n": "La vérité",
+     "e": {
+      "fil": "hydre_liberee,verite",
+      "defait": "hydre_morte",
+      "compte": "clemences",
+      "texte": "Tu sais. Ça ne s'oublie pas.",
+      "codex": "verite"
+     },
+     "l": [
+      [
+       "hydre",
+       "Tu crois que tu es tombé de là-haut. Personne n'est tombé."
+      ],
+      [
+       "hydre",
+       "Quelqu'un a gagné, au Cœur du Surge. Quelqu'un est rentré chez lui. Et le temps, qui n'aime pas le vide, a gardé une copie."
+      ],
+      [
+       "hydre",
+       "Pourquoi crois-tu que l'orbe te ramène, quand tu meurs ? On ne ramène pas les gens. On rejoue les échos."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "e": {
+    "fil": "eclat_demain",
+    "codex": "hydre"
+   }
+  }
+ ],
+ "b_porteur": [
+  [
+   "porteur",
+   "Tu as mis le temps. C'est drôle, tu ne trouves pas ? Non. Moi non plus."
+  ],
+  {
+   "si": "!verite",
+   "l": [
+    [
+     "porteur",
+     "Je suis toi. Celui qui a gagné, là-bas. Celui qui est rentré. Et toi, tu es ce que j'ai laissé derrière en partant."
+    ]
+   ]
+  },
+  {
+   "si": "verite",
+   "l": [
+    [
+     "porteur",
+     "Les trois sœurs t'ont tout dit. Je le vois à ta façon de tenir ton arme : comme quelqu'un qui n'est plus sûr d'avoir des mains."
+    ]
+   ]
+  },
+  [
+   "porteur",
+   "Mon monde saigne par cette Fracture. Il guérira quand cet Écho se refermera. Le village, le bois. Toi."
+  ],
+  {
+   "si": "feu_partage",
+   "l": [
+    [
+     "porteur",
+     "J'ai pensé à notre feu, dans le marais. J'ai cherché une autre idée. Je n'en ai pas trouvé. Tiens : au moins, battons-nous à armes égales."
+    ],
+    {
+     "e": {
+      "orbe": 1,
+      "texte": "Il t'a lancé une Orbe d'Écho."
+     }
+    }
+   ]
+  },
+  [
+   "porteur",
+   "Je suis désolé. Je sais que tu m'en veux. Je sais exactement à quel point."
+  ]
+ ],
+ "b_porteur_r": [
+  [
+   "porteur",
+   "Encore ? Tu as déjà choisi, pourtant. … Ah. Tu voulais voir les autres portes."
+  ],
+  [
+   "porteur",
+   "Je ferais pareil. Évidemment."
+  ]
+ ],
+ "aide_sylvarche": [
+  [
+   "sylvarche",
+   "Le cadran a des fissures. J'y ai glissé une racine. Respire, Porteur."
+  ]
+ ],
+ "aide_gharok": [
+  [
+   "gharok",
+   "Tu entends ? Oui. C'est nous. TAMBOURS !"
+  ]
+ ],
+ "aide_hydre": [
+  [
+   "hydre",
+   "Nous tiendrons Demain pour toi. Quelques secondes. Fais-en bon usage."
+  ]
+ ],
+ "v_porteur": [
+  [
+   "porteur",
+   "… Voilà. Je me suis toujours demandé si je pouvais me battre moi-même."
+  ],
+  [
+   "",
+   "Il est assis au centre du cadran. Les trois aiguilles flottent entre vous. Il est 5 h 59, et pour la première fois, l'horloge attend."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Refermer la Fracture.",
+     "n": "Son monde guérit. Cet Écho s'éteint.",
+     "va": "fin_refermer"
+    },
+    {
+     "t": "Garder la seconde. Pour toujours.",
+     "n": "Havre-Aube reste. Rien ne change plus.",
+     "va": "fin_rester"
+    },
+    {
+     "t": "Prendre la couronne.",
+     "n": "Tout le pouvoir. Toute la nuit.",
+     "si": "pactes>1",
+     "va": "fin_couronne"
+    },
+    {
+     "t": "Poser deux mains sur l'aiguille. La tienne, et la sienne.",
+     "n": "Et si 6 heures sonnait ?",
+     "si": "sylvarche_partage,gharok_epargne,hydre_liberee",
+     "va": "fin_aube"
+    }
+   ]
+  }
+ ],
+ "fin_refermer": [
+  [
+   "morvaen",
+   "Tu es sûr ? Je pose la question pour moi. J'aimais bien ce village."
+  ],
+  [
+   "",
+   "Tu poses les aiguilles. Le cadran se replie comme un livre. Une à une, les lampes de Havre-Aube s'éteignent, sans bruit, comme des gens polis."
+  ],
+  [
+   "porteur",
+   "De l'autre côté, le ciel est en train de guérir. Ils ne sauront jamais. Moi, si."
+  ],
+  [
+   "",
+   "Il prend ta main. Tu n'as pas froid. Tu te souviens d'avoir gagné. Tout à fait, cette fois."
+  ],
+  {
+   "e": {
+    "fil": "fin_refermer,derniere_fin=fin_refermer",
+    "codex": "fin_refermer"
+   }
+  }
+ ],
+ "fin_rester": [
+  [
+   "",
+   "Tu brises l'aiguille d'Aujourd'hui sur ton genou. Le bruit est tout petit."
+  ],
+  [
+   "porteur",
+   "Alors c'est ça que j'aurais fait, à ta place. Je me posais la question."
+  ],
+  [
+   "",
+   "Il s'en va soigner son monde autrement, plus lentement, avec ses mains. Toi, tu rentres à Havre-Aube. Il est 5 h 59. La soupe est chaude. Elle le restera."
+  ],
+  [
+   "ancien",
+   "Toujours là ? Tant mieux. Je n'aime pas les adieux, on n'en voit jamais le bout."
+  ],
+  {
+   "e": {
+    "fil": "fin_rester,derniere_fin=fin_rester",
+    "codex": "fin_rester"
+   }
+  }
+ ],
+ "fin_couronne": [
+  [
+   "voix",
+   "Enfin. Tu as signé deux fois. La troisième est gratuite."
+  ],
+  [
+   "",
+   "La couronne n'est pas lourde. C'est ce qui aurait dû t'alerter."
+  ],
+  [
+   "morvaen",
+   "Non. Non, non, non. Je connais cette seconde. C'est la mienne ! C'est comme ça que je…"
+  ],
+  [
+   "voix",
+   "Il lui fallait bien un successeur. Il en faut toujours un. Dis-leur ton nom, Roi Éclipsé."
+  ],
+  [
+   "",
+   "Très loin, très haut, dans un monde appelé Valdrune, une première Fracture s'ouvre. Il y a trois cents ans. Tout à l'heure."
+  ],
+  {
+   "e": {
+    "fil": "fin_couronne,derniere_fin=fin_couronne",
+    "codex": "fin_couronne"
+   }
+  }
+ ],
+ "fin_aube": [
+  [
+   "porteur",
+   "Ça ne marchera pas. Il faut deux porteurs. Deux vrais. Et tu es un…"
+  ],
+  [
+   "porteur",
+   "… Oh."
+  ],
+  [
+   "morvaen",
+   "Un écho qui choisit, ça s'appelle quelqu'un. Poussez, tous les deux !"
+  ],
+  [
+   "",
+   "Racines, tambours, trois voix sous l'eau. Et deux mains, exactement pareilles, sur la même aiguille."
+  ],
+  [
+   "",
+   "Tic."
+  ],
+  [
+   "",
+   "6 h 00."
+  ],
+  [
+   "enfant",
+   "Regardez ! Le ciel ! Il… il change de couleur !"
+  ],
+  [
+   "ancien",
+   "C'est le matin, petit. Je t'expliquerai. J'ai attendu soixante ans pour te l'expliquer."
+  ],
+  {
+   "e": {
+    "fil": "fin_aube,derniere_fin=fin_aube",
+    "codex": "fin_aube"
+   }
+  }
+ ],
+ "halte": [
+  [
+   "",
+   "Une épée plantée dans des braises. Quelqu'un a dormi ici, est mort plus loin, et a recommencé. Souvent."
+  ],
+  {
+   "choix": [
+    {
+     "t": "S'asseoir.",
+     "n": "Rend 45 % des PV",
+     "e": {
+      "pvk": 0.45
+     },
+     "l": [
+      [
+       "",
+       "Le feu ne juge pas. C'est reposant."
+      ]
+     ]
+    },
+    {
+     "t": "Attiser les braises.",
+     "n": "Un Écho rare au hasard",
+     "e": {
+      "echo": "??"
+     },
+     "l": [
+      [
+       "",
+       "Les flammes montent d'un coup. Quelque chose, quelque part, vient de mettre son armure."
+      ]
+     ]
+    },
+    {
+     "t": "Souffler sur l'orbe.",
+     "n": "+1 Orbe d'Écho, −15 PV max",
+     "si": "!fin_couronne",
+     "e": {
+      "orbe": 1,
+      "pvmax": -15
+     },
+     "l": [
+      [
+       "",
+       "Le verre se referme. Toi, un peu moins."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "e": {
+    "compte": "haltes",
+    "codex": "feu"
+   }
+  }
+ ],
+ "r_lapin": [
+  [
+   "",
+   "Un lapin tout en lumière, pris dans des ronces de Fracture. Il ne crie pas. Il te regarde comme on regarde l'heure."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Arracher les ronces à mains nues.",
+     "n": "−12 PV",
+     "e": {
+      "pv": -12,
+      "fil": "lapin_sauve",
+      "compte": "clemences",
+      "texte": "Le lapin a retenu ton odeur."
+     },
+     "l": [
+      [
+       "",
+       "Il bondit, s'arrête, revient poser une oreille sur ta botte. Puis il n'est plus là. La lumière, si."
+      ]
+     ]
+    },
+    {
+     "t": "Récolter la lumière.",
+     "n": "+18 éclats",
+     "e": {
+      "eclats": 18,
+      "fil": "lapin_mort",
+      "texte": "Tous les lapins du bois viennent de lever la tête."
+     },
+     "l": [
+      [
+       "",
+       "C'est rapide. Le bois devient très silencieux. Quelque part, un millier d'oreilles se dressent."
+      ]
+     ]
+    },
+    {
+     "t": "Passer son chemin.",
+     "l": [
+      [
+       "",
+       "Tu fais dix pas. Puis onze. Le onzième est plus lourd."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "r_lapin_retour": [
+  [
+   "",
+   "Une lueur sautille entre les roseaux. Le lapin. Il a grandi, ou c'est toi qui as rapetissé. Il t'attend, il fait trois bonds, il t'attend."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Le suivre.",
+     "n": "Un Écho rare, +20 éclats",
+     "e": {
+      "echo": "??",
+      "eclats": 20,
+      "compte": "lapin_suivi"
+     },
+     "l": [
+      [
+       "",
+       "Sous une souche, une cachette pleine de choses perdues : une bille, un sifflet, un Écho entier. Il pousse l'Écho vers toi avec son nez."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "r_enfant": [
+  [
+   "enfant",
+   "Eh ! T'as pas vu ma maison ? Elle était là tout à l'heure. Avant la grande lumière violette."
+  ],
+  [
+   "enfant",
+   "Moi c'est Tobin. J'ai cinq ans et demi. Le demi, c'est important."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Le raccompagner jusqu'à Havre-Aube.",
+     "n": "−1 salle de repos : pas de soin",
+     "e": {
+      "fil": "enfant_sauve",
+      "defait": "enfant_laisse",
+      "compte": "clemences",
+      "codex": "tobin",
+      "texte": "Un vieil homme, quelque part, vient de retrouver un souvenir."
+     },
+     "l": [
+      [
+       "enfant",
+       "Donne-moi la main. C'est pas que j'ai peur. C'est pour TOI."
+      ],
+      [
+       "",
+       "Tu le laisses à la lisière, devant les lampes du village. Il se retourne et te fait un signe. Un signe que tu connais déjà."
+      ]
+     ]
+    },
+    {
+     "t": "« Attends ici, je reviens. »",
+     "e": {
+      "fil": "enfant_laisse",
+      "texte": "Soixante ans. C'est long, pour un enfant."
+     },
+     "l": [
+      [
+       "enfant",
+       "D'accord. Je bouge pas. Promis."
+      ],
+      [
+       "",
+       "Il s'assoit sur la souche et commence à compter."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "r_enfant_2": [
+  [
+   "enfant",
+   "… quatre mille douze, quatre mille treize… Ah ! T'es revenu !"
+  ],
+  [
+   "enfant",
+   "T'as été long. J'ai compté. Après cent, j'ai inventé."
+  ],
+  {
+   "choix": [
+    {
+     "t": "« Pardon. On rentre. »",
+     "e": {
+      "fil": "enfant_sauve",
+      "defait": "enfant_laisse",
+      "compte": "clemences",
+      "codex": "tobin",
+      "texte": "Un vieil homme, quelque part, vient de retrouver un souvenir."
+     },
+     "l": [
+      [
+       "enfant",
+       "C'est pas grave. Les grands, ça oublie."
+      ]
+     ]
+    },
+    {
+     "t": "« Encore un peu. »",
+     "l": [
+      [
+       "enfant",
+       "… D'accord. Quatre mille quatorze."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "r_gharok": [
+  [
+   "gharok",
+   "Halte ! Ami, ennemi, ou client ?"
+  ],
+  [
+   "",
+   "Un gobelin immense tourne une broche. Il n'est pas possédé. Pas encore. Le temps, ici, sert les plats dans le désordre."
+  ],
+  [
+   "gharok",
+   "Assieds-toi. Demain, mes éclaireurs ouvrent une pierre violette trouvée dans la colline. On dit qu'elle exauce. Mange !"
+  ],
+  {
+   "choix": [
+    {
+     "t": "« N'ouvre pas cette pierre. »",
+     "n": "Il écoutera. Ou pas.",
+     "e": {
+      "fil": "gharok_averti",
+      "texte": "Un doute vient d'entrer dans une tête très dure."
+     },
+     "l": [
+      [
+       "gharok",
+       "Tu as une drôle de voix. La même que la pierre."
+      ],
+      [
+       "gharok",
+       "Hm. J'essaierai de m'en souvenir."
+      ]
+     ]
+    },
+    {
+     "t": "Voler sa hache pendant qu'il découpe.",
+     "n": "Il frappera moins fort. Il sera furieux.",
+     "si": "!hache_volee,!gharok_epargne",
+     "e": {
+      "fil": "hache_volee",
+      "eclats": 10,
+      "texte": "Une hache porte un nom. Tu viens de le lui voler."
+     },
+     "l": [
+      [
+       "",
+       "Elle pèse le poids d'un âne. Un nom est gravé sur le manche : Brunehilde."
+      ]
+     ]
+    },
+    {
+     "t": "Manger en silence.",
+     "n": "Rend 60 PV",
+     "e": {
+      "pv": 60
+     },
+     "l": [
+      [
+       "gharok",
+       "Voilà quelqu'un qui sait vivre ! C'est du lapin. Enfin. C'était pressé, c'était plein d'épines, c'est du lapin."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "r_marchand": [
+  [
+   "marchand",
+   "Psst. Tu as l'air d'avoir du temps devant toi. Je suis acheteur."
+  ],
+  [
+   "marchand",
+   "Je suis le Marchand des Heures. Je ne vole pas : j'arrondis."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Vendre une année de ta vie.",
+     "n": "−15 PV max, un Écho rare",
+     "e": {
+      "pvmax": -15,
+      "echo": "??",
+      "compte": "heures"
+     },
+     "l": [
+      [
+       "marchand",
+       "Une belle année. Il y avait un été dedans. Tu ne le sentiras presque pas."
+      ]
+     ]
+    },
+    {
+     "t": "Acheter une Orbe d'Écho.",
+     "n": "40 éclats",
+     "si": "eclats>39",
+     "e": {
+      "eclats": -40,
+      "orbe": 1,
+      "compte": "heures"
+     },
+     "l": [
+      [
+       "marchand",
+       "Soufflée main. Une seule utilisation, évidemment. Sinon je serais ruiné."
+      ]
+     ]
+    },
+    {
+     "t": "Lui vendre un souvenir.",
+     "n": "+45 éclats",
+     "si": "!souvenir_vendu",
+     "e": {
+      "eclats": 45,
+      "fil": "souvenir_vendu",
+      "compte": "heures",
+      "texte": "Quelqu'un, au village, vient de t'oublier."
+     },
+     "l": [
+      [
+       "marchand",
+       "Merveilleux. Un rire, une enclume, une odeur de bière. Je me demande qui c'était."
+      ]
+     ]
+    },
+    {
+     "t": "Racheter ton souvenir.",
+     "n": "60 éclats",
+     "si": "souvenir_vendu,eclats>59",
+     "e": {
+      "eclats": -60,
+      "defait": "souvenir_vendu",
+      "texte": "Quelqu'un, au village, vient de se souvenir de toi."
+     },
+     "l": [
+      [
+       "marchand",
+       "Déjà ? J'y avais pris goût. Il ronfle, tu sais."
+      ]
+     ]
+    },
+    {
+     "t": "« Non merci. »",
+     "l": [
+      [
+       "marchand",
+       "Prends ton temps. Je le récupérerai plus tard."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "e": {
+    "codex": "marchand",
+    "fil": "marchand_vu"
+   }
+  }
+ ],
+ "r_porteur": [
+  [
+   "",
+   "Un feu au milieu de l'eau noire. Une silhouette à capuche bleue. Il a posé son arme loin de lui, exprès, et bien en vue."
+  ],
+  [
+   "porteur",
+   "Pas ce soir. Je suis fatigué. Et toi aussi, je le sais mieux que personne."
+  ],
+  {
+   "choix": [
+    {
+     "t": "S'asseoir en face de lui.",
+     "n": "Il s'en souviendra",
+     "e": {
+      "fil": "feu_partage",
+      "pvk": 0.3,
+      "texte": "Une braise de plus, de l'autre côté."
+     },
+     "l": [
+      [
+       "porteur",
+       "J'ai perdu une orbe comme la tienne ici, un jour. J'ai cru que j'étais mort. J'avais juste oublié quelqu'un."
+      ],
+      [
+       "porteur",
+       "… On se reverra. J'aurais préféré que non."
+      ]
+     ]
+    },
+    {
+     "t": "Lui prendre son arme.",
+     "n": "+12 % de dégâts",
+     "e": {
+      "fil": "arme_volee",
+      "echo": "?",
+      "xp": 40
+     },
+     "l": [
+      [
+       "porteur",
+       "Garde-la. J'en ai une autre. Celle que tu portes."
+      ]
+     ]
+    },
+    {
+     "t": "« Qui es-tu ? »",
+     "l": [
+      [
+       "porteur",
+       "La mauvaise question. Essaie : « Qui suis-je ? »"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "r_krag": [
+  [
+   "krag",
+   "TOI ! Oui, toi, le maigre ! Krag s'ennuie. Krag parie."
+  ],
+  [
+   "krag",
+   "La prochaine salle, tu la vides sans une égratignure. Tu gagnes : Krag te donne un truc rare. Tu perds : Krag rigole, et ça fait mal."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Tenir le pari.",
+     "n": "Sans être touché : Écho rare et 20 éclats. Sinon : −20 PV",
+     "e": {
+      "fil": "pari"
+     },
+     "l": [
+      [
+       "krag",
+       "HA ! Krag t'aime bien. Krag espère que tu vas perdre, mais Krag t'aime bien."
+      ]
+     ]
+    },
+    {
+     "t": "Refuser poliment.",
+     "l": [
+      [
+       "krag",
+       "Prudent. Les prudents vivent vieux. Quel ennui."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "e": {
+    "fil": "krag_vu"
+   }
+  }
+ ],
+ "pari_gagne": [
+  [
+   "krag",
+   "PAS. UNE. ÉGRATIGNURE ! Krag a perdu, et Krag est FIER. Tiens. Prends. Et viens boire au village !"
+  ],
+  {
+   "e": {
+    "echo": "??",
+    "eclats": 20,
+    "defait": "pari",
+    "compte": "paris",
+    "fil": "krag_ami"
+   }
+  }
+ ],
+ "pari_perdu": [
+  [
+   "krag",
+   "HA HA HA ! Dans le mur ! Krag l'a VU ! … Allez. Un pari est un pari. Serre les dents."
+  ],
+  {
+   "e": {
+    "pv": -20,
+    "defait": "pari",
+    "fil": "krag_ami"
+   }
+  }
+ ],
+ "r_sorciere": [
+  [
+   "",
+   "Un chaudron bout tout seul. Une pancarte : « GOÛTEZ. La maison n'est responsable de rien, jamais, surtout pas de ça. »"
+  ],
+  {
+   "choix": [
+    {
+     "t": "Boire la verte.",
+     "n": "Écho de nature… ou de la fièvre",
+     "e": {
+      "hasard": [
+       {
+        "echo": "?",
+        "pv": 25,
+        "texte": "Goût de pomme."
+       },
+       {
+        "pv": -22,
+        "texte": "Goût de botte."
+       }
+      ]
+     }
+    },
+    {
+     "t": "Boire la violette.",
+     "n": "Jauge d'ultime pleine",
+     "e": {
+      "ult": 100,
+      "texte": "Goût de foudre."
+     }
+    },
+    {
+     "t": "Boire celle qui te regarde.",
+     "n": "???",
+     "e": {
+      "hasard": [
+       {
+        "pvmax": 25,
+        "texte": "Elle avait de la volonté. Maintenant, toi aussi."
+       },
+       {
+        "echo": "??",
+        "texte": "Elle t'a fait un clin d'œil."
+       },
+       {
+        "pvmax": -10,
+        "texte": "Elle a gagné."
+       }
+      ]
+     }
+    },
+    {
+     "t": "Renverser le chaudron.",
+     "n": "+15 éclats",
+     "e": {
+      "eclats": 15,
+      "fil": "chaudron"
+     },
+     "l": [
+      [
+       "",
+       "Au fond : des éclats, une fourchette, et une recette de soupe aux lardons. Tu gardes la recette."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "r_stele": [
+  [
+   "",
+   "Une stèle des Runistes. Mille ans, trois lignes, et l'écriture serrée des gens qui ont manqué de temps."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Lire à voix haute.",
+     "n": "+60 XP",
+     "e": {
+      "xp": 60,
+      "codex": "runistes"
+     },
+     "l": [
+      [
+       "",
+       "« Nous avons bâti des portes pour que la magie passe. Nous n'avons pas pensé qu'elle pourrait vouloir rester. »"
+      ]
+     ]
+    },
+    {
+     "t": "La briser pour ses éclats.",
+     "n": "+30 éclats, la Fracture s'éveille",
+     "e": {
+      "eclats": 30,
+      "fil": "stele_brisee",
+      "texte": "Le sol a gardé le bruit. Le prochain gardien l'a entendu."
+     },
+     "l": [
+      [
+       "",
+       "La pierre cède avec un soupir. Les Fractures du sol se mettent à luire, contentes."
+      ]
+     ]
+    },
+    {
+     "t": "Graver ton nom.",
+     "n": "+8 PV max",
+     "e": {
+      "pvmax": 8,
+      "fil": "nom_grave"
+     },
+     "l": [
+      [
+       "",
+       "Sous le tien, tu remarques d'autres noms. C'est aussi le tien. Quarante et une fois."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "r_horloge": [
+  [
+   "",
+   "Une horloge debout dans l'herbe, sans mur, sans maison. Elle marque 5 h 59. Les aiguilles tournent si on les pousse."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Avancer d'une heure.",
+     "n": "Saute la salle suivante",
+     "e": {
+      "saut": 1
+     },
+     "l": [
+      [
+       "",
+       "Le ciel fait un pli. Tu as faim, et une barbe d'une heure."
+      ]
+     ]
+    },
+    {
+     "t": "Reculer d'une heure.",
+     "n": "Rend 50 % des PV, une salle de plus",
+     "e": {
+      "saut": -1,
+      "pvk": 0.5
+     },
+     "l": [
+      [
+       "",
+       "Tes plaies se referment à l'envers. C'est aussi désagréable que ça en a l'air."
+      ]
+     ]
+    },
+    {
+     "t": "La remettre à l'heure.",
+     "n": "+1 Orbe d'Écho, −25 PV",
+     "si": "pv>40",
+     "e": {
+      "orbe": 1,
+      "pv": -25
+     },
+     "l": [
+      [
+       "",
+       "Impossible de dire quelle heure il est vraiment. Mais elle a l'air soulagée qu'on ait essayé."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "e": {
+    "codex": "horloge"
+   }
+  }
+ ],
+ "r_gateau": [
+  [
+   "",
+   "Une tente vide. Une table. Un gâteau entier, glacé, avec une cerise. Une étiquette : « Ce gâteau est réel. Promis. »"
+  ],
+  {
+   "choix": [
+    {
+     "t": "Manger le gâteau.",
+     "n": "Tous tes PV. Tes papilles se méfient.",
+     "e": {
+      "pv": 999,
+      "fil": "gateau"
+     },
+     "l": [
+      [
+       "",
+       "Il est réel. Il est même excellent. Au dos de l'étiquette : « Merci d'avoir participé à cet essai. »"
+      ]
+     ]
+    },
+    {
+     "t": "Prendre seulement la cerise.",
+     "n": "+12 PV max",
+     "e": {
+      "pvmax": 12
+     },
+     "l": [
+      [
+       "",
+       "Tu laisses le reste. Quelque part, une voix très calme note quelque chose dans un carnet."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "r_poule": [
+  [
+   "",
+   "Une poule. Seule. Au milieu de tout ça. Elle a l'air de savoir quelque chose."
+  ],
+  {
+   "choix": [
+    {
+     "t": "La saluer.",
+     "n": "+10 PV",
+     "e": {
+      "pv": 10,
+      "compte": "poule_saluee"
+     },
+     "l": [
+      [
+       "poule",
+       "Cot."
+      ],
+      [
+       "",
+       "C'était un « cot » de respect."
+      ]
+     ]
+    },
+    {
+     "t": "La taquiner.",
+     "n": "Mauvaise idée",
+     "e": {
+      "compte": "poules"
+     },
+     "l": [
+      [
+       "poule",
+       "…"
+      ],
+      [
+       "",
+       "Elle ne dit rien. Elle a compté."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "r_miroir": [
+  [
+   "",
+   "Un miroir planté dans la terre. Dedans : le Cœur du Surge, ton arme levée, et un visage qui gagne. Il n'a pas ta cicatrice."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Échanger un Écho avec ton reflet.",
+     "n": "Perds un Écho au hasard, gagne un rare et un commun",
+     "si": "echos>0",
+     "e": {
+      "perd_echo": 1,
+      "echo": "??",
+      "echo2": "?"
+     },
+     "l": [
+      [
+       "",
+       "Il prend le tien, il pose les siens. Il a l'air d'y perdre. Il a l'air de le savoir."
+      ]
+     ]
+    },
+    {
+     "t": "Lui parler.",
+     "n": "+50 XP",
+     "e": {
+      "xp": 50
+     },
+     "l": [
+      [
+       "porteur",
+       "Tu bouges encore ? Je croyais que les reflets s'arrêtaient quand on partait."
+      ]
+     ]
+    },
+    {
+     "t": "Briser le miroir.",
+     "n": "+22 éclats, sept ans de malheur",
+     "e": {
+      "eclats": 22,
+      "pvmax": -7
+     },
+     "l": [
+      [
+       "",
+       "Sept ans. Heureusement, ici, les années ne passent pas."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "r_tombe": [
+  [
+   "",
+   "Une tombe fraîche. Ton nom. Ton écriture. Une fleur, posée ce matin, si ce mot veut encore dire quelque chose."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Reprendre tes affaires.",
+     "n": "Un Écho au hasard",
+     "e": {
+      "echo": "?"
+     },
+     "l": [
+      [
+       "",
+       "Ce n'est pas voler. C'est à toi. Tu le répètes deux fois."
+      ]
+     ]
+    },
+    {
+     "t": "Te recueillir.",
+     "n": "Rend 35 % des PV, +30 XP",
+     "e": {
+      "pvk": 0.35,
+      "xp": 30
+     },
+     "l": [
+      [
+       "",
+       "« Au moins, il était mignon », dit l'épitaphe. Tu te demandes de qui elle parle."
+      ]
+     ]
+    },
+    {
+     "t": "Laisser quelques éclats.",
+     "n": "−15 éclats, +15 PV max",
+     "si": "eclats>14",
+     "e": {
+      "eclats": -15,
+      "pvmax": 15
+     },
+     "l": [
+      [
+       "nyx",
+       "C'est gentil. D'habitude, les gens volent les fleurs."
+      ],
+      {
+       "e": {
+        "fil": "nyx_vue"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "r_voix": [
+  [
+   "",
+   "L'herbe est noire, en cercle parfait. Une couronne tourne lentement au-dessus du sol. Sous elle, personne."
+  ],
+  [
+   "voix",
+   "Tu frappes comme quelqu'un qui s'excuse. Laisse-moi t'aider."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Signer.",
+     "n": "+30 % de dégâts jusqu'à ta mort, −25 PV max",
+     "e": {
+      "pacte": 1,
+      "pvmax": -25,
+      "compte": "pactes",
+      "codex": "voix",
+      "texte": "La couronne connaît ton nom."
+     },
+     "l": [
+      [
+       "voix",
+       "Voilà. Tu vois ? Ça ne pèse rien."
+      ]
+     ]
+    },
+    {
+     "t": "« Je connais la fin de cette histoire. »",
+     "n": "+40 XP, +15 PV",
+     "e": {
+      "xp": 40,
+      "pv": 15,
+      "compte": "refus"
+     },
+     "l": [
+      [
+       "voix",
+       "Tout le monde connaît la fin. Personne n'arrive à ne pas l'écrire."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "r_ygg": [
+  [
+   "",
+   "Un arbre jeune a poussé au milieu du bois, là où rien ne poussait. Ses feuilles bruissent dans l'autre sens."
+  ],
+  [
+   "sylvarche",
+   "Ma fille. Elle vient de ta graine. Elle t'a gardé quelque chose."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Poser la main sur l'écorce.",
+     "n": "+20 PV max, soin complet",
+     "e": {
+      "pvmax": 20,
+      "pv": 999,
+      "compte": "arbre"
+     },
+     "l": [
+      [
+       "",
+       "L'écorce est tiède. Sous ta paume, ça pousse."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "brann_1": [
+  [
+   "brann",
+   "Brann Forgecœur. Forge, réparations, conseils non sollicités."
+  ],
+  [
+   "brann",
+   "Apporte-moi des éclats. Du temps solide, ça prend un tranchant que tu n'imagines pas. Et ça tient la mousse."
+  ]
+ ],
+ "brann_oubli": [
+  [
+   "brann",
+   "Bonjour l'ami ! Bienvenue à la forge. Première fois au village ?"
+  ],
+  [
+   "",
+   "Il te tend la main, exactement comme le premier jour. Quelque part, un marchand rit avec ce rire-là."
+  ],
+  {
+   "e": {
+    "codex": "oubli"
+   }
+  }
+ ],
+ "brann_v": [
+  [
+   "brann",
+   "Il paraît que tu as gagné ! Alors pourquoi t'es encore là ? Non, je me plains pas. Assieds-toi."
+  ]
+ ],
+ "maelle_1": [
+  [
+   "maelle",
+   "Je suis Maëlle. Je tiens ce qui reste de la chapelle, et ce qui reste des gens."
+  ],
+  [
+   "maelle",
+   "Un enfant s'est perdu dans le Bois des Lucioles, la nuit de la lumière violette. Si tu le croises… il s'appelle Tobin. Il a cinq ans. Et demi."
+  ]
+ ],
+ "maelle_laisse": [
+  [
+   "maelle",
+   "Tu l'as vu. Ne mens pas, tu as la même tête que ceux qui n'ont pas pu."
+  ],
+  [
+   "maelle",
+   "La souche. Il attend toujours sur cette souche, alors. Bon. Je garde la lampe allumée."
+  ]
+ ],
+ "maelle_sauve": [
+  [
+   "maelle",
+   "Il est là. Il est LÀ. Il a de la terre jusque dans les oreilles."
+  ],
+  [
+   "maelle",
+   "Je n'ai rien d'assez grand à te donner. Alors je vais te donner ce que j'ai : ma porte, toujours ouverte."
+  ]
+ ],
+ "ancien_1": [
+  [
+   "ancien",
+   "Tobin. L'Ancien Tobin, parce qu'ici tout le monde a l'âge qu'il avait, sauf moi. J'ai eu le mien d'un coup."
+  ],
+  [
+   "ancien",
+   "J'ai été petit, dans un bois. Je m'y suis perdu. Le reste est flou, comme un rêve qu'on raconte trop."
+  ]
+ ],
+ "ancien_laisse": [
+  [
+   "ancien",
+   "Je me suis rappelé quelque chose, cette nuit. Un grand. Avec ton visage. Il m'a dit « attends ici, je reviens »."
+  ],
+  [
+   "ancien",
+   "J'ai compté soixante ans sur une souche, petit. Je t'en veux pas. J'ai juste mal au dos."
+  ]
+ ],
+ "ancien_sauve": [
+  [
+   "ancien",
+   "C'est drôle. Toute ma vie, je me suis souvenu d'avoir eu peur dans ce bois. Et depuis ce matin… quelqu'un me tenait la main."
+  ],
+  [
+   "ancien",
+   "Tiens. Je gardais ça pour « la grande personne qui m'a ramené ». Je ne savais pas que c'était toi. Toi non plus, hein ?"
+  ],
+  {
+   "e": {
+    "eclats": 40,
+    "fil": "don_ancien",
+    "texte": "L'Ancien Tobin ne compte plus dans son sommeil."
+   }
+  }
+ ],
+ "enfant_1": [
+  [
+   "enfant",
+   "C'est toi la grande personne ! T'as vu, j'ai plus peur. J'avais pas peur avant non plus."
+  ],
+  [
+   "enfant",
+   "Le vieux monsieur dit que je lui rappelle quelqu'un. Mais il se rappelle plus qui."
+  ]
+ ],
+ "sylwen_1": [
+  [
+   "sylwen",
+   "Sylwen, des Vigiles. Tu as rouvert le chemin du bois, alors j'ai pu en sortir. Je te dois une saison."
+  ],
+  [
+   "sylwen",
+   "J'ai besoin d'une serre. Les plantes, elles, n'ont pas remarqué que le temps s'est arrêté. Personne ne leur a dit. Ne leur dis pas."
+  ]
+ ],
+ "sylwen_graine": [
+  [
+   "sylwen",
+   "Cette graine… C'est elle qui te l'a donnée ? Tu sais ce que c'est ?"
+  ],
+  {
+   "choix": [
+    {
+     "t": "La planter au milieu du village.",
+     "n": "Elle grandira de partie en partie",
+     "e": {
+      "fil": "graine_plantee",
+      "texte": "Un arbre se souviendra de toi."
+     },
+     "l": [
+      [
+       "sylwen",
+       "Là. Tout au centre. Que chacun ait à la contourner. On ne prend soin que de ce qui gêne un peu le passage."
+      ]
+     ]
+    },
+    {
+     "t": "La vendre au marchand, plus tard.",
+     "n": "+50 éclats",
+     "e": {
+      "fil": "graine_plantee_non",
+      "defait": "graine",
+      "eclats": 50
+     },
+     "l": [
+      [
+       "sylwen",
+       "… Je vois. Je vais marcher un peu."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "sylwen_arbre": [
+  [
+   "sylwen",
+   "Il a poussé d'une main. J'ai mesuré avec la mienne. Puis avec la tienne, pendant que tu dormais. Pardon."
+  ]
+ ],
+ "krag_1": [
+  [
+   "krag",
+   "Krag s'installe ici. Le village est petit, mais les gens crient bien."
+  ],
+  [
+   "krag",
+   "Donne des éclats à Krag, et Krag t'apprend à te fâcher CORRECTEMENT."
+  ]
+ ],
+ "nyx_1": [
+  [
+   "nyx",
+   "Tu es mort hier. Enfin, tout à l'heure. J'ai ramassé ce qui restait. J'ai fait une jolie tombe."
+  ],
+  [
+   "nyx",
+   "Nyx. Fée, nécromancienne, et la seule ici qui sache tenir un registre. La prochaine fois, tombe plus près du chemin."
+  ]
+ ],
+ "nyx_10": [
+  [
+   "nyx",
+   "Dix tombes. Félicitations. Je t'ai fait une carte de fidélité. À la onzième, la pelle est offerte."
+  ],
+  {
+   "e": {
+    "eclats": 11,
+    "texte": "Onze éclats, dans une enveloppe noire."
+   }
+  }
+ ],
+ "ignara_1": [
+  [
+   "ignara",
+   "Ignara ! Collège Arcanique, promotion « ne plus jamais inviter ». J'ai vu passer tes fusions depuis la colline. Brouillon. J'adore."
+  ],
+  [
+   "ignara",
+   "Rebâtis-moi le Collège, et je t'aide à tout faire exploser dans l'ordre."
+  ]
+ ],
+ "ignara_10": [
+  [
+   "ignara",
+   "Dix fusions différentes ! Tu sais ce que ça veut dire ? Moi non plus, je suis la seule à avoir dépassé neuf !"
+  ],
+  {
+   "e": {
+    "xp": 60
+   }
+  }
+ ],
+ "ssareth_1": [
+  [
+   "ssareth",
+   "Ssareth. Gardien des Archives, quand il y en avait. Je répare les Orbes d'Écho. Et les pendules. Et une fois, un canard."
+  ],
+  [
+   "ssareth",
+   "Avec un atelier, je pourrai t'en souffler une de plus. Tu mourras mieux préparé."
+  ]
+ ],
+ "ssareth_v": [
+  [
+   "ssareth",
+   "Un écho, donc. Tu as l'air déçu. J'ai gardé des livres toute ma vie : des copies, toutes. Aucun lecteur ne s'est jamais plaint."
+  ]
+ ],
+ "marchand_1": [
+  [
+   "marchand",
+   "Un village sans heure. Le rêve d'un commerçant : personne ne ferme jamais."
+  ],
+  [
+   "marchand",
+   "Je passe dans la Fracture, de temps en temps. Cherche une lanterne, et quelqu'un qui sourit trop."
+  ]
+ ],
+ "gharok_1": [
+  [
+   "gharok",
+   "J'ai une dette, tu te souviens ? Je me suis installé en attendant de la payer."
+  ],
+  [
+   "gharok",
+   "Quand tu iras voir l'autre, là-bas, celui à la capuche… tu entendras des tambours."
+  ]
+ ],
+ "gens": {
+  "morvaen": {
+   "scenes": [
+    [
+     "",
+     "village_1"
+    ],
+    [
+     "eclat_hier",
+     "morvaen_sylvarche"
+    ],
+    [
+     "eclat_auj",
+     "morvaen_gharok"
+    ],
+    [
+     "eclat_demain",
+     "morvaen_hydre"
+    ],
+    [
+     "parties>3",
+     "morvaen_doute"
+    ],
+    [
+     "finie",
+     "morvaen_boucle"
+    ]
+   ],
+   "bavarde": [
+    [
+     "",
+     "Encore un tour de sablier. Tu te souviens de tes erreurs : c'est déjà un pouvoir."
+    ],
+    [
+     "",
+     "Garde ton esquive pour les zones annoncées. Ce monde prévient toujours avant de frapper. C'est sa dernière politesse."
+    ],
+    [
+     "",
+     "Deux runes coup sur coup, et elles fusionnent. Le Collège appelle ça une hérésie. J'appelais ça un mardi."
+    ],
+    [
+     "mefiance",
+     "Tu ne me crois toujours pas. Bien. Continue."
+    ],
+    [
+     "chapeau",
+     "J'ai demandé à Maëlle. Elle non plus ne m'a jamais vu avec un chapeau."
+    ],
+    [
+     "nom_enfant",
+     "Iselle aurait aimé les poules. Elle leur donnait des noms de ministres."
+    ],
+    [
+     "pactes>0",
+     "Tu as parlé à la Voix. Ça se voit à ton ombre : elle arrive avant toi."
+    ],
+    [
+     "fin_rester",
+     "Tu pouvais partir. Tu es resté. Je ne sais pas si c'est du courage ou de la paresse. J'ai longtemps confondu les deux."
+    ],
+    [
+     "fin_aube",
+     "6 h 00. Je l'ai entendue sonner, tu sais. Personne ne me l'enlèvera."
+    ],
+    [
+     "fin_couronne",
+     "J'ai rêvé que quelqu'un portait ma couronne. Elle lui allait mieux. C'était horrible."
+    ],
+    [
+     "eclat_pris",
+     "Le Bois des Lucioles ne fait plus aucun bruit. Je n'ai jamais aimé les reproches muets."
+    ]
+   ]
+  },
+  "brann": {
+   "scenes": [
+    [
+     "",
+     "brann_1"
+    ],
+    [
+     "souvenir_vendu",
+     "brann_oubli"
+    ],
+    [
+     "victoires>0",
+     "brann_v"
+    ]
+   ],
+   "bavarde": [
+    [
+     "!souvenir_vendu",
+     "Ta lame a mangé du bois, cette nuit. Du bois ! Donne, que je lui rende sa dignité."
+    ],
+    [
+     "!souvenir_vendu",
+     "Un nain n'est pas petit. Un nain est à la bonne distance de l'enclume."
+    ],
+    [
+     "!souvenir_vendu",
+     "Tu veux un conseil ? Le troisième coup. Toujours le troisième. Les deux premiers, c'est pour dire bonjour."
+    ],
+    [
+     "!souvenir_vendu",
+     "J'ai forgé une épée si lourde qu'un gamin l'a portée toute une aventure et a dit au revoir à son dos."
+    ],
+    [
+     "souvenir_vendu",
+     "On se connaît ? Non ? Dommage. T'as une tête à qui on paie une bière."
+    ],
+    [
+     "gharok_epargne",
+     "Il y a un GOBELIN au village. Il m'a demandé si je faisais les gravures. Sur une hache. « Brunehilde ». … Il a du goût, l'animal."
+    ],
+    [
+     "fin_aube",
+     "Première matinée depuis je ne sais quand. J'ai raté le lever du soleil, je dormais. Je l'ai pas volé."
+    ]
+   ]
+  },
+  "maelle": {
+   "scenes": [
+    [
+     "",
+     "maelle_1"
+    ],
+    [
+     "enfant_laisse",
+     "maelle_laisse"
+    ],
+    [
+     "enfant_sauve",
+     "maelle_sauve"
+    ]
+   ],
+   "bavarde": [
+    [
+     "",
+     "La chapelle a perdu son toit. La lumière entre mieux. L'Ordre appelle ça un signe, moi j'appelle ça un toit cassé."
+    ],
+    [
+     "",
+     "Je soigne d'abord. Je juge ensuite. Entre les deux, je fais du thé."
+    ],
+    [
+     "enfant_sauve",
+     "Le petit dort dans la sacristie. Il a compté mes candélabres. Il dit qu'il en manque un et demi."
+    ],
+    [
+     "enfant_laisse",
+     "Je laisse une lampe à la lisière, chaque soir. Enfin, chaque « ce soir ». C'est toujours le même."
+    ],
+    [
+     "pactes>0",
+     "Tu sens la nuit. Pas celle du dehors. Viens t'asseoir près d'une lampe."
+    ],
+    [
+     "classe=clerc",
+     "L'Ordre de l'Aube, hein ? Alors tu sais qu'on bénit aussi les gens qui ne le méritent pas. Surtout eux."
+    ]
+   ]
+  },
+  "ancien": {
+   "scenes": [
+    [
+     "",
+     "ancien_1"
+    ],
+    [
+     "enfant_laisse",
+     "ancien_laisse"
+    ],
+    [
+     "enfant_sauve",
+     "ancien_sauve"
+    ]
+   ],
+   "bavarde": [
+    [
+     "",
+     "Ne touche pas aux poules. Je te dis ça comme ça. Un gars les a touchées. Il était grand, lui aussi."
+    ],
+    [
+     "",
+     "Avant, j'étais Porteur, comme toi. Et puis j'ai pris un éclat dans le genou."
+    ],
+    [
+     "",
+     "Il n'y a pas de salle secrète dans ce village. Je le dis à tout le monde. On me demande rarement."
+    ],
+    [
+     "",
+     "C'est dangereux d'y aller tout seul. Prends ça. … Ah non, je l'ai déjà donné à quelqu'un, il y a quarante ans. En vert, il était habillé."
+    ],
+    [
+     "fin_aube",
+     "Six heures. J'ai vu six heures. J'ai mis la bouilloire, et elle a sifflé. Tu te rends compte ? Quelque chose a FINI."
+    ],
+    [
+     "enfant_sauve",
+     "Le petit me suit partout. Il me regarde mâcher. Je lui ai dit : profite de tes dents."
+    ],
+    [
+     "enfant_laisse",
+     "Quatre mille quatorze… Pardon. Une vieille habitude."
+    ],
+    [
+     "roi_poule",
+     "Tu as fait QUOI au Roi-Poule ? … Assieds-toi. Raconte. Lentement."
+    ]
+   ]
+  },
+  "enfant": {
+   "scenes": [
+    [
+     "",
+     "enfant_1"
+    ]
+   ],
+   "bavarde": [
+    [
+     "",
+     "J'ai donné un nom à toutes les poules. Celle-là c'est Ministre. Celle-là aussi."
+    ],
+    [
+     "",
+     "Le vieux monsieur, il a la même cicatrice que moi au menton. C'est rigolo."
+    ],
+    [
+     "",
+     "Tu veux jouer à chat ? T'es le chat. T'es le chat pour toujours."
+    ],
+    [
+     "",
+     "Quand je serai grand, je serai grand."
+    ],
+    [
+     "lapin_sauve",
+     "Il y a un lapin qui brille derrière la serre ! Il m'a laissé lui toucher l'oreille. Une seule."
+    ],
+    [
+     "lapin_mort",
+     "J'ai rêvé de lapins. Ils étaient très nombreux. Ils demandaient après toi."
+    ],
+    [
+     "fin_aube",
+     "Il fait JOUR ! Pourquoi personne m'avait dit que c'était de cette couleur ?!"
+    ]
+   ]
+  },
+  "sylwen": {
+   "scenes": [
+    [
+     "",
+     "sylwen_1"
+    ],
+    [
+     "graine,!graine_plantee",
+     "sylwen_graine"
+    ],
+    [
+     "graine_plantee",
+     "sylwen_arbre"
+    ]
+   ],
+   "bavarde": [
+    [
+     "",
+     "Une flèche ne se tire pas. Elle s'ouvre, comme une porte. Tu veux essayer ? Non, pas vers la chapelle."
+    ],
+    [
+     "",
+     "Les Veines battent sous ce village. Très lentement. Une fois par nuit. Il n'y a qu'une nuit."
+    ],
+    [
+     "sylvarche_partage",
+     "La Sylvarche a dormi. Vraiment dormi. Tu sais depuis combien de temps un arbre n'avait pas osé ?"
+    ],
+    [
+     "eclat_pris",
+     "Je n'irai plus au bois. Les arbres y tiennent encore debout, mais plus personne ne les habite."
+    ],
+    [
+     "graine_plantee",
+     "Elle a pris deux anneaux cette nuit. Dans un monde sans jours. Elle doit tricher."
+    ],
+    [
+     "classe=archer",
+     "Vigile. Ton coude est trop haut. Il l'était déjà dans l'autre histoire."
+    ]
+   ]
+  },
+  "krag": {
+   "scenes": [
+    [
+     "",
+     "krag_1"
+    ]
+   ],
+   "bavarde": [
+    [
+     "",
+     "Mannequin est là pour ça ! Tape ! Krag regarde. Krag note. Krag sait compter jusqu'à DOUZE."
+    ],
+    [
+     "",
+     "La colère, c'est un cheval. Tu peux pas l'enlever. Tu peux juste monter dessus. Et crier."
+    ],
+    [
+     "",
+     "Krag a défié un arbre au bras de fer. L'arbre a gagné. Krag respecte les arbres."
+    ],
+    [
+     "gharok_epargne",
+     "Gharok ronfle. La colline entière ronflait, avant, avec lui. Krag dort bien."
+    ],
+    [
+     "gharok_mort",
+     "Krag a bu à la santé de Gharok. Tout seul. C'était long."
+    ],
+    [
+     "classe=berserker",
+     "FRÈRE ! Ou SŒUR ! Krag s'en fiche ! Montre ta hache !"
+    ]
+   ]
+  },
+  "nyx": {
+   "scenes": [
+    [
+     "",
+     "nyx_1"
+    ],
+    [
+     "morts>9",
+     "nyx_10"
+    ]
+   ],
+   "bavarde": [
+    [
+     "",
+     "J'ai rangé tes tombes par ordre de bêtise. Tu veux voir la première ? Moi non plus."
+    ],
+    [
+     "",
+     "Le Cercle des Cendres ne réveille pas les morts. On leur demande s'ils ont cinq minutes."
+    ],
+    [
+     "",
+     "Tes Reflets, là-bas : ils portent l'habit du dernier toi qui est tombé. Meurs bien habillé."
+    ],
+    [
+     "verite",
+     "Tu sais, maintenant. Ce que tu es. Pour moi ça ne change rien. J'ai toujours eu plus d'amis chez les échos."
+    ],
+    [
+     "classe=necromancien",
+     "Cercle des Cendres ? Enfin quelqu'un avec qui parler. Les autres respirent si fort."
+    ]
+   ]
+  },
+  "ignara": {
+   "scenes": [
+    [
+     "",
+     "ignara_1"
+    ],
+    [
+     "fusions_vues>9",
+     "ignara_10"
+    ]
+   ],
+   "bavarde": [
+    [
+     "",
+     "Feu, vent : tornade. Feu, givre : vapeur. Feu, feu : renvoi définitif du Collège. J'ai le document encadré."
+    ],
+    [
+     "",
+     "Vingt-huit fusions. Le Collège n'en reconnaît que six. Le Collège a brûlé. Coïncidence."
+    ],
+    [
+     "",
+     "Chaque ordre a son accent. Le même orage, un mage le lance et un berserker le gifle."
+    ],
+    [
+     "classe=mage",
+     "Ah, un collègue ! Montre-moi tes manches. … Intactes ? Tu ne travailles pas assez."
+    ]
+   ]
+  },
+  "ssareth": {
+   "scenes": [
+    [
+     "",
+     "ssareth_1"
+    ],
+    [
+     "verite",
+     "ssareth_v"
+    ]
+   ],
+   "bavarde": [
+    [
+     "",
+     "Les Archives du Temps ont coulé. Je me souviens des étagères. C'est déjà la moitié d'une bibliothèque."
+    ],
+    [
+     "",
+     "Une orbe, c'est de l'eau qui a appris à se taire. Je souffle, elle écoute."
+    ],
+    [
+     "",
+     "Lis tout ce que tu trouves. Celui qui ne lit pas la stèle finit dessus."
+    ],
+    [
+     "hydre_liberee",
+     "Les trois sœurs chantent, le soir. C'est faux. C'est magnifique."
+    ]
+   ]
+  },
+  "marchand": {
+   "scenes": [
+    [
+     "",
+     "marchand_1"
+    ]
+   ],
+   "bavarde": [
+    [
+     "",
+     "Le temps, c'est de l'argent. L'argent, c'est du temps. Je fais le change. Je prends une petite marge."
+    ],
+    [
+     "",
+     "J'ai une étagère entière de lundis. Personne n'en veut."
+    ],
+    [
+     "souvenir_vendu",
+     "Le souvenir du nain ? Il se porte bien. Il ronfle dans son bocal."
+    ]
+   ]
+  },
+  "gharok": {
+   "scenes": [
+    [
+     "",
+     "gharok_1"
+    ]
+   ],
+   "bavarde": [
+    [
+     "",
+     "Ils m'ont donné une chaise. Une vraie. J'ai cassé la première. Ils m'en ont donné une AUTRE."
+    ],
+    [
+     "",
+     "Le nain et moi, on ne se parle pas. On ne se parle pas en buvant, tous les soirs."
+    ],
+    [
+     "",
+     "La pierre parlait avec ta voix. Je l'entends encore, des fois. Alors je tape sur un tambour. Elle déteste."
+    ]
+   ]
+  },
+  "poule": {
+   "scenes": [],
+   "bavarde": [
+    [
+     "",
+     "Cot."
+    ],
+    [
+     "",
+     "Cot cot."
+    ],
+    [
+     "",
+     "… Cot."
+    ],
+    [
+     "poules>2",
+     "Cot. (C'était une menace.)"
+    ],
+    [
+     "roi_poule",
+     "Cot ! (Elle s'incline.)"
+    ]
+   ]
+  },
+  "lapin": {
+   "scenes": [],
+   "bavarde": [
+    [
+     "",
+     "Il te regarde. Il remue le nez. Tu te sens pardonné de quelque chose."
+    ]
+   ]
+  }
+ },
+ "o_puits": [
+  [
+   "",
+   "Tu te penches. L'eau reflète un ciel où il fait jour."
+  ],
+  {
+   "choix": [
+    {
+     "t": "Jeter un éclat.",
+     "n": "1 éclat",
+     "si": "eclats>0",
+     "e": {
+      "eclats": -1,
+      "compte": "voeux",
+      "hasard": [
+       {
+        "texte": "Plouf."
+       },
+       {
+        "texte": "Plouf. Quelqu'un, en bas, dit merci."
+       },
+       {
+        "eclats": 12,
+        "texte": "Le puits a rendu la monnaie."
+       },
+       {
+        "xp": 15,
+        "texte": "Tu te sens un peu plus sage, et un peu plus pauvre."
+       }
+      ]
+     }
+    },
+    {
+     "t": "Laisser le puits tranquille."
+    }
+   ]
+  }
+ ],
+ "o_tuyau": [
+  [
+   "",
+   "Un gros tuyau vert, planté dans l'herbe. Une pancarte : « HORS SERVICE. Votre princesse est dans un autre jeu. »"
+  ],
+  [
+   "",
+   "En collant l'oreille, tu entends des pièces. Beaucoup de pièces."
+  ],
+  {
+   "si": "!tuyau",
+   "e": {
+    "fil": "tuyau",
+    "eclats": 8,
+    "codex": "curieux",
+    "texte": "Tu en as récupéré huit."
+   }
+  }
+ ],
+ "o_borne": [
+  [
+   "",
+   "Une machine lumineuse, tombée d'une ligne très lointaine. Son écran dit : « ARCANE SURGE. INSÉREZ UNE PIÈCE. »"
+  ],
+  [
+   "",
+   "Le petit personnage à l'écran a ta coupe de cheveux."
+  ]
+ ],
+ "o_arche": [
+  [
+   "",
+   "Une Porte runique éteinte. De l'autre côté, si l'on se tait : le bruit d'une bataille, et une foule qui acclame quelqu'un."
+  ],
+  [
+   "",
+   "C'est chez toi, là-bas. Ou chez lui."
+  ],
+  {
+   "si": "verite",
+   "l": [
+    [
+     "",
+     "Tu écoutes un moment. Tu n'as plus envie de frapper à la porte."
+    ]
+   ]
+  },
+  {
+   "e": {
+    "codex": "arche"
+   }
+  }
+ ],
+ "o_panneau": [
+  [
+   "",
+   "« Il n'y a PAS de salle des poules derrière ce panneau. Merci de circuler. — La Direction »"
+  ],
+  {
+   "si": "!panneau",
+   "e": {
+    "fil": "panneau"
+   }
+  },
+  {
+   "si": "poules>4",
+   "l": [
+    [
+     "",
+     "Quelqu'un a ajouté, au charbon : « ILS SAVENT. »"
+    ]
+   ]
+  },
+  {
+   "choix": [
+    {
+     "t": "Regarder derrière le panneau.",
+     "si": "poules>4",
+     "va": "o_poules"
+    },
+    {
+     "t": "Regarder derrière le panneau.",
+     "si": "poules<5",
+     "l": [
+      [
+       "",
+       "Rien. De l'herbe. Une plume."
+      ],
+      [
+       "poule",
+       "Cot."
+      ]
+     ]
+    },
+    {
+     "t": "Circuler."
+    }
+   ]
+  }
+ ],
+ "o_poules": [
+  [
+   "",
+   "Un escalier. Il sent le grain et la vengeance."
+  ],
+  [
+   "poule",
+   "Cot. (Tu as taquiné. On a compté.)"
+  ],
+  {
+   "choix": [
+    {
+     "t": "Descendre.",
+     "e": {
+      "aller": "poules"
+     }
+    },
+    {
+     "t": "S'excuser et repartir en marchant à reculons.",
+     "l": [
+      [
+       "",
+       "Une centaine d'yeux ronds t'accompagnent jusqu'au bout de la rue."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "o_horloge": [
+  [
+   "",
+   "L'Horloge du monde. 5 h 59. Trois encoches vides au centre du cadran."
+  ],
+  {
+   "si": "eclat_hier",
+   "l": [
+    [
+     "",
+     "Hier a repris sa place. Il pointe vers toi, un peu accusateur."
+    ]
+   ]
+  },
+  {
+   "si": "eclat_auj",
+   "l": [
+    [
+     "",
+     "Aujourd'hui tremble sur place, comme quelqu'un qui n'ose pas entrer."
+    ]
+   ]
+  },
+  {
+   "si": "eclat_demain",
+   "l": [
+    [
+     "",
+     "Demain est là. Elle ne bouge pas encore. Elle a l'air d'avoir envie."
+    ]
+   ]
+  },
+  {
+   "si": "fin_aube",
+   "l": [
+    [
+     "",
+     "Elle a sonné six heures. Une fois. Depuis, elle marque 5 h 59 avec un petit sourire."
+    ]
+   ]
+  }
+ ],
+ "o_arbre": [
+  [
+   "",
+   "L'arbre de la Sylvarche. Quelqu'un a noué un ruban à la branche la plus basse. Quelqu'un d'autre a gravé « 4014 » dans l'écorce."
+  ]
+ ],
+ "poule_menu": [
+  {
+   "choix": [
+    {
+     "t": "La saluer.",
+     "e": {
+      "compte": "poule_saluee"
+     },
+     "l": [
+      [
+       "poule",
+       "Cot."
+      ]
+     ]
+    },
+    {
+     "t": "La taquiner.",
+     "e": {
+      "compte": "poules"
+     },
+     "l": [
+      [
+       "poule",
+       "…"
+      ],
+      {
+       "si": "poules>4",
+       "l": [
+        [
+         "",
+         "Toutes les poules du village viennent de s'arrêter de picorer. En même temps."
+        ],
+        [
+         "",
+         "Derrière le panneau, quelque chose a grincé."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Laisser la poule tranquille."
+    }
+   ]
+  }
+ ],
+ "poules_vaincu": [
+  [
+   "poule",
+   "COT. (Tu es digne.)"
+  ],
+  {
+   "e": {
+    "fil": "roi_poule",
+    "eclats": 60,
+    "codex": "poules",
+    "defait": "rien",
+    "zero": "poules",
+    "texte": "Le peuple des poules te reconnaît."
+   }
+  }
+ ],
+ "code": [
+  [
+   "",
+   "Haut, haut, bas, bas… Tes doigts connaissaient le chemin. Trente éclats tombent du ciel, et une vieille machine applaudit."
+  ],
+  {
+   "e": {
+    "eclats": 30,
+    "fil": "code",
+    "codex": "curieux"
+   }
+  }
+ ]
+}

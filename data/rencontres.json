@@ -1,0 +1,539 @@
+{
+ "lapin": {
+  "zones": [
+   1,
+   2
+  ],
+  "si": "!lapin_sauve,!lapin_mort",
+  "poids": 3,
+  "scene": "r_lapin",
+  "verbe": "Approcher",
+  "gens": [
+   [
+    "lapin",
+    "lapin_lumiere",
+    0,
+    0
+   ]
+  ],
+  "decor": [
+   [
+    "epine",
+    -18,
+    6
+   ],
+   [
+    "epine",
+    16,
+    10
+   ],
+   [
+    "epine",
+    4,
+    -12
+   ]
+  ]
+ },
+ "lapin_retour": {
+  "zones": [
+   2,
+   3
+  ],
+  "si": "lapin_sauve",
+  "poids": 3,
+  "scene": "r_lapin_retour",
+  "verbe": "Suivre",
+  "gens": [
+   [
+    "lapin",
+    "lapin_lumiere",
+    0,
+    0
+   ]
+  ],
+  "decor": [
+   [
+    "souche",
+    46,
+    -20
+   ]
+  ]
+ },
+ "enfant": {
+  "zones": [
+   1
+  ],
+  "si": "!enfant_sauve,!enfant_laisse",
+  "poids": 3,
+  "scene": "r_enfant",
+  "verbe": "Parler",
+  "gens": [
+   [
+    "enfant",
+    "enfant",
+    0,
+    4
+   ]
+  ],
+  "decor": [
+   [
+    "souche",
+    26,
+    -6
+   ],
+   [
+    "lumignon_0",
+    -50,
+    -26
+   ]
+  ]
+ },
+ "enfant_2": {
+  "zones": [
+   1
+  ],
+  "si": "enfant_laisse,!enfant_sauve",
+  "poids": 8,
+  "scene": "r_enfant_2",
+  "verbe": "Parler",
+  "gens": [
+   [
+    "enfant",
+    "enfant",
+    0,
+    4
+   ]
+  ],
+  "decor": [
+   [
+    "souche",
+    4,
+    -8
+   ],
+   [
+    "lumignon_0",
+    -50,
+    -26
+   ],
+   [
+    "lumignon_1",
+    44,
+    -30
+   ]
+  ]
+ },
+ "gharok": {
+  "zones": [
+   2
+  ],
+  "si": "!gharok_averti,!gharok_epargne,!gharok_mort",
+  "poids": 4,
+  "scene": "r_gharok",
+  "verbe": "S'asseoir",
+  "gens": [
+   [
+    "gharok",
+    "gharok",
+    0,
+    -24
+   ]
+  ],
+  "decor": [
+   [
+    "brasero",
+    34,
+    -6
+   ],
+   [
+    "tente_0",
+    -74,
+    -34
+   ],
+   [
+    "totem",
+    66,
+    -46
+   ],
+   [
+    "tonneaux",
+    -44,
+    10
+   ]
+  ]
+ },
+ "gharok_2": {
+  "zones": [
+   2
+  ],
+  "si": "gharok_mort",
+  "poids": 2,
+  "scene": "r_gharok",
+  "verbe": "S'asseoir",
+  "gens": [
+   [
+    "gharok",
+    "gharok",
+    0,
+    -24
+   ]
+  ],
+  "decor": [
+   [
+    "brasero",
+    34,
+    -6
+   ],
+   [
+    "tente_0",
+    -74,
+    -34
+   ]
+  ]
+ },
+ "marchand": {
+  "zones": [
+   1,
+   2,
+   3
+  ],
+  "si": "",
+  "poids": 2,
+  "scene": "r_marchand",
+  "verbe": "Parler",
+  "gens": [
+   [
+    "marchand",
+    "marchand",
+    0,
+    -4
+   ]
+  ],
+  "decor": [
+   [
+    "etal_1",
+    0,
+    -30
+   ],
+   [
+    "lampadaire",
+    40,
+    -14
+   ],
+   [
+    "tonneaux",
+    -46,
+    -10
+   ]
+  ]
+ },
+ "porteur": {
+  "zones": [
+   3
+  ],
+  "si": "!feu_partage",
+  "poids": 4,
+  "scene": "r_porteur",
+  "verbe": "Approcher",
+  "gens": [
+   [
+    "porteur",
+    "porteur",
+    26,
+    -8
+   ]
+  ],
+  "decor": [
+   [
+    "feu_epee",
+    0,
+    2
+   ],
+   [
+    "mort_1",
+    -60,
+    -30
+   ]
+  ]
+ },
+ "krag": {
+  "zones": [
+   1,
+   2
+  ],
+  "si": "!pari",
+  "poids": 2,
+  "scene": "r_krag",
+  "verbe": "Parler",
+  "gens": [
+   [
+    "krag",
+    "krag",
+    0,
+    -6
+   ]
+  ],
+  "decor": [
+   [
+    "tonneaux",
+    34,
+    -12
+   ],
+   [
+    "mannequin",
+    -44,
+    -10
+   ]
+  ]
+ },
+ "sorciere": {
+  "zones": [
+   2,
+   3
+  ],
+  "si": "",
+  "poids": 2,
+  "scene": "r_sorciere",
+  "verbe": "Goûter",
+  "gens": [],
+  "decor": [
+   [
+    "puits",
+    0,
+    -6
+   ],
+   [
+    "champi_m",
+    -44,
+    -18
+   ],
+   [
+    "champi_m",
+    40,
+    -24
+   ],
+   [
+    "panneau",
+    26,
+    8
+   ]
+  ]
+ },
+ "stele": {
+  "zones": [
+   1,
+   2,
+   3
+  ],
+  "si": "!stele_brisee",
+  "poids": 2,
+  "scene": "r_stele",
+  "verbe": "Lire",
+  "gens": [],
+  "decor": [
+   [
+    "stele",
+    0,
+    -6
+   ],
+   [
+    "menhir_1",
+    -52,
+    -20
+   ],
+   [
+    "menhir_1",
+    52,
+    -20
+   ]
+  ]
+ },
+ "horloge": {
+  "zones": [
+   1,
+   2,
+   3
+  ],
+  "si": "",
+  "poids": 2,
+  "scene": "r_horloge",
+  "verbe": "Toucher",
+  "gens": [],
+  "decor": [
+   [
+    "horloge",
+    0,
+    -20
+   ]
+  ]
+ },
+ "gateau": {
+  "zones": [
+   2
+  ],
+  "si": "!gateau",
+  "poids": 2,
+  "scene": "r_gateau",
+  "verbe": "Entrer",
+  "gens": [],
+  "decor": [
+   [
+    "tente_1",
+    0,
+    -22
+   ],
+   [
+    "tonneaux",
+    48,
+    -6
+   ]
+  ]
+ },
+ "poule": {
+  "zones": [
+   1,
+   2,
+   3
+  ],
+  "si": "!roi_poule",
+  "poids": 1,
+  "scene": "r_poule",
+  "verbe": "Regarder",
+  "gens": [
+   [
+    "poule",
+    "poule",
+    0,
+    0
+   ]
+  ],
+  "decor": [
+   [
+    "ble",
+    -22,
+    -8
+   ],
+   [
+    "ble",
+    20,
+    -10
+   ],
+   [
+    "barriere",
+    0,
+    -24
+   ]
+  ]
+ },
+ "miroir": {
+  "zones": [
+   2,
+   3
+  ],
+  "si": "",
+  "poids": 2,
+  "scene": "r_miroir",
+  "verbe": "Regarder",
+  "gens": [],
+  "decor": [
+   [
+    "cristal_c",
+    0,
+    -10
+   ],
+   [
+    "cristal_g",
+    -40,
+    -22
+   ],
+   [
+    "cristal_g",
+    42,
+    -24
+   ]
+  ]
+ },
+ "tombe": {
+  "zones": [
+   1,
+   2,
+   3
+  ],
+  "si": "morts>0",
+  "poids": 2,
+  "scene": "r_tombe",
+  "verbe": "S'incliner",
+  "gens": [],
+  "decor": [
+   [
+    "epitaphe",
+    0,
+    -6
+   ],
+   [
+    "fleurs",
+    16,
+    2
+   ],
+   [
+    "mort_0",
+    -52,
+    -30
+   ]
+  ]
+ },
+ "voix": {
+  "zones": [
+   2,
+   3
+  ],
+  "si": "",
+  "poids": 2,
+  "scene": "r_voix",
+  "verbe": "Écouter",
+  "gens": [],
+  "decor": [
+   [
+    "cristal_g",
+    0,
+    -10
+   ],
+   [
+    "mort_1",
+    -56,
+    -20
+   ],
+   [
+    "mort_0",
+    56,
+    -26
+   ]
+  ]
+ },
+ "ygg": {
+  "zones": [
+   1
+  ],
+  "si": "graine_plantee",
+  "poids": 2,
+  "scene": "r_ygg",
+  "verbe": "Toucher",
+  "gens": [],
+  "decor": [
+   [
+    "arbre_2",
+    0,
+    -12
+   ],
+   [
+    "fleurs",
+    -24,
+    4
+   ],
+   [
+    "fleurs",
+    26,
+    6
+   ]
+  ]
+ }
+}

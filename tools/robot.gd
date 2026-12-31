@@ -15,6 +15,9 @@ var _bloque := 0.0
 var _lit := 0.0
 var _parties := 1
 var _fus := 0
+var _s: Salle = null
+var _visites := 0 ## lieux déjà vus dans la salle paisible en cours
+var _choix: Array[String] = []
 var _pos := Vector2.ZERO
 
 
@@ -25,20 +28,20 @@ func _process(dt: float) -> void:
 	if _t > float(jeu._args.get("duree", 1e9)): # films courts
 		_bilan("COUPE")
 		return
-	if _t > 900.0:
+	if _t > float(jeu._args.get("limite", 1500.0)):
 		_bilan("BLOQUE")
 		return
 	if jeu.fin_ecran.visible and jeu.fin_ecran.modulate.a > 0.9:
 		if jeu._occupe:
 			return
 		if _parties < int(jeu._args.get("parties", 1)):
-			# Enchaîne : une fois par « Recommencer », une fois par l'accueil.
+			# Enchaîne : une fois en repartant tout de suite, une fois par le village.
 			_parties += 1
 			_note()
 			_journal.append("|| partie %d" % _parties)
 			_salle = 0
-			var b: Array = jeu.fin_ecran.find_children("*", "Button", true, false)
-			(b[_parties % 2] as Button).pressed.emit()
+			_visites = 0
+			(jeu.fin_ecran.find_child("Repartir" if _parties % 2 else "Village", true, false) as Button).pressed.emit()
 			return
 		_bilan("VICTOIRE" if Jeu.pv > 0.0 else "DEFAITE")
 		return
@@ -51,16 +54,28 @@ func _process(dt: float) -> void:
 	if jeu.titre.visible:
 		jeu._joue()
 		return
+	if jeu.voies.visible:
+		jeu.voies.choisie.emit(Jeu.classe)
+		return
+	if jeu.carnet.visible:
+		jeu.carnet.ferme()
+		return
 	if jeu.dialogue.visible:
-		jeu.dialogue._avance()
+		if jeu.dialogue.en_choix():
+			_choisit()
+		else:
+			jeu.dialogue._avance()
 		return
 	if jeu.choix.visible:
 		jeu.choix._prend(randi() % jeu.choix._ids.size())
 		return
 	var s: Salle = jeu.salle
-	if Jeu.salle != _salle:
-		_note()
+	if s != _s:
+		if _s != null:
+			_note()
+		_s = s
 		_salle = Jeu.salle
+		_visites = 0
 		_depense()
 	if s.fige:
 		Entrees.robot_dir = Vector2.ZERO
@@ -70,7 +85,11 @@ func _process(dt: float) -> void:
 	_reflexe -= dt
 	var but := Vector2.ZERO
 	Entrees.robot_attaque = false
-	if s.finie:
+	if s.paisible and s.portails.all(func(p: Dictionary) -> bool: return str(p["genre"]) == "fracture"):
+		but = _flane(s)
+	elif s.finie and s.recompense.is_empty() and s.portails.is_empty():
+		pass
+	elif s.finie:
 		var cible := Salle.CENTRE
 		if not s.portails.is_empty():
 			cible = s.portails[0]["p"] if s.portails.size() == 1 or int(jeu._args.get("graine", 0)) % 2 == 0 else s.portails[1]["p"]
@@ -83,7 +102,7 @@ func _process(dt: float) -> void:
 		var e: Ennemi = null
 		var bd := INF
 		for x in s.ennemis:
-			var d := x.position.distance_to(h.position) - x.r - (60.0 if x.genre == "fleur" else 0.0) + (80.0 if x == s.boss and (x as Sylvarche).ecorce else 0.0)
+			var d := x.position.distance_to(h.position) - x.r - (60.0 if x.genre == "fleur" else 0.0) + (80.0 if x == s.boss and (x as Boss).ecorce else 0.0)
 			if d < bd:
 				bd = d
 				e = x
@@ -139,7 +158,7 @@ func _process(dt: float) -> void:
 						Entrees.appuie("esquive")
 						return
 			for x in s.ennemis:
-				if x.etat == "frappe" and x.genre in ["champignon", "lapin", "cerf"] and x.position.distance_to(h.position) < 46.0:
+				if x.etat == "frappe" and (x.genre in ["champignon", "lapin", "cerf"] or str(x.d.get("mode", "")) in ["bond", "brute", "saut"]) and x.position.distance_to(h.position) < 46.0:
 					_reflexe = 0.35
 					if randf() < adresse:
 						Entrees.robot_dir = x.sens.orthogonal() * _cote
@@ -160,9 +179,57 @@ func _process(dt: float) -> void:
 	Entrees.robot_dir = but
 
 
+## Choisit au hasard, sauf dans une boucle de bavardage dont il finit par sortir. --choix=0 : toujours le premier.
+func _choisit() -> void:
+	var l: Array = jeu.dialogue._boutons.filter(func(b: Button) -> bool: return not b.disabled)
+	if jeu.dialogue._garde > 0.0 or l.is_empty():
+		return
+	var i: int = randi() % l.size() if randf() < 0.7 else l.size() - 1
+	if jeu._args.has("choix"):
+		i = mini(int(jeu._args["choix"]), l.size() - 1)
+	var b: Button = l[i]
+	_choix.append((b.get_child(0).get_child(0) as Label).text.left(26))
+	b.pressed.emit()
+
+
+## Salle paisible : il va voir les lieux l'un après l'autre, puis repart.
+func _flane(s: Salle) -> Vector2:
+	var h := s.heros
+	var max_v := int(jeu._args.get("visites", 3)) if Jeu.genre == "village" else 99
+	if _visites >= mini(max_v, s.lieux.size()):
+		if s.portails.is_empty():
+			return Vector2.ZERO
+		var c: Vector2 = s.portails[0]["p"]
+		if absf(h.position.x - c.x) > 5.0:
+			c.y += 44.0
+		return _contourne(s, c - h.position)
+	var l: Dictionary = s.lieux[_visites if Jeu.genre != "village" else (_visites * 7 + int(Jeu.profil["parties"])) % s.lieux.size()]
+	_attente += get_process_delta_time()
+	if h.position.distance_to(l["p"]) < float(l["r"]) * 0.85 and not s.proche.is_empty() or _attente > 14.0:
+		if _attente < 14.0:
+			Entrees.appuie("attaque")
+		_visites += 1
+		_attente = 0.0
+		return Vector2.ZERO
+	return _contourne(s, (l["p"] as Vector2) - h.position)
+
+
+var _attente := 0.0
+
+
+## Écarte la marche des obstacles.
+func _contourne(s: Salle, v: Vector2) -> Vector2:
+	var u := v.normalized()
+	for o in s.obstacles:
+		var d: Vector2 = s.heros.position - (o["p"] as Vector2)
+		if d.length() < float(o["r"]) + 22.0 and d.dot(u) < 0.0:
+			u += d.normalized().orthogonal() * signf(d.orthogonal().dot(u) + 0.01) * 1.4
+	return u.normalized() * 20.0
+
+
 func _note() -> void:
-	_fus = jeu.salle.sorts.fusions if _salle == Jeu.salle else _fus
-	_journal.append("s%d %s %ds pv%d/%d" % [Jeu.salle, Jeu.genre, int(Jeu.temps), int(Jeu.pv), int(Jeu.pv_max)])
+	_fus = jeu.salle.sorts.fusions if jeu.salle == _s else _fus
+	_journal.append("%d.%d %s %ds pv%d/%d" % [Jeu.zone, Jeu.salle, Jeu.rencontre if Jeu.genre == "rencontre" else Jeu.genre, int(Jeu.temps), int(Jeu.pv), int(Jeu.pv_max)])
 
 
 ## Dépense les points au hasard, comme un joueur pressé.
@@ -178,5 +245,7 @@ func _depense() -> void:
 func _bilan(r: String) -> void:
 	_fini = true
 	_note()
-	print("ESSAI %s %s niv=%d fusions=%d graine=%s salle=%d temps=%s tues=%d sceaux=%d | %s | %s" % [r, Jeu.classe, int(Jeu.prog()["niv"]), _fus, jeu._args.get("graine", "?"), Jeu.salle, Jeu.chrono(Jeu.temps), Jeu.tues, Jeu.sceaux, " > ".join(_journal), ",".join(Jeu.echos.keys())])
+	print("ESSAI %s %s niv=%d fusions=%d graine=%s salle=%d.%d temps=%s tues=%d sceaux=%d | %s | %s" % [r, Jeu.classe, int(Jeu.prog()["niv"]), _fus, jeu._args.get("graine", "?"), Jeu.zone, Jeu.salle, Jeu.chrono(Jeu.temps), Jeu.tues, Jeu.sceaux, " > ".join(_journal), ",".join(Jeu.echos.keys())])
+	if jeu._args.has("paroles"):
+		print("CHOIX ", " / ".join(_choix), "\nFILS ", Destin.d()["fils"].keys(), " ", Destin.d()["compteurs"])
 	get_tree().quit(1 if r == "BLOQUE" else 0)

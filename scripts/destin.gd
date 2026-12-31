@@ -88,6 +88,10 @@ func valeur(k: String) -> float:
 			return float(Jeu.profil[k])
 		"pv":
 			return Jeu.pv
+		"morts":
+			return float(Jeu.profil.get("nb_morts", 0))
+		"echos":
+			return float(Jeu.echos.size())
 		"maisons":
 			var n := 0
 			for v: Variant in d()["village"].values():
@@ -191,15 +195,30 @@ func applique(f: Dictionary) -> void:
 				Jeu.pv = clampf(Jeu.pv + maxf(0.0, float(v)), 1.0, Jeu.pv_max)
 			"pages":
 				Jeu.profil["pages"] = int(Jeu.profil.get("pages", 0)) + int(v)
-			"echo":
+			"pvk":
+				Jeu.pv = minf(Jeu.pv_max, Jeu.pv + Jeu.pv_max * float(v))
+			"boni":
+				Jeu.boni += float(v)
+			"pacte":
+				Jeu.boni += 0.3
+			"saut":
+				Jeu.saut = int(v)
+			"zero":
+				d()["compteurs"][str(v)] = 0
+			"hasard":
+				applique((v as Array)[randi() % (v as Array).size()])
+			"perd_echo":
+				if not Jeu.echos.is_empty():
+					var ke: String = Jeu.echos.keys()[randi() % Jeu.echos.size()]
+					Jeu.echos.erase(ke)
+					fil_noue.emit("Perdu : " + str(Jeu.echos_db[ke]["nom"]))
+			"echo", "echo2":
 				if str(v) == "?":
 					var t := Jeu.tirage(1, 0)
-					if not t.is_empty():
-						Jeu.prend(t[0])
+					_offre(t)
 				elif str(v) == "??":
 					var t := Jeu.tirage(1, 1)
-					if not t.is_empty():
-						Jeu.prend(t[0])
+					_offre(t)
 				else:
 					Jeu.prend(str(v))
 			"orbe":
@@ -216,9 +235,16 @@ func applique(f: Dictionary) -> void:
 				fil_noue.emit(str(v))
 
 
+func _offre(t: Array[String]) -> void:
+	if not t.is_empty():
+		Jeu.prend(t[0])
+		fil_noue.emit("Écho : %s. %s" % [Jeu.echos_db[t[0]]["nom"], Jeu.echos_db[t[0]]["desc"]])
+
+
 func trouve(id: String) -> void:
 	if codex_db.has(id) and not d()["codex"].has(id):
 		d()["codex"][id] = true
+		fil_noue.emit("Chronique : " + str(codex_db[id]["nom"]))
 		releve("chroniques", (d()["codex"] as Dictionary).size())
 
 

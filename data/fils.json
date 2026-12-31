@@ -1,0 +1,142 @@
+{
+ "sylvarche_partage": [
+  "La moitié d'Hier",
+  "Tu as laissé la moitié de l'éclat à la Sylvarche. Elle combat à contrecœur, et t'a confié une graine.",
+  "8ff0a0"
+ ],
+ "eclat_pris": [
+  "Hier, tout entier",
+  "Tu as tout pris. Le Bois des Lucioles ne fait plus aucun bruit.",
+  "ff8a8a"
+ ],
+ "graine_plantee": [
+  "Une fille au milieu du village",
+  "La graine a pris. Elle pousse de partie en partie.",
+  "8ff0a0"
+ ],
+ "lapin_sauve": [
+  "L'oreille sur la botte",
+  "Tu as libéré le lapin de lumière. Il connaît des cachettes, et ton odeur.",
+  "c0d8ff"
+ ],
+ "lapin_mort": [
+  "Mille oreilles dressées",
+  "Tu as récolté le lapin. Les lapins-épines du bois sont plus coriaces, et ils savent pourquoi.",
+  "ff8a8a"
+ ],
+ "enfant_sauve": [
+  "Cinq ans et demi",
+  "Tu as ramené Tobin par la main. Un vieil homme s'en souvient depuis soixante ans.",
+  "ffd98a"
+ ],
+ "enfant_laisse": [
+  "Quatre mille quatorze",
+  "Un enfant compte sur une souche. Tu as dit que tu revenais.",
+  "ff8a8a"
+ ],
+ "gharok_averti": [
+  "Un doute dans une tête dure",
+  "Tu as prévenu Gharok avant qu'il n'ouvre la pierre. Il retient ses coups.",
+  "ffb870"
+ ],
+ "hache_volee": [
+  "Brunehilde",
+  "Tu as volé la hache de Gharok. Il frappe moins fort, court plus vite, et crie beaucoup.",
+  "ffb870"
+ ],
+ "gharok_epargne": [
+  "Une dette de tambours",
+  "Tu as tendu la main à Gharok. Il vit au village et paiera sa dette au Cœur de l'Écho.",
+  "8ff0a0"
+ ],
+ "gharok_mort": [
+  "Les tambours se taisent",
+  "Tu as achevé Gharok. Les Collines sont calmes. Trop.",
+  "ff8a8a"
+ ],
+ "hydre_liberee": [
+  "Trois sœurs chantent faux",
+  "Tu as écouté l'Hydre au lieu de trancher. Elle tiendra Demain pour toi.",
+  "8ff0a0"
+ ],
+ "hydre_morte": [
+  "Une vérité au fond de l'eau",
+  "L'Hydre savait quelque chose. Elle l'a emporté.",
+  "ff8a8a"
+ ],
+ "verite": [
+  "Ce que tu es",
+  "Quelqu'un est rentré. Le temps a gardé une copie.",
+  "c79aff"
+ ],
+ "feu_partage": [
+  "Un feu, deux ombres",
+  "Tu t'es assis en face de l'Autre Porteur. Il te doit une Orbe d'Écho.",
+  "8fc8ff"
+ ],
+ "arme_volee": [
+  "Son arme",
+  "Tu as pris l'arme de l'Autre Porteur. Il en avait une autre : la tienne.",
+  "ff8a8a"
+ ],
+ "souvenir_vendu": [
+  "Un souvenir dans un bocal",
+  "Tu as vendu un souvenir. Brann ne sait plus ton nom.",
+  "ff8a8a"
+ ],
+ "stele_brisee": [
+  "Le sol a gardé le bruit",
+  "Tu as brisé une stèle. Les Fractures s'embraseront pendant le prochain grand combat.",
+  "ff8a8a"
+ ],
+ "nom_enfant": [
+  "Iselle",
+  "Tu as demandé son nom à Morvaen. Personne ne l'avait fait.",
+  "c79aff"
+ ],
+ "chapeau": [
+  "L'affaire du chapeau",
+  "Morvaen cherche encore dans quelle version il portait un chapeau.",
+  "ffd98a"
+ ],
+ "nom_grave": [
+  "Quarante et une fois",
+  "Ton nom est gravé sur une stèle. Il y était déjà.",
+  "c79aff"
+ ],
+ "gateau": [
+  "Le gâteau était vrai",
+  "Et excellent.",
+  "ffd98a"
+ ],
+ "roi_poule": [
+  "Ami du peuple des poules",
+  "Cot.",
+  "ffd98a"
+ ],
+ "code": [
+  "Haut, haut, bas, bas",
+  "Tes doigts connaissaient le chemin.",
+  "ffd98a"
+ ],
+ "fin_refermer": [
+  "Fin : la dernière seconde",
+  "Tu as refermé la Fracture.",
+  "cfe0ff"
+ ],
+ "fin_rester": [
+  "Fin : la soupe reste chaude",
+  "Tu as gardé la seconde.",
+  "cfe0ff"
+ ],
+ "fin_couronne": [
+  "Fin : le Roi Éclipsé",
+  "Tu as pris la couronne.",
+  "cfe0ff"
+ ],
+ "fin_aube": [
+  "Fin : six heures",
+  "Deux mains sur l'aiguille. Il fait jour.",
+  "cfe0ff"
+ ]
+}

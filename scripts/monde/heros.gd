@@ -37,6 +37,8 @@ var retour: Dictionary = {} ## Retour d'Écho en cours
 var _hist: Array = []
 var _ht := 0.0
 var _phase := 0.0
+var _venin := 0.0
+var _venin_t := 0.0
 var _touches: Dictionary = {}
 var _coups_total := 0
 var _repos_lame := 9.0 ## temps depuis le dernier coup (Iaidō)
@@ -159,6 +161,14 @@ func tick(dt: float) -> void:
 	ardeur = maxf(0.0, ardeur - dt)
 	abri = maxf(0.0, abri - dt)
 	_ult_t = maxf(0.0, _ult_t - dt)
+	if _venin > 0.0:
+		_venin -= dt
+		_venin_t -= dt
+		if _venin_t <= 0.0:
+			_venin_t = 0.6
+			Jeu.pv = maxf(1.0, Jeu.pv - 2.0)
+			salle.fx.texte(position - Vector2(0, 32), "-2", Color("9ae06a"))
+			salle.fx.eclats(position - Vector2(0, 12), 3, [Color("9ae06a"), Color("58b89c")], 40, 0.4, 100)
 	if rage > 0.0 and randf() < dt * 24.0:
 		salle.fxl.braise(position + Vector2(randf_range(-9, 9), randf_range(-26, 0)), Vector2(0, -70), Color("ff4a3a"), 0.4)
 	for k: String in cd:
@@ -628,7 +638,7 @@ var _bu := 0.0 ## vol de vie en attente d'un point entier
 
 ## Multiplicateur de dégâts : compétences, attributs, Échos, état de la cible et du héros.
 func force(o: Dictionary, e: Ennemi) -> float:
-	var k := 1.0 + 0.18 * Jeu.n("fil_acier") + 0.2 * Jeu.n("hydromel")
+	var k := 1.0 + Jeu.boni + 0.18 * Jeu.n("fil_acier") + 0.2 * Jeu.n("hydromel")
 	if o.has("coup") and int(o["coup"]) < 3:
 		k += Jeu.st("att") * 0.01
 	else:
@@ -966,6 +976,11 @@ func recoit(deg: float, de: Vector2) -> bool:
 	return true
 
 
+## Venin : ronge, sans jamais tuer.
+func empoisonne(dur: float) -> void:
+	_venin = maxf(_venin, dur)
+
+
 func _debut_retour() -> void:
 	Jeu.sceaux -= 1
 	Jeu.pv = 1.0
@@ -977,7 +992,11 @@ func _debut_retour() -> void:
 	sp.modulate.a = 1.0
 	sp.eclair(0.0)
 	Son.joue("ombre_cast", -2.0, 0.6)
-	salle.message.emit("RETOUR D'ÉCHO")
+	salle.message.emit("L'ORBE SE BRISE : RETOUR D'ÉCHO")
+	Son.joue("barrier_break", -2.0, 1.3)
+	salle.fxl.eclats(position - Vector2(0, 16), 30, [Color("c79aff"), Color("f0d0ff"), Color.WHITE], 170, 0.8, 90)
+	Destin.trouve("orbe")
+	Destin.compte("orbes")
 
 
 func _retour(dt: float) -> void:

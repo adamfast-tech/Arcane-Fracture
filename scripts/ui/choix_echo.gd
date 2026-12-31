@@ -7,6 +7,8 @@ var _ids: Array[String] = []
 var _cartes: Array[Button] = []
 var _garde := 0.0
 var _titre: Label
+var _relance: Button
+var _rang := 0
 
 
 func _ready() -> void:
@@ -23,9 +25,27 @@ func _ready() -> void:
 	_titre.anchor_right = 1.0
 	_titre.offset_top = 52
 	add_child(_titre)
+	_relance = Style.bouton("", 22, Color("6a8ad8"))
+	_relance.name = "Relancer"
+	_relance.anchor_left = 0.5
+	_relance.anchor_right = 0.5
+	_relance.anchor_top = 1.0
+	_relance.anchor_bottom = 1.0
+	_relance.offset_left = -130
+	_relance.offset_right = 130
+	_relance.offset_top = -84
+	_relance.offset_bottom = -36
+	_relance.pressed.connect(func() -> void:
+		if visible and Jeu.relances > 0:
+			Jeu.relances -= 1
+			ouvre(Jeu.tirage(_ids.size(), _rang), _rang))
+	add_child(_relance)
 
 
-func ouvre(ids: Array[String]) -> void:
+func ouvre(ids: Array[String], rang: int = 0) -> void:
+	_rang = rang
+	_relance.visible = Jeu.relances > 0
+	_relance.text = "Retourner le sablier (%d)" % Jeu.relances
 	for c in _cartes:
 		c.queue_free()
 	_cartes.clear()
@@ -34,12 +54,12 @@ func ouvre(ids: Array[String]) -> void:
 	visible = true
 	Son.joue("ui_open", -6.0)
 	var n := ids.size()
-	var w := 214.0 if n <= 3 else 200.0
+	var w := minf(214.0 if n <= 3 else 200.0, (size.x - 40.0) / n - 14.0)
 	for i in n:
 		var c := _carte(ids[i], w, i)
 		add_child(c)
 		_cartes.append(c)
-		var x := size.x * 0.5 + (i - (n - 1) * 0.5) * (w + 18.0) - w * 0.5
+		var x := size.x * 0.5 + (i - (n - 1) * 0.5) * (w + 14.0) - w * 0.5
 		c.position = Vector2(x, size.y * 0.5 - 90)
 		c.modulate.a = 0.0
 		var tw := create_tween()
@@ -100,5 +120,5 @@ func _prend(i: int) -> void:
 func _unhandled_key_input(ev: InputEvent) -> void:
 	if visible and ev is InputEventKey and ev.pressed:
 		var k: int = ev.physical_keycode - KEY_1
-		if k >= 0 and k < 4:
+		if k >= 0 and k < 6:
 			_prend(k)
