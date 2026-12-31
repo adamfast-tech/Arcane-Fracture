@@ -327,7 +327,7 @@ func gagne_xp(v: float) -> void:
 	var p := prog()
 	if int(p["niv"]) >= NIVEAU_MAX:
 		return
-	v *= 1.0 + st("xp") * 0.01
+	v *= (1.0 + st("xp") * 0.01) * (1.0 + 0.25 * tour())
 	gains["xp"] = int(gains["xp"]) + int(v)
 	p["xp"] = int(p["xp"]) + int(v)
 	while int(p["niv"]) < NIVEAU_MAX and int(p["xp"]) >= xp_voulue(int(p["niv"])):
@@ -338,7 +338,7 @@ func gagne_xp(v: float) -> void:
 
 
 func gagne_eclats(v: float) -> int:
-	var e := roundi(v * (1.0 + st("ecl") * 0.01) * (1.4 if int(profil["difficulte"]) == 2 else 1.0))
+	var e := roundi(v * (1.0 + st("ecl") * 0.01) * (1.4 if int(profil["difficulte"]) == 2 else 1.0) * (1.0 + 0.25 * tour()))
 	gains["eclats"] = int(gains["eclats"]) + e
 	profil["eclats"] = int(profil["eclats"]) + e
 	return e
@@ -492,14 +492,19 @@ func region() -> Dictionary:
 	return regions[4 if genre == "village" else clampi(zone - 1, 0, 3)]
 
 
+## Boucle choisie au départ : chaque fin en ouvre une de plus. Ennemis plus forts, XP et éclats en plus.
+func tour() -> int:
+	return clampi(int(profil.get("tour", 0)), 0, int(profil.get("boucle", 0)))
+
+
 ## Vie des ennemis selon la région : le héros, lui, a gagné des Échos et des niveaux.
 func durete() -> float:
-	return [1.0, 1.35, 1.75, 2.0][clampi(zone - 1, 0, 3)] * (1.0 + 0.12 * int(profil.get("boucle", 0)))
+	return [1.0, 1.35, 1.75, 2.0][clampi(zone - 1, 0, 3)] * (1.0 + 0.3 * tour())
 
 
 ## Force des coups ennemis : la région, et chaque boucle terminée.
 func danger() -> float:
-	return [1.0, 1.4, 1.85, 2.1][clampi(zone - 1, 0, 3)] * (1.0 + 0.08 * int(profil.get("boucle", 0)))
+	return [1.0, 1.4, 1.85, 2.1][clampi(zone - 1, 0, 3)] * (1.0 + 0.2 * tour())
 
 
 ## Avancée dans la partie, de 0 à 1.

@@ -32,9 +32,16 @@ static func fond(c: Color, bord: Color, ep: int = 2, marge: int = 12) -> StyleBo
 	return s
 
 
+## « +40 % » ou « Quoi ? » ne se coupent jamais en fin de ligne.
+static func insecable(t: String) -> String:
+	for x: String in ["%", "!", "?", ":", ";", "»"]:
+		t = t.replace(" " + x, "\u00a0" + x)
+	return t.replace("« ", "«\u00a0")
+
+
 static func label(t: String, px: int, c: Color = TEXTE, titre: bool = false) -> Label:
 	var l := Label.new()
-	l.text = t
+	l.text = insecable(t)
 	l.add_theme_font_override("font", police(titre))
 	l.add_theme_font_size_override("font_size", px)
 	l.add_theme_color_override("font_color", c)

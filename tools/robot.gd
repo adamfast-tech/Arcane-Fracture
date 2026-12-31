@@ -18,6 +18,7 @@ var _fus := 0
 var _s: Salle = null
 var _visites := 0 ## lieux déjà vus dans la salle paisible en cours
 var _choix: Array[String] = []
+var _au_village := false
 var _pos := Vector2.ZERO
 
 
@@ -75,7 +76,9 @@ func _process(dt: float) -> void:
 			_note()
 		_s = s
 		_salle = Jeu.salle
-		_visites = 0
+		if Jeu.genre != "village" or not _au_village: # changer de classe ou bâtir reconstruit le village
+			_visites = 0
+		_au_village = Jeu.genre == "village"
 		_depense()
 	if s.fige:
 		Entrees.robot_dir = Vector2.ZERO

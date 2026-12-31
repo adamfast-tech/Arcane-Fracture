@@ -1,6 +1,7 @@
 extends Node
 ## Photos de l'écran à des instants donnés, dans n'importe quel état du jeu :
 ## godot --path . -- --capture=/dossier/nom --a=2,5 --village=1 --fils=krag_vu,eclat_hier --batit=forge:3,serre:1 --eclats=500
+## --ouvre=2:fin_aube montre une fin, 2:mort l'écran de mort, 2:echo le choix d'un Écho.
 ## --touches=3:C,4:Escape appuie sur des touches ; --clics=2:Jouer appuie sur un bouton par son nom.
 
 var jeu: Node
@@ -64,6 +65,24 @@ func _process(dt: float) -> void:
 			print("PAS DE BOUTON ", n)
 		else:
 			(l[0] as Button).pressed.emit()
+	if jeu._args.has("ouvre") and _t >= float(str(jeu._args["ouvre"]).get_slice(":", 0)):
+		var q := str(jeu._args["ouvre"]).get_slice(":", 1)
+		jeu._args.erase("ouvre")
+		Jeu.tues = 187
+		Jeu.temps = 1104.0
+		match q:
+			"echo":
+				Jeu.relances = 1
+				jeu._cristal(0, 4)
+			"depart":
+				jeu._depart()
+			"mort":
+				Jeu.fin(false)
+				jeu._fin(false)
+			_:
+				Destin.compte_unique("fins", q)
+				Jeu.fin(true)
+				jeu._fin(true, q)
 	if _i < _a.size() and _t >= _a[_i]:
 		_i += 1
 		var n := _i

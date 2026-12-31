@@ -499,6 +499,15 @@ func _defi() -> void:
 ## La Fracture du village : par quelle région commencer ?
 func _depart() -> void:
 	var z := 1
+	var b := int(Jeu.profil.get("boucle", 0))
+	if b > 0 and not _args.has("robot"):
+		var tours: Array = range(b, maxi(-1, b - 3), -1)
+		if 0 not in tours:
+			tours.append(0)
+		var ot: Array = tours.map(func(n: int) -> Dictionary: return {"t": "Boucle %d" % n if n > 0 else "En surface", "n": "Ennemis +%d %%, XP et éclats +%d %%" % [30 * n, 25 * n] if n > 0 else "La seconde telle que tu l'as trouvée"})
+		await _dialogue(func() -> void:
+			Jeu.profil["tour"] = tours[await dialogue.demande(ot)]
+			dialogue.ferme())
 	var max_z := clampi(int(Jeu.profil.get("avancee", 0)) / (Jeu.SALLES + 1) + 1, 1, 3)
 	if max_z > 1 and not _args.has("robot"):
 		var o: Array = []
@@ -570,7 +579,7 @@ func _entre_salle() -> void:
 			await _attend(0.7)
 			Destin.noue("arrivee")
 			await _dialogue(func() -> void: await recit.joue("prologue"))
-		ath.lieu(str(Jeu.region()["nom"]), str(Jeu.region()["sous"]))
+		ath.lieu(str(Jeu.region()["nom"]), str(Jeu.region()["sous"]) + ("  (boucle %d)" % Jeu.tour() if Jeu.tour() > 0 else ""))
 	elif Jeu.genre == "halte":
 		ath.lieu(str(Jeu.region()["nom"]), "Une halte")
 	elif Jeu.genre == "rencontre":
@@ -796,7 +805,9 @@ func _epilogue() -> void:
 			f = x
 	Destin.noue("finie")
 	Destin.compte_unique("fins", f)
-	Jeu.profil["boucle"] = int(Jeu.profil.get("boucle", 0)) + 1
+	if Jeu.tour() == int(Jeu.profil.get("boucle", 0)):
+		Jeu.profil["boucle"] = mini(9, Jeu.tour() + 1)
+	Jeu.profil["tour"] = Jeu.tour() + 1
 	Jeu.fin(true)
 	salle.fxl.halo(Salle.CENTRE, 400, {"fin_aube": Color(1.0, 0.8, 0.45), "fin_couronne": Color(0.6, 0.1, 0.8), "fin_rester": Color(0.4, 0.6, 1.0)}.get(f, Color(0.9, 0.9, 1.0)), 3.0)
 	Son.joue("victory", -3.0)
@@ -823,11 +834,11 @@ func _fin(gagne: bool, laquelle: String = "") -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	c.add_child(v)
-	var ou := "%s, %s" % [Jeu.region()["nom"], "face à " + str(Jeu.region()["boss_nom"]) if Jeu.genre == "boss" else "salle %d" % Jeu.salle]
+	var ou := "%s, %s" % [Jeu.region()["nom"], "face à " + str(Jeu.region()["boss_nom"]).replace("L'", "l'") if Jeu.genre == "boss" else "salle %d" % Jeu.salle]
 	var t: Array = FINS[laquelle] if gagne else ["Le temps se referme", Color("ff7a8a")]
 	var l: Array = [[t[0], 64, t[1], true], ["%s     %s     %d ennemis vaincus" % [ou, Jeu.chrono(Jeu.temps), Jeu.tues], 23, Style.TEXTE, false]]
 	if gagne:
-		l.append(["Fins vues : %d sur 4. La boucle recommence, plus dure et plus généreuse." % int(Destin.valeur("fins")), 21, Style.DOUX, false])
+		l.append(["Fins vues : %d sur 4. La boucle %d s'ouvre : plus dure, plus généreuse." % [int(Destin.valeur("fins")), Jeu.tour()], 21, Style.DOUX, false])
 	else:
 		var r: Array = Jeu.textes["retours"]
 		l.append(["« %s »" % r[int(Jeu.profil["parties"]) % r.size()][0], 21, Color("c79aff"), false])
