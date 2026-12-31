@@ -232,6 +232,10 @@ func _draw() -> void:
 		_txt(q2, str(salle.region["elite_nom"]) if str(p2["genre"]) == "elite" else (str(salle.region["boss_nom"]) if str(p2["genre"]) == "boss" else str(inf[0])), 24, Color((inf[1] as Color).lightened(0.4), a), HORIZONTAL_ALIGNMENT_CENTER, true)
 		if salle.heros.position.distance_to(p2["p"]) < 90.0:
 			_txt(q2 + Vector2(0, 17), str(inf[2]), 16, Color(Style.TEXTE, a), HORIZONTAL_ALIGNMENT_CENTER)
+	if not salle.fige:
+		for g in salle.gens: # « ! » du neuf, « ? » une quête à rendre
+			if g.signe != "" and (salle.proche.is_empty() or salle.proche["o"] != g):
+				_txt(vers_ecran.call(g.position - Vector2(0, 46)) + Vector2(0, roundf(sin(_t * 3.0 + g.position.x) * 4.0)), g.signe, 44, Color("ffd23a") if g.signe == "!" else Color("7df58a"), HORIZONTAL_ALIGNMENT_CENTER, true)
 	_lieu_proche()
 	_papiers()
 	_grands_mots(cx)

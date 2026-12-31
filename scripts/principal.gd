@@ -17,6 +17,7 @@ var voile: ShaderMaterial
 var titre: Titre
 var pause: Control
 var b_pause: Button
+var b_livre: Button
 var fin_ecran: Control
 var parametres: Parametres
 var recit: Recit
@@ -93,6 +94,20 @@ func _ready() -> void:
 	b_pause.offset_bottom = 62
 	b_pause.pressed.connect(_pause.bind(true))
 	add_child(b_pause)
+	b_livre = Button.new()
+	b_livre.name = "Livre"
+	b_livre.focus_mode = FOCUS_NONE
+	b_livre.icon = Icones.tex("grimoire", 48)
+	b_livre.expand_icon = true
+	b_livre.flat = true
+	b_livre.anchor_left = 1.0
+	b_livre.anchor_right = 1.0
+	b_livre.offset_left = -130
+	b_livre.offset_right = -80
+	b_livre.offset_top = 12
+	b_livre.offset_bottom = 62
+	b_livre.pressed.connect(_grimoire)
+	add_child(b_livre)
 	choix = ChoixEcho.new()
 	choix.choisi.connect(_echo_choisi)
 	add_child(choix)
@@ -114,6 +129,9 @@ func _ready() -> void:
 	add_child(voies)
 	carnet = Carnet.new()
 	add_child(carnet)
+	carnet.referme.connect(func() -> void:
+		if en_pause and not pause.visible:
+			_pause(false))
 	parametres = Parametres.new()
 	add_child(parametres)
 	var vo := ColorRect.new()
@@ -141,6 +159,11 @@ func _ready() -> void:
 		var v: Node = load("res://tools/vitrine.gd").new()
 		v.jeu = self
 		add_child(v)
+	if _args.has("capture") and ResourceLoader.exists("res://tools/capture.gd"):
+		var ca: Node = load("res://tools/capture.gd").new()
+		ca.jeu = self
+		ca.prepare()
+		add_child(ca)
 	if _args.has("robot") and ResourceLoader.exists("res://tools/robot.gd"):
 		var r: Node = load("res://tools/robot.gd").new()
 		r.jeu = self
@@ -261,6 +284,15 @@ func _remplit_pause() -> void:
 			li.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			li.custom_minimum_size.x = 420
 			d.add_child(li)
+
+
+## Le grimoire en pleine partie : le temps s'arrête le temps de lire.
+func _grimoire() -> void:
+	if _occupe or not en_jeu or choix.visible or dialogue.visible or voies.visible or en_pause:
+		return
+	en_pause = true
+	commandes.lache()
+	carnet.ouvre()
 
 
 func _pause(on: bool) -> void:
@@ -876,6 +908,10 @@ func _process(dt: float) -> void:
 	filtre.set_shader_parameter("douleur", _douleur)
 	filtre.set_shader_parameter("retour", _retour)
 	filtre.set_shader_parameter("temps", _t)
+	b_livre.visible = b_pause.visible
+	ath.modulate.a = 0.0 if en_pause else 1.0
+	commandes.modulate.a = ath.modulate.a
+	b_livre.modulate = Color.WHITE.lerp(Color(1.0, 0.8, 0.3), 0.5 + 0.5 * sin(_t * 4.0)) if Jeu.points_comp() + Jeu.points_attr() > 0 else Color(1, 1, 1, 0.75)
 	_eclair = maxf(0.0, _eclair - dt * 3.6)
 	filtre.set_shader_parameter("eclair", _eclair)
 	filtre.set_shader_parameter("ratio", size.x / maxf(1.0, size.y))
@@ -897,6 +933,8 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		if parametres.visible:
 			if ev.physical_keycode == KEY_ESCAPE:
 				parametres.retour()
+		elif ev.physical_keycode == KEY_C and en_jeu:
+			_grimoire()
 		elif ev.physical_keycode in [KEY_ESCAPE, KEY_P]:
 			_pause(not en_pause)
 		elif titre.visible and not dialogue.visible and not carnet.visible and not voies.visible and ev.physical_keycode in [KEY_ENTER, KEY_SPACE]:

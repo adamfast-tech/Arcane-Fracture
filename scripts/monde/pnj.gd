@@ -43,14 +43,3 @@ func tick(dt: float) -> void:
 	sp.montre(a, int(_phase / (0.14 if a == "marche" else 0.28)) % maxi(1, sp.nb(a)), Planche.dir_de(_sens))
 	if erre <= 0.0 and a == "repos":
 		sp.scale.y = 0.5 * (1.0 + 0.012 * sin(_phase * 2.4))
-	z_index = 0
-	queue_redraw()
-
-
-func _draw() -> void:
-	if signe == "":
-		return
-	var f := Style.police(true)
-	var q := Vector2(-3 if signe != "…" else -5, -46 + roundf(sin(_phase * 3.0) * 2.0))
-	draw_string_outline(f, q, signe, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 5, Style.ENCRE)
-	draw_string(f, q, signe, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Style.OR if signe != "?" else Color("8ff0a0"))

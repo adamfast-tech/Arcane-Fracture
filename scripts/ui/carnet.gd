@@ -2,6 +2,7 @@ class_name Carnet
 extends Control
 ## Le grimoire du héros : compétences, attributs, runes, fusions, quêtes, fils du temps, chroniques.
 
+signal referme
 const ONGLETS := ["Compétences", "Attributs", "Runes", "Fusions", "Quêtes", "Fils du temps", "Chroniques"]
 var _i := 0
 var _tetes: Array[Button] = []
@@ -18,7 +19,7 @@ func _ready() -> void:
 	_fils = Jeu._json("res://data/fils.json")
 	var f := ColorRect.new()
 	f.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	f.color = Color(0.035, 0.03, 0.09, 0.97)
+	f.color = Color(0.035, 0.03, 0.09, 1.0)
 	f.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(f)
 	var h := HBoxContainer.new()
@@ -68,6 +69,7 @@ func ferme() -> void:
 	if visible:
 		visible = false
 		Jeu.sauve()
+		referme.emit()
 
 
 func _montre() -> void:
@@ -95,6 +97,7 @@ func _montre() -> void:
 
 
 func _pose(c: Control, r: Rect2) -> Control:
+	c.custom_minimum_size = Vector2.ZERO
 	c.position = r.position
 	c.size = r.size
 	_corps.add_child(c)
@@ -133,10 +136,10 @@ func _ligne(nom: String, sous: String, droite: String, ic: String, c: Color, r: 
 		if str(q[0]) == "":
 			continue
 		var l := Style.label(str(q[0]), q[1], q[2])
-		l.position = Vector2(x, q[3])
-		l.size = Vector2(r.size.x - x - (46.0 if droite != "" and float(q[3]) < 5.0 else 4.0), 22)
 		l.clip_text = true
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.position = Vector2(x, q[3])
+		l.size = Vector2(r.size.x - x - (56.0 if droite != "" and float(q[3]) < 5.0 else 4.0), 22)
 		b.add_child(l)
 	if droite != "":
 		var d := Style.label(droite, 19, Style.OR if vif else Style.DOUX)
@@ -152,14 +155,16 @@ func _ligne(nom: String, sous: String, droite: String, ic: String, c: Color, r: 
 
 func _competences() -> void:
 	var c0 := Color(str(Jeu.cl["c"]))
-	_mot("%s, niveau %d     Points : %d" % [Jeu.cl["nom"], int(Jeu.prog()["niv"]), Jeu.points_comp()], 22, Style.OR if Jeu.points_comp() > 0 else Style.DOUX, Rect2(0, 0, 600, 26))
+	_mot("%s, niveau %d     Points : %d     Deux clés de voûte au plus" % [Jeu.cl["nom"], int(Jeu.prog()["niv"]), Jeu.points_comp()], 22, Style.OR if Jeu.points_comp() > 0 else Style.DOUX, Rect2(0, 0, 600, 26))
 	var o := Style.bouton("Tout oublier", 18, Color("d8506a"))
 	o.name = "Oublier"
 	o.pressed.connect(func() -> void:
 		Jeu.oublie()
 		_montre())
 	o.disabled = Jeu.genre != "village" and get_parent().en_jeu
-	_pose(o, Rect2(774, -2, 150, 32))
+	for k: String in ["normal", "hover", "pressed", "disabled"]:
+		o.add_theme_stylebox_override(k, Style.fond(Color("3a1420"), Color("d8506a") if k != "disabled" else Color("5a3040"), 2, 3))
+	_pose(o, Rect2(774, -4, 150, 30))
 	for b in 3:
 		var br: Dictionary = Jeu.comp_db[Jeu.classe][b]
 		var x := b * 310.0
@@ -171,10 +176,8 @@ func _competences() -> void:
 			var rg := Jeu.rang_comp(id)
 			var refus := Jeu.refus_comp(id)
 			var vif := rg > 0 or refus == ""
-			var sous := Jeu.phrase(nd[2])
-			if refus != "" and rg == 0:
-				sous = "%s. %s" % [refus, sous] if n < Jeu.SEUILS[k] else sous
-			var lg := _ligne(str(nd[0]), sous, "%d/%d" % [rg, int(nd[1])], "", c0 if rg == 0 else c0.lightened(0.25), Rect2(x, 64 + k * 45.5, 304, 42), vif, func() -> void:
+			var ferme_ := n < int(Jeu.SEUILS[k]) # il faut assez de points dans la branche
+			var lg := _ligne(str(nd[0]), Jeu.phrase(nd[2]), "dès %d" % Jeu.SEUILS[k] if ferme_ and rg == 0 else "%d/%d" % [rg, int(nd[1])], "", c0 if rg == 0 else c0.lightened(0.25), Rect2(x, 64 + k * 45.5, 304, 42), vif, func() -> void:
 				if Jeu.prend_comp(id):
 					Son.joue("level_up", -8.0, 1.2)
 				else:
@@ -186,12 +189,12 @@ func _competences() -> void:
 		var idc := "%d_c" % b
 		var refc := Jeu.refus_comp(idc)
 		var ac := Jeu.rang_comp(idc) > 0
-		var bc := _ligne(("✦ " if false else "") + "Clé : " + str(br["cle"][0]), "", "", str(br["icone"]), Style.OR if ac or refc == "" else Color("7a7058"), Rect2(x, 64 + 7 * 45.5 + 2, 304, 34), ac or refc == "", func() -> void:
+		var bc := _ligne("Clé : " + str(br["cle"][0]), "", "", str(br["icone"]), Style.OR if ac or refc == "" else Color("7a7058"), Rect2(x, 64 + 7 * 45.5 + 2, 304, 34), ac or refc == "", func() -> void:
 			if Jeu.prend_comp(idc):
 				Son.joue("ultimate", -8.0, 1.2)
 			_montre())
 		bc.name = "comp_" + idc
-		_mot(str(br["cle"][1]) + ("" if ac or refc == "" else "  (%s)" % refc), 15, Style.OR if ac else Style.DOUX, Rect2(x + 2, 64 + 7 * 45.5 + 37, 300, 34))
+		_mot(str(br["cle"][1]) + ("" if ac or n >= Jeu.SEUIL_CLE else "  Dès %d points." % Jeu.SEUIL_CLE), 15, Style.OR if ac else Style.DOUX, Rect2(x + 2, 64 + 7 * 45.5 + 37, 300, 34))
 
 
 # ---------------------------------------------------------------- attributs

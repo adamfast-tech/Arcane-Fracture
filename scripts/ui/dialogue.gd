@@ -8,7 +8,7 @@ signal choisi(i: int)
 signal fini
 const NOMS := {"morvaen": ["Morvaen", Color("c79aff")], "sylvarche": ["La Sylvarche", Color("ff8af0")], "porteur": ["L'Autre Porteur", Color("8fc8ff")], "brann": ["Brann Forgecœur", Color("ffa860")],
 	"maelle": ["Maëlle", Color("ffe0a0"), "prevote"], "ancien": ["L'Ancien Tobin", Color("d8c8a0")], "enfant": ["Tobin", Color("ffd070"), "", "enfant"], "sylwen": ["Sylwen", Color("a0e880")],
-	"krag": ["Krag", Color("9ae06a")], "nyx": ["Nyx", Color("d0a0ff")], "ignara": ["Ignara", Color("ff8a5a")], "ssareth": ["Ssareth", Color("70e0c0")], "marchand": ["Marchand des Heures", Color("a0b8d8"), "corvin"],
+	"krag": ["Krag", Color("9ae06a")], "nyx": ["Nyx", Color("d0a0ff")], "ignara": ["Ignara", Color("ff8a5a")], "ssareth": ["Ssareth", Color("70e0c0")], "marchand": ["Marchand des Heures", Color("a0b8d8"), "", "morvaen_"],
 	"gharok": ["Gharok", Color("ff9a5a")], "hydre": ["Les trois sœurs", Color("60d8f0"), "leviathan"], "voix": ["La Voix", Color("e060ff")], "poule": ["Poule", Color("fff0d0"), "", "poule"], "lapin": ["Lapin", Color("c0d8ff"), "", "lapin_lumiere"]}
 var _n := 0.0
 var _boite: PanelContainer

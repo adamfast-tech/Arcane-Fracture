@@ -104,8 +104,8 @@ static func _village(s: Salle) -> void:
 	_lieu(s, "objet:o_panneau", "Lire", "Panneau", c + Vector2(-258, 80), 28.0)
 	s._prop("tuyau", c + Vector2(262, 62), 11.0)
 	_lieu(s, "objet:o_tuyau", "Écouter", "Tuyau vert", c + Vector2(258, 66), 28.0)
-	s._prop("stele", c + Vector2(122, 128), 8.0)
-	_lieu(s, "objet:o_arche", "Écouter", "Porte éteinte", c + Vector2(122, 132), 28.0)
+	s._prop("stele", c + Vector2(136, 136), 8.0)
+	_lieu(s, "objet:o_arche", "Écouter", "Porte éteinte", c + Vector2(136, 140), 28.0)
 	if present("krag"):
 		var m := Mannequin.new()
 		m.salle = s
@@ -116,7 +116,7 @@ static func _village(s: Salle) -> void:
 		s.ennemis.append(m)
 	if present("marchand"):
 		s._prop("etal_0", c + Vector2(108, -30), 16.0)
-	for q: Vector2 in [Vector2(-58, 60), Vector2(58, -58), Vector2(-58, -58), Vector2(20, 108)]:
+	for q: Vector2 in [Vector2(-58, 60), Vector2(58, -58), Vector2(-58, -58), Vector2(-26, 104)]:
 		s._prop("lampadaire", c + q, 4.0)
 	for q: Array in [["maison_0", Vector2(-196, 118)], ["maison_1", Vector2(214, 122)]]:
 		s._prop(str(q[0]), c + (q[1] as Vector2), 27.0)
@@ -124,10 +124,10 @@ static func _village(s: Salle) -> void:
 		s._prop("fleurs", c + Vector2.from_angle(i * 0.63 + 0.3) * Vector2(206, 118) * (0.8 + 0.2 * sin(i * 5.0)))
 	if Destin.a("graine_plantee"):
 		var t := mini(3, int(Destin.valeur("arbre_age")))
-		var a := s._prop(["buisson_0", "sapin_1", "arbre_0", "arbre_2"][t], c + Vector2(-8, 112), 6.0)
+		var a := s._prop(["buisson_0", "sapin_1", "arbre_0", "arbre_2"][t], c + Vector2(74, 104), 6.0)
 		a.modulate = Color(1.05, 0.95, 1.1)
-		s._halos.append({"p": c + Vector2(-8, 90), "r": 30.0 + 12.0 * t, "c": Color(0.5, 0.25, 0.5, 0.45)})
-		_lieu(s, "objet:o_arbre", "Toucher", "L'arbre de la Sylvarche", c + Vector2(-8, 116), 28.0)
+		s._halos.append({"p": c + Vector2(74, 74), "r": 26.0 + 7.0 * t, "c": Color(0.3, 0.14, 0.3, 0.35)})
+		_lieu(s, "objet:o_arbre", "Toucher", "L'arbre de la Sylvarche", c + Vector2(74, 108), 28.0)
 	# Les tombes : chacune raconte une de tes morts.
 	var morts: Array = Jeu.profil.get("morts", [])
 	for i in mini(5, morts.size()):
@@ -141,13 +141,13 @@ static func _village(s: Salle) -> void:
 	s.portails.append({"p": pf, "genre": "fracture", "t": 0.0})
 	for x: float in [-27.0, 27.0]:
 		s.obstacles.append({"p": pf + Vector2(x, -2), "r": 9.0})
-	s.heros.position = c + Vector2(0, 74)
+	s.heros.position = c + Vector2(4, 122)
 
 
 static func _habitant(s: Salle, qui: String, p: Vector2, erre: float = 0.0) -> void:
 	if not present(qui):
 		return
-	var g := pnj(s, qui, {"morvaen": "morvaen_"}.get(qui, qui), p, erre)
+	var g := pnj(s, qui, {"morvaen": "marchand", "marchand": "morvaen_"}.get(qui, qui), p, erre)
 	g.signe = Recit.signe(qui)
 	_lieu(s, "pnj:" + qui, "Parler", str(Dialogue.NOMS[qui][0]), p, 32.0, g)
 

@@ -93,6 +93,8 @@ func combat() -> void:
 ## Passe à un genre de musique : titre, combat, calme, boss, ou "" pour le silence.
 func musique(genre: String) -> void:
 	_genre = genre
+	if _morceau == 0:
+		_morceau = int(Jeu.profil["morceau"]) if int(Jeu.profil["morceau"]) > 0 else randi_range(1, 3)
 	if not _ecoute:
 		_passe("%s_%d" % [genre, _morceau] if genre in ["combat", "calme"] else genre)
 

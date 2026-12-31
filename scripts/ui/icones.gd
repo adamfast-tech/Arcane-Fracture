@@ -4,6 +4,7 @@ extends RefCounted
 
 const TETE := "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='#ffffff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'>"
 const FORMES := {
+	"grimoire": "<path d='M12 6C10 4 7 3.5 3 4v14c4-.5 7 0 9 2 2-2 5-2.5 9-2V4c-4-.5-7 0-9 2z'/><path d='M12 6v14'/><path d='M6 8.5c1.300 0 2.200.2 3 .6M6 12c1.300 0 2.200.2 3 .6'/><path d='M16.500 7.500l.8 1.700 1.700.8-1.700.8-.8 1.700-.8-1.700-1.700-.8 1.700-.8z'/>",
 	"taille_lune": "<path d='M4 18c6 0 12-5 15-13'/><path d='M7 21c6-1 10-5 13-10'/><g transform='translate(13 13) scale(.45)' stroke-width='3'><path d='M15 3a8 8 0 1 0 6 13A7 7 0 0 1 15 3z'/></g>",
 	"danse_lames": "<path d='M12 21c-5-3-7-8-5-13 2 1 4 3 5 5 1-2 3-4 5-5 2 5 0 10-5 13z'/><g transform='translate(13 13) scale(.45)' stroke-width='3'><path d='M4 4l12 12M20 4L8 16'/><path d='M14 18l4-4M10 18l-4-4M17 17l3 3M7 17l-3 3'/></g>",
 	"coup_droit": "<path d='M5 19L20 4'/><path d='M5 15a3 3 0 0 0 4 4'/><path d='M3 21l2-2'/><g transform='translate(13 13) scale(.45)' stroke-width='3'><circle cx='12' cy='12' r='8'/><circle cx='12' cy='12' r='3'/><path d='M12 1v5M12 18v5M1 12h5M18 12h5'/></g>",

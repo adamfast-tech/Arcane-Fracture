@@ -1,5 +1,5 @@
 """Compose et joue les musiques : trois combats (combat, electro, taiko), chacun avec sa version calme de même tempo pour
-enchaîner sans couture, boss, titre. Tout est original. Usage : python3 musique.py <dossier> [combat electro taiko boss titre]"""
+enchaîner sans couture, boss, titre, havre (le village), final (le Cœur de l'Écho). Tout est original. Usage : python3 musique.py <dossier> [combat electro taiko boss titre havre final]"""
 import subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -375,6 +375,79 @@ def titre(dst):
     finit([(salle(x[0], 3., .5), .6), (salle(x[1], 2.8, .5), .7), (salle(x[2], 3., .6), .65), (salle(x[3], 2.6, .45), .85), (salle(x[4], 3., .6), .35), (salle(x[5], 2., .3), .35), (d, .22), (salle(x[6], 2.8, .5), .45), (monte(bpm, tot, (32, 64), 4), .1)], bpm, tot, f'{dst}/titre.ogg', -17, 2)
 
 
+HAVRE_A = [(None, 1), (69, .5), (72, .5), (77, 1), (76, 2), (72, 1), (74, 1.5), (76, .5), (77, 1), (72, 3), (None, 1), (70, .5), (72, .5), (74, 1), (72, 2), (69, 1), (67, 1.5), (69, .5), (70, 1), (69, 3)]
+HAVRE_B = [(None, 1), (69, .5), (72, .5), (77, 1), (81, 2), (79, 1), (77, 1.5), (76, .5), (74, 1), (77, 3), (None, 1), (82, .5), (81, .5), (79, 1), (81, 1.5), (79, .5), (77, 1), (76, 1), (74, 1), (76, 1), (77, 3)]
+ACC_H = [(41, MAJ), (45, MIN), (46, MAJ), (41, MAJ), (43, MIN), (50, MIN), (48, MAJ), (41, MAJ)]
+ACC_H2 = [(41, MAJ), (50, MIN), (46, MAJ), (50, MIN), (43, MIN), (45, MIN), (48, MAJ), (41, MAJ)]
+
+
+def havre(dst):
+    """Le village : une valse à 5 h 59, guitare, flûte, boîte à musique, et l'horloge qui bat la mesure."""
+    bpm, mes = 108, 40; tot = mes * 3
+    gt, bo, flu, cla, cb, cor, tic, tam, har = (Piste() for _ in range(9))
+    pont = [(46, MAJ), (48, MAJ), (45, MIN), (50, MIN), (43, MIN), (48, MAJ), (41, MAJ), (48, MAJ)]
+    for m, (r, q) in enumerate(ACC_H + ACC_H + ACC_H2 + pont + ACC_H2):
+        t = 3 * m; a = accord(r, q, 57); plein = m >= 16 and not 24 <= m < 28
+        cb(t, 1.3, r, .8); cb(t + 2, .8, r + 7 if r < 46 else r - 5, .5)
+        for i, h in enumerate((a[0], a[1], a[2], a[1], a[2] + (12 if m % 2 else 0), a[1])): gt(t + i / 2, 1.4, h, .62 if i in (0, 2, 4) else .42, .012)
+        if m >= 4: tic(t, .1, 76, .5); tic(t + 1, .1, 77, .34); tic(t + 2, .1, 77, .34)
+        if m >= 8: tam(t, .4, 41, .55); tam(t + 1.5, .2, 45, .3); tam(t + 2, .2, 45, .42)
+        if m >= 8: cor(t, 3, a, .42 if not plein else .6)
+        if m < 8 or 24 <= m < 32:
+            for i, h in enumerate((a[0] + 24, a[2] + 12, a[1] + 24)): bo(t + i, 1.6, h, .5 if i else .62, .01)
+        if m % 8 == 7: har(t + 1, 2, a[0] + 12, .45); har(t + 1.33, 2, a[1] + 12, .45); har(t + 1.66, 2, a[2] + 12, .5); har(t + 2, 2, a[0] + 24, .55)
+    flu.suite(24, HAVRE_A, .78, 0, 1.0); flu.suite(48, HAVRE_B, .85, 0, 1.0); flu.suite(96, HAVRE_B, .85, 0, 1.0)
+    cla.suite(48, HAVRE_B, .55, -12, 1.0); cla.suite(96, HAVRE_A[:-1] + [(65, 3)], .55, -12, 1.0); bo.suite(96, HAVRE_B, .5, 12, 1.4)
+    cla.suite(72, [(74, 2), (77, 1), (76, 2), (79, 1), (76, 1.5), (74, .5), (72, 1), (74, 3), (70, 2), (74, 1), (72, 2), (76, 1), (77, 1.5), (76, .5), (74, 1), (72, 3)], .7, 0, 1.0)
+    x = tout([(gt, 24, 0, 48), (bo, 10, 0, 84), (flu, 73, 0, 64), (cla, 71, 0, 56), (cb, 32, 0, 64), (cor, 48, 0, 64), (tic, 0, 1, 78), (tam, 0, 1, 50), (har, 46, 0, 76)], bpm, tot)
+    finit([(salle(x[0], 1.6, .28), .85), (salle(x[1], 2.6, .5), .4), (salle(x[2], 2.4, .42), .9), (salle(x[3], 2.2, .4), .5), (salle(x[4], 1.2, .15), .6), (salle(x[5], 2.6, .5), .42), (salle(x[6], 1.4, .3), .12), (salle(filtre(x[7], None, 2500), 1.4, .3), .22), (salle(x[8], 2.6, .5), .22)], bpm, tot, f'{dst}/havre.ogg', -18, 2)
+
+
+def final(dst):
+    """Cœur de l'Écho : l'horloge seule, puis ton propre thème retourné contre toi."""
+    bpm, mes = 172, 44; tot = mes * 4
+    gui, bas, ost, lead, cho, cui, k, c, ch, cr, tai, org, pia, tic = (Piste() for _ in range(14))
+    grave = lambda r: r - 12 if r > 46 else r
+    miroir = [(148 - h if h else None, d) for h, d in THEME[:15]]  # le même air, à l'envers : l'autre toi
+    def fond(t0, prog, genre, plein):
+        for m, (r, q) in enumerate(prog):
+            t = t0 + 4 * m; a = accord(r, q, 57); g = grave(r)
+            for i in range(16):
+                acc = i in (0, 3, 6, 9, 12, 14)
+                if plein or acc: gui(t + i / 4, .34 if acc else .2, [g, g + 7] if acc else g, .95 if acc else .66, .002)
+                bas(t + i / 4, .22, g - 12, .88 if acc else .62, .002)
+                ost(t + i / 4, .2, (a + [a[0] + 12, a[1] + 12])[(4, 3, 2, 1, 3, 2, 1, 0)[i % 8]] + 12, .82 if acc else .46)
+            batterie(k, c, ch, cr, t, genre); cho(t, 3.9, a + [a[0] + 12], .85 if plein else .55); org(t, 3.9, [g - 12, g] + a, .62)
+            for x in (0, 1.5, 2.5): tai(t + x, .5, 36 if x == 0 else 41, .85)
+            for x in range(4): tic(t + x, .1, 76 if x % 2 == 0 else 77, .8)
+            if m % 4 == 0: cr(t, 2, 49, .85)
+            if m % 4 == 3: roulement(c, ch, t + 2.5, 1)
+    for m, (r, q) in enumerate([(50, MIN), (46, MAJ), (43, MIN), (45, MAJ)]):  # l'horloge et un piano
+        t = 4 * m; a = accord(r, q, 57)
+        for x in range(8): tic(t + x / 2, .1, 76 if x % 2 == 0 else 77, .95 if x % 4 == 0 else .6)
+        for i in range(8): pia(t + i / 2, 1.2, (a + [a[0] + 12])[(0, 2, 3, 2, 1, 2, 3, 2)[i]] + 12, .6)
+        org(t, 3.95, [grave(r) - 12, grave(r)] + a, .6); bas(t, 3.9, grave(r) - 12, .8); tai(t, 1, 36, .9)
+        if m == 3:
+            for i in range(16): c(t + i / 4, .1, 38, .25 + .045 * i)
+    A = [(50, MIN), (50, MIN), (46, MAJ), (45, MAJ), (43, MIN), (50, MIN), (51, MAJ), (45, MAJ)]
+    fond(16, A, 'riff', True); fond(48, ACC_THEME, 'double', True); lead.suite(48, THEME, .95); cui.suite(48, THEME, .85, -12)
+    for m, (r, q) in enumerate(ACC_THEME):  # l'air à l'envers, presque nu
+        t = 80 + 4 * m; a = accord(r, q, 57); g = grave(r); org(t, 3.95, [g - 12, g] + a, .7); cho(t, 3.95, a, .7); bas(t, 3.9, g - 12, .85); gui(t, 3.8, [g, g + 7], .8, .002)
+        for i in range(8): pia(t + i / 2, 1.2, (a + [a[0] + 12])[(3, 2, 1, 0, 1, 2, 3, 2)[i]] + 12, .55); tic(t + i / 2, .1, 76 if i % 2 == 0 else 77, .8 if i % 2 == 0 else .5)
+        k(t, .2, 36, .95); c(t + 2, .2, 38, .9)
+        for x in (0, .75, 1.5, 2.5): tai(t + x, .5, 36 if x in (0, 1.5) else 41, .8)
+        if m == 7:
+            for i in range(16): c(t + i / 4, .1, 38, .25 + .045 * i)
+    lead.suite(80, miroir, .85)
+    fond(112, ACC_THEME, 'double', True); lead.suite(112, THEME[:-3] + [(85, 2), (88, 2)], .95); lead.suite(112, THEME[:-3] + [(85, 2), (88, 2)], .8, 12); cui.suite(112, miroir, .7, -12)
+    fond(144, A, 'riff', True)
+    x = tout([(gui, 30, 0, 14), (gui, 29, 0, 114), (bas, 34, 0, 64), (ost, 45, 0, 40), (ost, 48, 0, 88), (lead, 48, 0, 64), (lead, 61, 0, 74), (cho, 52, 0, 64), (cui, 57, 0, 50), (ch, 16, 1, 64), (cr, 16, 1, 64), (tai, 116, 0, 64), (org, 19, 0, 64), (c, 16, 1, 64), (pia, 0, 0, 58), (tic, 0, 1, 64)], bpm, tot)
+    gu = sature(filtre(x[0] / np.abs(x[0]).max() + .8 * x[1] / np.abs(x[1]).max(), 90, 5000), 2.7)
+    sb = sature(scie(boucle(bas, tot), bpm, tot, (240, 1400), .3, .004, .5), 2); so = scie(boucle(ost, tot), bpm, tot, (700, 5200), .09, .007); sl = scie(boucle(lead, tot), bpm, tot, (1500, 4000), 1.2, .008, tenu=True)
+    tam = ecrase(frappes(boucle(k, tot), bpm, tot, grosse_caisse()) * .75 + frappes(boucle(c, tot), bpm, tot, caisse_claire()) * .6 + salle(x[13] * 1.4 + x[9] * 1.3, .5, .2, 8000), .25, 4)
+    finit([(gu, .7), (x[2], .35), (sb, .5), (salle(x[3] * 1.2 + x[4], 1.3, .3), .48), (salle(filtre(so, 300), 1., .2), .32), (salle(x[5] + x[6] * .9, 1.8, .35), .85), (salle(filtre(sl, 350), 1.6, .3), .38), (salle(x[7], 2.4, .5), .72), (salle(x[8], 1.8, .35), .45), (tam, 1.05), (salle(x[10], 1.5, .2, 12000), .22), (salle(x[11], 1.6, .35), .5), (salle(x[12], 2.6, .5), .4), (salle(x[14], 2., .4), .5), (salle(x[15], 1.6, .4), .2), (monte(bpm, tot, (16, 48, 112, 144), 6), .16)], bpm, tot, f'{dst}/final.ogg', -13.5)
+
+
 if __name__ == '__main__':
-    for n in sys.argv[2:] or ('combat', 'electro', 'taiko', 'boss', 'titre'):
+    for n in sys.argv[2:] or ('combat', 'electro', 'taiko', 'boss', 'titre', 'havre', 'final'):
         globals()[n](sys.argv[1])

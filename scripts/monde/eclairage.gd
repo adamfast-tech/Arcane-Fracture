@@ -111,7 +111,7 @@ func tick() -> void:
 	var t := salle.temps
 	for h in salle._halos:
 		var c: Color = h["c"]
-		_lampe(l, (h["p"] as Vector2) + Vector2(0, 16), 20.0, float(h["r"]) * 1.9, Color(c.r, c.g, c.b).lightened(0.12), 1.7 + 0.2 * sin(t * 2.0 + (h["p"] as Vector2).x))
+		_lampe(l, (h["p"] as Vector2) + Vector2(0, 16), 20.0, float(h["r"]) * 1.9, Color(c.r, c.g, c.b).lightened(0.12), (1.05 if Jeu.genre == "village" else 1.7) + 0.2 * sin(t * 2.0 + (h["p"] as Vector2).x))
 	for d in salle.fxl._p:
 		if str(d["k"]) == "halo":
 			var c: Color = d["c"]

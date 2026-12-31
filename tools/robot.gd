@@ -71,7 +71,7 @@ func _process(dt: float) -> void:
 		return
 	var s: Salle = jeu.salle
 	if s != _s:
-		if _s != null:
+		if _salle > 0:
 			_note()
 		_s = s
 		_salle = Jeu.salle
