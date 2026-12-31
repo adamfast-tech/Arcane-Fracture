@@ -120,14 +120,14 @@ class Sculpt(vox.Modele):
 decor.Modele = Sculpt; creatures.Modele = Sculpt
 
 
-def rend(n):
+def rend(n, dst=None):
     m, w, h = decor.DECOR[n]()
     w, h = int(w * E) + 40, int(h * E) + 40
     s = m.scene()
     if n.startswith('lumignon'):  # chapeaux : le dessous s'ouvre
         s.p = [(q[0], q[1] + (0, q[3][1] * .25, 0), q[2], q[3] * (1, .74, 1), q[4], q[5]) if q[0] == 'e' and q[3][0] > 9 else q for q in s.p]
     im = s.rendu(w, h, 0, sol=16); b = im.getbbox()
-    r = im.info['relief'].crop(b); im = im.crop(b); im.info['relief'] = r; range_image(im, f'{sys.argv[1]}/decor_{n}_hd.png')
+    r = im.info['relief'].crop(b); im = im.crop(b); im.info['relief'] = r; range_image(im, f'{dst or sys.argv[1]}/decor_{n}_hd.png')
     return n, [b[2] - b[0], b[3] - b[1], w // 2 - b[0], h - 16 - b[1]]
 
 
@@ -142,9 +142,9 @@ def sylv(arg):
     return (an, i, 0), m.scene(A[an][i]).rendu(int(w * E) + 20, int(h * E) + 20, 0, sol=int(16 * E) + 6)
 
 
-def sol_hd(i):
+def sol_hd(i, T=None, dst=None):
     """Même tracé que le sol actuel, redessiné deux fois plus fin : contours lissés, brins d'herbe, pierres ombrées."""
-    im = decor.nu(i).astype(float)
+    im, mt = decor.nu(i, T, True); im = im.astype(float); dst = dst or sys.argv[1]
     def double(a):  # Scale2x : double la taille en gardant des bords nets
         p = np.pad(a, ((1, 1), (1, 1), (0, 0)), 'edge'); c = p[1:-1, 1:-1]; n, s_, o, e = p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]
         eq = lambda u, v: (u == v).all(-1, keepdims=True); out = np.repeat(np.repeat(a, 2, 0), 2, 1)
@@ -154,18 +154,20 @@ def sol_hd(i):
         return out
     a = double(im); H, W = a.shape[:2]; rg = np.random.default_rng(300 + i)
     vert = (a[..., 1] > a[..., 0] * 1.12) & (a[..., 1] > 62); terre = (a[..., 0] >= a[..., 1]) & (a[..., 0] > 52) & (a[..., 0] < 130)
+    if T:  # autres régions : l'herbe et la terre viennent du tracé, pas des couleurs
+        terre = np.repeat(np.repeat(mt, 2, 0), 2, 1) & (a.sum(-1) > 70); vert = ~terre & (a.sum(-1) > 70) if not T.get('dalles') else terre & False
     b = a.copy()
     def coul(y, x, k, t):
         b[y, x] = np.clip(a[y, x] * k + t, 0, 255)
     ys, xs = np.nonzero(vert)
-    for j in rg.choice(len(ys), 15000, replace=False):  # brins : pied sombre, pointe claire, courbés
+    for j in (rg.choice(len(ys), T.get('brins', 15000) if T else 15000, replace=False) if len(ys) > 15000 else ()):  # brins : pied sombre, pointe claire, courbés
         y, x = ys[j], xs[j]; n = int(rg.integers(3, 7)); c = int(rg.integers(-1, 2)); k = rg.uniform(.9, 1.25)
         for q in range(n):
             yy, xx = y - q, x + (c if q > n // 2 else 0)
             if 0 <= yy < H and 0 <= xx < W:
                 coul(yy, xx, (.62 if q == 0 else .86 + .34 * q / n) * k, np.array([4, 8, 0]) * (q / n))
     ys, xs = np.nonzero(terre)
-    for j in rg.choice(len(ys), 5200, replace=False):  # grains et craquelures de la terre
+    for j in (rg.choice(len(ys), 5200, replace=False) if len(ys) > 5200 else ()):  # grains et craquelures de la terre
         y, x = ys[j], xs[j]
         if rg.random() < .3 and 2 < y < H - 4 and 2 < x < W - 6:
             r = int(rg.integers(2, 5)); t = rg.uniform(.9, 1.15)
@@ -186,9 +188,17 @@ def sol_hd(i):
         for q in range(int(rg.integers(1, 5))):
             if yb[j] + q < H:
                 b[yb[j] + q, xb[j]] = a[max(0, yb[j] - 2), xb[j]] * (1.12 - .1 * q)
-    b, l, _, _ = fractures.creuse(b, i, i == 3)
-    Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).quantize(256, dither=0).save(f'{sys.argv[1]}/sol_{i}_hd.png', optimize=True)
-    Image.fromarray(l.astype(np.uint8)).quantize(256).save(f'{sys.argv[1]}/sol_{i}_lueur_hd.png', optimize=True)
+    if T and T.get('entier'):
+        l = np.zeros((H, W, 4))
+    else:
+        b, l, _, _ = fractures.creuse(b, i, i == 3 or bool(T and T.get('boss')))
+    if T and 'lueur' in T:
+        l = T['lueur'](l)
+    Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).quantize(256, dither=0).save(f'{dst}/sol_{i}_hd.png', optimize=True)
+    Image.fromarray(l.astype(np.uint8)).quantize(256).save(f'{dst}/sol_{i}_lueur_hd.png', optimize=True)
+    if T:  # petite version de la lueur : sert à savoir où sont les Fractures
+        Image.fromarray(l[::2, ::2].astype(np.uint8)).save(f'{dst}/sol_{i}_lueur.png', optimize=True)
+        Image.fromarray(np.uint8(np.repeat((mt * 255)[..., None], 3, 2))).save(f'{dst}/sol_{i}_masque.png')
     return i
 
 

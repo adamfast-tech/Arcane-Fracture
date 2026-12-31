@@ -188,10 +188,13 @@ W, H = 880, 600
 RX, RY = 292, 178  # demi-axes du terrain praticable
 
 
-def nu(i):
-    """Le sol sans ses Fractures (fractures.py les creuse ensuite)."""
+def nu(i, T=None, masque=False):
+    """Le sol sans ses Fractures (fractures.py les creuse ensuite). T : thème d'une autre région (voir hd_zones.py)."""
     rg = np.random.default_rng(100 + i)
-    boss = i == 3
+    T = T or {}
+    HERBE = [hexa(c) for c in T['herbe']] if 'herbe' in T else globals()['HERBE']
+    TERRE = [hexa(c) for c in T['terre']] if 'terre' in T else globals()['TERRE']
+    boss = i == 3 or T.get('boss', False)
     yy, xx = np.mgrid[0:H, 0:W]
     dx, dy = (xx - W / 2) / RX, (yy - H / 2) / RY
     d = (np.abs(dx) ** 3.4 + np.abs(dy) ** 3.4) ** (1 / 3.4)  # 1 au bord du terrain
@@ -208,6 +211,8 @@ def nu(i):
     else:
         c = (ch - .5) * 1.1
         t = np.maximum(.30 - np.abs(dy + c + .1 * np.sin(xx / 60 + i)), .22 - np.abs(dx * 1.4 + c * 1.3 - .3 + .4 * i % .7))
+    if 'trace' in T:
+        t = T['trace'](xx, yy, dx, dy, ch)
     t = t + (fin - .5) * .34
     te = np.clip(np.round((fbm(W, H, 40, rg) - .5) * 4 + (fbm(W, H, 5, rg, 2) - .5) * 3 + 2.3 + trame * .5 - np.clip(d - .95, 0, 1) * 6), 0, 4).astype(int)
     m = t > .06
@@ -225,20 +230,23 @@ def nu(i):
         x, y = rg.integers(0, W - 6), rg.integers(0, H - 6)
         if m[y, x] and rg.random() < .8:
             if rg.random() < .35:
-                pose([['.11.', '1221', '0110'], ['12', '01']][rg.integers(0, 2)], x, y, ['2c2838', '6a6a7a', '8a8c9c'])
+                pose([['.11.', '1221', '0110'], ['12', '01']][rg.integers(0, 2)], x, y, T.get('cailloux', ['2c2838', '6a6a7a', '8a8c9c']))
             continue
         k = 1 if d[y, x] < .95 else 0
-        pose(touffes[rg.integers(0, 3)], x, y, [['17303a', '234a42', '2c5a46'], ['1c3c3e', '4a8050', '68a05a']][k])
+        pose(touffes[rg.integers(0, 3)], x, y, T.get('touffes', [['17303a', '234a42', '2c5a46'], ['1c3c3e', '4a8050', '68a05a']])[k])
     for _ in range(150):
         x, y = rg.integers(20, W - 20), rg.integers(20, H - 20)
         if d[y, x] < .97 and not m[y, x]:
-            c = [['c8fff8', '46c8d8'], ['ffd0f8', 'c85ce0'], ['fff0b0', 'e0a840']][rg.integers(0, 3)]
+            c = T.get('fleurs', [['c8fff8', '46c8d8'], ['ffd0f8', 'c85ce0'], ['fff0b0', 'e0a840']])[rg.integers(0, 3)]
             pose(['.0.', '010', '.0.'] if rg.random() < .5 else ['0.', '10'], x, y, [c[0], c[1]])
+    if 'dessin' in T:
+        img = T['dessin'](img, m, xx, yy, d, rg)
     # Lisière : la forêt s'enfonce dans le noir.
     k = np.clip((d - 1.02) / .42, 0, 1)
     k = np.round((k + trame * .12) * 7) / 7
-    img = img * (1 - k[..., None] * .86) + hexa('0c1420') * (k[..., None] * .86)
-    return np.array(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).quantize(96, dither=0).convert('RGB'))
+    img = img * (1 - k[..., None] * .86) + hexa(T.get('nuit', '0c1420')) * (k[..., None] * .86)
+    r = np.array(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).quantize(96, dither=0).convert('RGB'))
+    return (r, m) if masque else r
 
 
 def sol(i):

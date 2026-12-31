@@ -78,6 +78,20 @@ class Scene:
         self.tampons.append((np.array(p, float), np.array(n, float), motif, pal, marge))
         return self
 
+    def echelle(self, k):
+        """Agrandit ou réduit tout le modèle autour du sol."""
+        q = []
+        for e in self.p:
+            if e[0] == 'c':
+                q.append(('c', e[1] * k, e[2] * k, e[3] * k, e[4] * k) + e[5:])
+            elif e[0] == 'e':
+                q.append(('e', e[1] * k, e[2], e[3] * k) + e[4:])
+            else:
+                q.append(('t', e[1] * k) + e[2:])
+        self.p = q
+        self.tampons = [(t[0] * k,) + t[1:] for t in self.tampons]
+        return self
+
     # ------------------------------------------------------------ projection
     def _passe(self, M, w, h, ox, oy, s, complet=True):
         W, H = int(w * s), int(h * s)
