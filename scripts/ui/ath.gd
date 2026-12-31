@@ -243,7 +243,7 @@ func _draw() -> void:
 
 ## Ce qu'on peut faire ici : « [J] Parler, Brann ».
 func _lieu_proche() -> void:
-	if salle.proche.is_empty() or salle.fige:
+	if salle.proche.is_empty() or salle.fige or _tl < 4.0:
 		return
 	var l := salle.proche
 	var q: Vector2 = vers_ecran.call((l["p"] as Vector2) - Vector2(0, 56 if l["o"] != null else 40))

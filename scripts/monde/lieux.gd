@@ -158,7 +158,7 @@ static func _halte(s: Salle) -> void:
 	s._prop("souche", c + Vector2(44, 10), 10.0)
 	s._prop("tonneaux", c + Vector2(-52, -18), 12.0)
 	_lieu(s, "scene:halte", "S'approcher", "Le feu à l'épée", c, 40.0)
-	s.heros.position = c + Vector2(0, 96)
+	s.heros.position = c + Vector2(0, 70)
 
 
 static func _rencontre(s: Salle) -> void:
@@ -170,7 +170,7 @@ static func _rencontre(s: Salle) -> void:
 	for x: Array in r["gens"]:
 		pnj(s, str(x[0]), str(x[1]), c + Vector2(float(x[2]), float(x[3])))
 	_lieu(s, "scene:" + str(r["scene"]), str(r["verbe"]), "", c, 46.0)
-	s.heros.position = Salle.CENTRE + Vector2(0, 110)
+	s.heros.position = Salle.CENTRE + Vector2(0, 58)
 
 
 ## Tire une rencontre qui convient à la région et aux fils du temps, jamais deux fois la même dans une partie.

@@ -1035,13 +1035,15 @@ func _dessine_bas() -> void:
 		bas.draw_set_transform(Vector2.ZERO)
 	for f in flaques:
 		var kf := minf(1.0, float(f["t"]) * 5.0) * clampf((float(f["dur"]) - float(f["t"])) * 2.0, 0.0, 1.0)
-		bas.draw_set_transform((f["p"] as Vector2).round(), 0.0, Vector2(1.0, 0.6))
 		var cf: Color = f["c"]
-		bas.draw_circle(Vector2.ZERO, float(f["r"]) * kf, Color(cf.darkened(0.45), 0.62))
-		bas.draw_circle(Vector2(-2, -2), float(f["r"]) * 0.78 * kf, Color(cf, 0.42))
-		for b1 in 4:
-			var u := fmod(temps * 0.9 + b1 * 0.27, 1.0)
-			bas.draw_arc(Vector2.from_angle(b1 * 1.9 + floorf(temps * 0.9 + b1 * 0.27)) * float(f["r"]) * 0.5, 4.0 * u, 0, TAU, 10, Color(cf.lightened(0.5), (1.0 - u) * kf), 1.2)
+		var v: int = absi(int((f["p"] as Vector2).x * 7.0)) % 3
+		var rf := Vector2(1.12, 0.7) * float(f["r"]) * (0.4 + 0.6 * kf)
+		var pf := (f["p"] as Vector2).round()
+		bas.draw_texture_rect_region(load("res://assets/images/flaque.png"), Rect2(pf - rf, rf * 2.0), Rect2(v * 144, 0, 144, 90), Color(cf.r * 1.6, cf.g * 1.6, cf.b * 1.6, 0.94 * kf))
+		bas.draw_set_transform(pf, 0.0, Vector2(1.0, 0.6))
+		for b1 in 3:
+			var u := fmod(temps * 0.9 + b1 * 0.33, 1.0)
+			bas.draw_arc(Vector2.from_angle(b1 * 1.9 + floorf(temps * 0.9 + b1 * 0.33)) * float(f["r"]) * 0.5, 4.0 * u, 0, TAU, 10, Color(cf.lightened(0.5), (1.0 - u) * kf), 1.2)
 		bas.draw_set_transform(Vector2.ZERO)
 	for a in _attente:
 		var k2 := float(a["t"]) / float(a["dur"])

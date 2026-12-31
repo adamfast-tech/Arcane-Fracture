@@ -144,7 +144,7 @@ func _coup_hache(i: int) -> void:
 func _balaye(a: float, s: float) -> void:
 	salle.fx.croissant(position - Vector2(0, 10), a, s, 78.0, Color("ffd28a"), 0.26, 2.5)
 	salle.tremble(4.0, Vector2.from_angle(a))
-	Son.joue("sw_lourd_0", -4.0, 0.9)
+	Son.joue("lame_boom", -4.0, 0.9)
 	if phase >= 2:
 		for k in 3:
 			salle.tir(position, Vector2.from_angle(a + (k - 1) * 0.3) * 130.0, 11.0, ROSE, 4.5, 2.4)

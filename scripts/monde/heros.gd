@@ -895,9 +895,10 @@ func _draw() -> void:
 		var a := _orb + TAU * i / n
 		var q := (Vector2.from_angle(a) * Vector2(36, 27) - Vector2(0, 10)).round()
 		var u := Vector2(-sin(a), cos(a) * 0.72).normalized()
-		draw_line(q - u * 7.0, q + u * 9.0, Color("0e0a1c"), 5.0)
-		draw_line(q - u * 6.0, q + u * 8.0, Color("d8dce8"), 3.0)
-		draw_line(q - u * 6.0, q - u * 2.0, Color("e0b850"), 3.0)
+		for k in 3: # traînée
+			var at := a - 0.22 * (k + 1)
+			draw_circle(Vector2.from_angle(at) * Vector2(36, 27) - Vector2(0, 10), 3.0 - k * 0.7, Color(0.8, 0.86, 1.0, 0.28 - 0.08 * k))
+		Objets.trace(self, "epee", q, u.angle(), 0.62, Color("d8dce8"))
 	if bouclier > 0.0:
 		draw_set_transform(Vector2(0, -11), 0.0, Vector2(1, 1.15))
 		draw_arc(Vector2.ZERO, 16.0, 0, TAU, 28, Color(1.0, 0.92, 0.62, 0.7), 1.0)

@@ -221,7 +221,7 @@ func _derriere() -> void:
 	salle.alerte({"forme": "secteur", "p": position, "a": sens.angle(), "r": 62.0, "ouv": 2.6, "dur": 0.5, "deg": 18.0, "src": self, "c": COULEURS["ombre"], "fait": func() -> void:
 		_pose("taille3")
 		salle.fx.croissant(position - Vector2(0, 10), sens.angle(), 1.0, 66.0, COULEURS["ombre"], 0.26, 2.8)
-		Son.joue("sw_lourd_0", -4.0, 1.2)})
+		Son.joue("lame_boom", -4.0, 1.2)})
 
 
 ## Deux aiguilles d'horloge balaient l'arène ; elles accélèrent.

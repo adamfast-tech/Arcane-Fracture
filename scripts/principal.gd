@@ -383,6 +383,8 @@ func _dialogue(f: Callable) -> void:
 	commandes.lache()
 	commandes.visible = false
 	b_pause.visible = false
+	ath._ta = 9.0
+	ath._tl = 9.0
 	await f.call()
 	commandes.visible = true
 	b_pause.visible = en_jeu
